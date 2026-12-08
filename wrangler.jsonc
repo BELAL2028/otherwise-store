@@ -1,0 +1,20 @@
+{
+  // otherwise — online store on Cloudflare Workers
+  "name": "gentle-queen-31ae",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "otherwise-db",
+      // ضع هنا الـ Database ID اللي هتاخده من Cloudflare بعد ما تعمل قاعدة البيانات
+      "database_id": "4460e9ea-4a40-45a9-ba18-684ccbdea788"
+    }
+  ],
+  "observability": { "enabled": true }
+}

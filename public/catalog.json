@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04T22:00:00Z",
+  "settings": {
+    "currency": "EGP",
+    "deliveryFee": null,
+    "announcement": null,
+    "email": "otherwiseee0@gmail.com",
+    "whatsapp": null,
+    "instagram": "https://www.instagram.com/otherwise_eg/",
+    "tiktok": null,
+    "otherPayment": null
+  },
+  "categories": [
+    {"id": "hoodies", "name": "Hoodies", "hidden": false},
+    {"id": "sweatshirts", "name": "Sweatshirts", "hidden": false},
+    {"id": "keffiyeh", "name": "Keffiyeh", "hidden": false}
+  ],
+  "labels": [
+    {"id": "sale-20", "text": "-20%"},
+    {"id": "new", "text": "NEW"},
+    {"id": "only-3-left", "text": "ONLY 3 LEFT"}
+  ],
+  "products": [
+    {"id": "oversized-hoodie", "name": "Oversized Hoodie", "categoryId": "hoodies", "labelId": "sale-20",
+     "price": null, "oldPrice": null, "sizes": ["S", "M", "L", "XL"], "length": 1.1,
+     "colours": [{"name": "Navy Blue", "hex": "#1B2951", "img": "assets/hoodie-navy.webp"}],
+     "desc": "Heavyweight fleece, relaxed fit. Cut for comfort and made to last.", "fabric": "", "care": "",
+     "hidden": false, "inBanner": true, "soldOut": false},
+    {"id": "zip-hoodie", "name": "Zip Hoodie", "categoryId": "hoodies", "labelId": "new",
+     "price": null, "oldPrice": null, "sizes": ["S", "M", "L", "XL"], "length": 1.2,
+     "colours": [{"name": "Heather Grey", "hex": "#B9BABD", "img": "assets/zip-grey.webp"}],
+     "desc": "Full zip, deep pockets and the same heavy fleece. Easy to layer.", "fabric": "", "care": "",
+     "hidden": false, "inBanner": true, "soldOut": false},
+    {"id": "wool-scarf", "name": "Wool Scarf", "categoryId": null, "labelId": "only-3-left",
+     "price": null, "oldPrice": null, "sizes": ["S", "M", "L", "XL"], "length": 1.6,
+     "colours": [{"name": "Burgundy", "hex": "#7B1E2A", "img": "assets/keffiyeh.webp"}],
+     "desc": "Soft, warm and long enough to wrap twice. Fringed ends.", "fabric": "", "care": "",
+     "hidden": false, "inBanner": true, "soldOut": false},
+    {"id": "fleece-sweatpants", "name": "Fleece Sweatpants", "categoryId": null, "labelId": null,
+     "price": null, "oldPrice": null, "sizes": ["S", "M", "L", "XL"], "length": 1.5,
+     "colours": [{"name": "Heather Grey", "hex": "#B9BABD", "img": "assets/pants-grey.webp"}],
+     "desc": "Brushed fleece, relaxed leg and cuffed ankles. Made to match.", "fabric": "", "care": "",
+     "hidden": false, "inBanner": true, "soldOut": false}
+  ]
+}
