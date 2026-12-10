@@ -527,7 +527,7 @@ function editProduct(i){
         <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)">لون تاني<input class="hexin" type="color" data-c="hex" value="${esc(x.hex || '#1B2951')}"></label></div>
       ${x.img ? '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">غيّر الصورة</button><button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button></div>' : ''}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="photo mini${x.img2 ? ' has' : ''}" type="button" data-c="pick2" data-f="img2" aria-label="${x.img2 ? 'غيّر' : 'ارفع'} الصورة الجانبية">${x.img2 ? `<img src="${esc(imgUrl(x.img2))}" alt="">` : '<span>+</span>'}</button>
-        <span class="note" style="margin:0">صورة جانبية (اختياري): العميل يقدر يلف القطعة ويشوفها من الجنب</span>${x.img2 ? '<button class="btn small ghost" type="button" data-c="clear2">شيلها</button>' : ''}</div>
+        <span class="note" style="margin:0">صورة جانبية (اختياري): بتظهر كصورة تانية في صفحة المنتج</span>${x.img2 ? '<button class="btn small ghost" type="button" data-c="clear2">شيلها</button>' : ''}</div>
     </div>
     <button class="icon-btn bad" type="button" data-c="remove" aria-label="احذف اللون ${esc(x.name)}"${p.colours.length < 2 ? ' disabled' : ''}>${ICON.trash}</button></div>`;
   const stockGrid = () => !tracked ? '<p class="note" style="margin:0">المخزون مفتوح: العميل يقدر يطلب أي كمية. شغّل "تتبع المخزون" علشان تحدد عدد القطع لكل لون ومقاس، والمتجر يقفل المقاس لوحده لما يخلص.</p>'
@@ -596,7 +596,7 @@ function editProduct(i){
     if (!/^image\//.test(file.type)){ toast('ده مش ملف صورة. استخدم JPG أو PNG أو WEBP.', true); return; }
     if (file.size > 30 * 1024 * 1024){ toast('الصورة أكبر من 30 ميجا. صغّرها الأول.', true); return; }
     readCols();
-    const ph = $(`#cols [data-k="${k}"] .photo${field === 'img' ? ':not(.mini)' : `[data-f="${field}"]`}`, el); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
+    const ph = $(`#cols [data-k="${k}"] .photo${field === 'img2' ? '.mini' : ':not(.mini)'}`, el); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
     try {
       const blob = await compress(file, 1400);
       const r = await api('images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } });
