@@ -147,8 +147,15 @@ section.s{padding:96px var(--pad)}
 .vw{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid transparent;display:grid;place-items:center;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .vw img{max-width:100%;max-height:100%}
 .vw[aria-pressed="true"]{border-color:var(--navy)}
-.hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));transition:opacity .3s}
-.hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%) skewX(var(--sk,0deg));max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));opacity:var(--o,1)}
+/* the piece turns around its hook: --ry is the angle, the side photo is mirrored for the other side */
+.hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%) perspective(1100px) rotateY(var(--ry,0deg)) scaleX(var(--mx,1)) skewX(var(--sk,0deg));max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25));opacity:var(--o,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.hang .pi2{--o:0;max-width:none;max-height:none}
+.stage.turns{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.stage.turns.grab{cursor:grabbing}
+.stage img{-webkit-user-drag:none}
+.turnhint{position:absolute;right:16px;top:84px;z-index:3;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--navy);background:rgba(255,255,255,.85);padding:6px 10px;border-radius:99px;transition:opacity .5s;pointer-events:none}
+.turnhint.gone{opacity:0}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -579,7 +586,7 @@ function homeView(filter){
       <a class="cta fill" href="#/shop">Shop the collection</a>
       <button class="arr" id="next" type="button" aria-label="Next piece">›</button>
     </div>
-    <p class="hint"><span class="mouse">Point at a piece to turn it · click to open it</span><span class="touch">Hold or slide to turn the pieces · tap to open one</span></p>` : `
+    <p class="hint"><span class="mouse">Point at a piece to turn it · click to open it</span><span class="touch">Tap a piece to turn it · tap it again to open</span></p>` : `
     <p class="empty-hero">New pieces are on the way.</p>`}
   </section>
 
@@ -848,19 +855,34 @@ function layoutBanner(){
 }
 /* the product page: the piece on its hanger, kept inside the grey stage */
 function layoutProduct(p){
-  const hang = $('#hang'), img = $('#pimg'), hk = $('#hk'); if (!hang || !img || !hk) return;
+  const hang = $('#hang'), img = $('#pimg'), hk = $('#hk'), img2 = $('#pimg2'), hk2 = $('#hk2'); if (!hang || !img || !hk) return;
   img.style.maxHeight = '';
   const std = () => Math.min(190, .62 * img.offsetHeight / p.h), rail = ($('.stage .rail') || {}).offsetHeight || 0, style = hangStyle(p);
-  if (img.hidden || !img.complete || !img.naturalWidth){ hangOn(hk, img, 0); return; }
+  if (img.hidden || !img.complete || !img.naturalWidth){ hangOn(hk, img, 0); if (hk2) hk2.hidden = true; return; }
   const room = hang.clientHeight - 28;
-  for (let pass = 0; pass < 4; pass++){
-    const f = hangOn(hk, img, std(), rail, style);
-    if (!f) return;
+  let f = null;
+  for (let pass = 0; pass < 5; pass++){
+    f = hangOn(hk, img, std(), rail, style);
+    if (!f) break;
     const over = f.top + img.offsetHeight - room;
-    if (over <= 1) return;
+    if (over <= 1 || pass === 4) break;
     img.style.maxHeight = Math.max(160, Math.floor(img.offsetHeight - over)) + 'px';
   }
-  hangOn(hk, img, std(), rail, style);
+  /* both photos turn around the hook, so the hook goes in the middle of the stage */
+  const centre = (ph, h, fit) => {
+    const sh = fit ? -fit.rodX : 0;
+    ph.style.translate = sh.toFixed(1) + 'px 0'; if (h) h.style.translate = ph.style.translate;
+    ph.style.transformOrigin = (ph.offsetWidth / 2 - sh).toFixed(1) + 'px 0';
+  };
+  centre(img, hk, f);
+  if (img2 && hk2){
+    if (!img2.hidden && img2.complete && img2.naturalWidth){
+      /* the side photo at the same scale as the front one, so the piece keeps its size as it turns */
+      img2.style.height = (img2.naturalHeight * img.offsetHeight / img.naturalHeight).toFixed(1) + 'px';
+      centre(img2, hk2, hangOn(hk2, img2, std(), rail, style));
+    } else hk2.hidden = true;
+  }
+  if (hang._paint) hang._paint();
 }
 /* One resize handler for the whole shop; each page sets what needs redoing */
 let relayout = null, rzId = 0;
@@ -922,8 +944,8 @@ function paint(t){
   t.sd.style.transform = `perspective(900px) rotateY(${(ph - 90).toFixed(2)}deg)`;
   t.fr.style.transform = `perspective(900px) rotateY(${ph.toFixed(2)}deg)`;
   /* the photos swap while the piece is edge-on, so the two never show through each other */
-  t.sd.style.opacity = c((ph - 40) / 10).toFixed(3);
-  t.fr.style.opacity = c((50 - ph) / 10).toFixed(3);
+  t.sd.style.opacity = c((ph - 43) / 4).toFixed(3);
+  t.fr.style.opacity = c((47 - ph) / 4).toFixed(3);
 }
 function stepTurns(now){
   const dt = Math.min(.05, (now - turnT) / 1000); turnT = now;
@@ -1004,10 +1026,12 @@ function mountBanner(){
      the piece under the pointer or the finger turns to the front while it is on it and turns
      back when it leaves (finger lifted); a quick tap or click on a piece opens it. */
   let lx = null, lt = 0, ptr = null;
+  /* a tap goes to the piece you can see under the finger (pieces may have moved aside) */
+  const hit = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.it'); return b && vp.contains(b) ? +b.dataset.i : under(e.clientX); };
   const under2 = e => { const r = vp.getBoundingClientRect(); return e.clientY < r.top || e.clientY > r.bottom ? -1 : under(e.clientX); };
   vp.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    ptr = { id: e.pointerId, mouse: e.pointerType === 'mouse', x: e.clientX, y: e.clientY, t: performance.now(), moved: false, k: under(e.clientX) };
+    ptr = { id: e.pointerId, mouse: e.pointerType === 'mouse', x: e.clientX, y: e.clientY, t: performance.now(), moved: false, k: hit(e), was: cur };
     setOn(ptr.k);
   });
   vp.addEventListener('pointermove', e => {
@@ -1023,13 +1047,20 @@ function mountBanner(){
   vp.addEventListener('pointerup', e => {
     if (!ptr || ptr.id !== e.pointerId) return;
     const p = ptr; ptr = null; lx = null;
-    const k = under(e.clientX);
-    if (!p.moved && k >= 0 && k === p.k && performance.now() - p.t < 450){ open(k); return; }
+    const k = hit(e);
+    if (!p.moved && k >= 0 && k === p.k && performance.now() - p.t < 450){
+      /* mouse: the piece is already turned by pointing at it, so a click opens it.
+         finger: the first tap turns the piece and it stays turned; a second tap on it opens it */
+      if (p.mouse || p.was === k) open(k); else setOn(k);
+      return;
+    }
     if (!p.mouse) setOn(-1);
   });
   vp.addEventListener('pointercancel', e => { if (ptr && ptr.id === e.pointerId){ ptr = null; lx = null; setOn(-1); } });
   vp.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse'){ setOn(-1); lx = null; } });
   vp.addEventListener('contextmenu', e => e.preventDefault());
+  /* touching anywhere else turns the piece back side-on */
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && cur >= 0 && !vp.contains(e.target) && !e.target.closest('.ctr')) setOn(-1); }, { passive: true });
   /* pointer clicks are handled above; Enter or Space on a focused piece opens it */
   vp.addEventListener('click', e => {
     e.preventDefault();
@@ -1088,7 +1119,10 @@ function productView(p){
           <div class="hang" id="hang">
             <img class="hk" id="hk" src="assets/hanger-wood.webp" alt="" width="1100" height="858" hidden>
             <img class="pi" id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
+            <img class="hk" id="hk2" src="assets/hanger-wood.webp" alt="" width="1100" height="858" hidden>
+            <img class="pi pi2" id="pimg2" src="${esc(c0.img2 || '')}" alt=""${c0.img && c0.img2 ? '' : ' hidden'}>
           </div>
+          <span class="turnhint" id="turnhint"${c0.img && c0.img2 ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M3 12h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to turn</span>
           <span class="noimg stage-noimg" id="pnoimg"${c0.img ? ' hidden' : ''}>Photo coming soon</span>
           <div class="views" id="views" role="group" aria-label="Views">${viewBtns(c0)}</div>
           ${p.soldOut ? '<span class="badge out">Sold out</span>' : p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}
@@ -1134,7 +1168,7 @@ function mountProduct(p){
   let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
   const hang = $('#hang'), img = $('#pimg'), hk = $('#hk');
   const ff = flyFrom; flyFrom = null;
-  const pp = pendulum(hang, img);
+  const pp = pendulum(hang, hang);
   /* place the piece on its hanger first (the photo is usually cached), so the fly-in lands in the right spot */
   const place = () => layoutProduct(p);
   img.addEventListener('load', place);
@@ -1159,20 +1193,83 @@ function mountProduct(p){
     });
   } else if (!reduce){ hang.classList.add('drop'); setTimeout(() => pp.kick(-14), 550); }
 
-  $('#views').addEventListener('click', e => {
-    const b = e.target.closest('.vw'); if (!b) return;
-    const c = p.colours[colour], u = b.dataset.v === '1' ? c.img2 : c.img;
-    $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', x === b));
-    img.src = u; img.alt = p.name + ' in ' + c.name + (b.dataset.v === '1' ? ', side view' : '');
-    if (img.complete) place();
-    pp.kick(13);
+  /* ---------- turning the piece by hand ----------
+     Drag sideways (finger or mouse) to turn it around its hook: 0 = front, ±90 = side.
+     On release it keeps its momentum and settles softly on the nearest view. */
+  const img2 = $('#pimg2'), hk2 = $('#hk2'), stage = $('.stage'), hint = $('#turnhint');
+  const T = { phi: 0, v: 0, to: 0, raf: 0, t: 0, drag: null };
+  const c01 = x => Math.max(0, Math.min(1, x));
+  function paintTurn(){
+    const ph = T.phi, sg = ph < 0 ? -1 : 1, a = Math.abs(ph);
+    const o1 = c01((47 - a) / 4), o2 = c01((a - 43) / 4);
+    img.style.setProperty('--ry', ph.toFixed(2) + 'deg'); img.style.setProperty('--o', o1.toFixed(3)); hk.style.setProperty('--o', o1.toFixed(3));
+    img2.style.setProperty('--ry', (ph - 90 * sg).toFixed(2) + 'deg'); img2.style.setProperty('--mx', sg); img2.style.setProperty('--o', o2.toFixed(3)); hk2.style.setProperty('--o', o2.toFixed(3));
+    const side = a > 45;
+    $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === '1') === side)));
+  }
+  hang._paint = paintTurn;
+  const canTurn = () => !img.hidden && !img2.hidden && !!p.colours[colour].img2;
+  function springTo(to){
+    T.to = to;
+    if (reduce){ T.phi = to; T.v = 0; paintTurn(); return; }
+    if (!T.raf){ T.t = performance.now(); T.raf = requestAnimationFrame(stepTurn); }
+  }
+  function stepTurn(now){
+    const dt = Math.min(.05, (now - T.t) / 1000); T.t = now;
+    for (let i = 0; i < 4; i++){ const h = dt / 4; T.v += (-34 * (T.phi - T.to) - 10.5 * T.v) * h; T.phi += T.v * h; }
+    if (Math.abs(T.phi - T.to) < .05 && Math.abs(T.v) < .1){ T.phi = T.to; T.v = 0; T.raf = 0; paintTurn(); return; }
+    paintTurn(); T.raf = requestAnimationFrame(stepTurn);
+  }
+  function syncTurn(){
+    const on = canTurn();
+    stage.classList.toggle('turns', on); hint.hidden = !on;
+    if (!on){ T.phi = T.v = 0; T.to = 0; }
+    paintTurn();
+  }
+  stage.addEventListener('pointerdown', e => {
+    if (!canTurn() || e.target.closest('.views,.badge') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    cancelAnimationFrame(T.raf); T.raf = 0;
+    T.drag = { id: e.pointerId, x: e.clientX, phi: T.phi, lx: e.clientX, lt: performance.now(), v: 0, moved: false };
+    stage.classList.add('grab');
   });
+  stage.addEventListener('pointermove', e => {
+    const d = T.drag; if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) > 4){ d.moved = true; try { stage.setPointerCapture(e.pointerId); } catch (_){} hint.classList.add('gone'); }
+    if (!d.moved) return;
+    let raw = d.phi + dx * 240 / Math.max(240, stage.clientWidth);
+    /* past the side view it resists, like a hanger that won't turn any further */
+    if (Math.abs(raw) > 90) raw = Math.sign(raw) * (90 + (Math.abs(raw) - 90) * .3);
+    const t = performance.now(), dt = Math.max(1, t - d.lt);
+    d.v = .75 * d.v + .25 * ((raw - T.phi) / dt * 1000);
+    pp.kick(Math.max(-.6, Math.min(.6, (e.clientX - d.lx) / dt * .5)));
+    d.lx = e.clientX; d.lt = t;
+    T.phi = raw; paintTurn();
+  });
+  const release = e => {
+    const d = T.drag; if (!d || d.id !== e.pointerId) return;
+    T.drag = null; stage.classList.remove('grab');
+    if (!d.moved) return;
+    const aim = T.phi + Math.max(-400, Math.min(400, d.v)) * .22;
+    T.v = Math.max(-500, Math.min(500, d.v));
+    springTo([-90, 0, 90].reduce((b, x) => Math.abs(x - aim) < Math.abs(b - aim) ? x : b, 0));
+  };
+  stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  $('#views').addEventListener('click', e => {
+    const b = e.target.closest('.vw'); if (!b || !canTurn()) return;
+    springTo(b.dataset.v === '1' ? (T.phi < 0 ? -90 : 90) : 0);
+  });
+  img2.addEventListener('load', place);
+  syncTurn();
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
     $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#cn').textContent = c.name;
     if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
+    if (c.img2){ img2.src = c.img2; img2.hidden = !c.img; } else img2.hidden = true;
     $('#views').innerHTML = viewBtns(c);
+    T.phi = 0; T.v = 0; T.to = 0; syncTurn();
     img.alt = p.name + ' in ' + c.name;
     pp.kick(13);
   });
