@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* the gold hanger: a photo behind each garment, placed by hangOn() */
 .hk{position:absolute;left:50%;top:0;height:auto;max-width:none;z-index:0;pointer-events:none;filter:drop-shadow(1px 3px 3px rgba(0,0,0,.4))}
 .ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
-.tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 10px Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:2px 7px;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:3}
+.tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 clamp(8px,calc(var(--gw)*.05),10px) Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:.2em .7em;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:3}
 .lab{margin-top:18px;min-height:44px}
 .lab b{display:block;font-size:15px;font-weight:600}
 .lab span{font-size:13px;opacity:.85}
@@ -320,7 +320,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.35,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.25,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -570,7 +570,7 @@ function kickText(){
    show. On tops (hoodies, crewnecks) the neck comes up out of the neckline, in front of the
    hood or back collar; on everything else it goes in behind the top edge. Each photo is
    scanned once (its transparent pixels) to find its top and middle. */
-const HG = { ar: 436 / 506, apx: .4348, apy: .0344, cx: .497, rod: .45, ef: .42, eb: .30, cut: .47 };
+const HG = { ar: 436 / 506, apx: .4348, apy: .0344, cx: .497, rod: .45, ef: .42, eb: .30, cut: .47, barT: .9564, barB: .9954 };
 const MASKS = new Map();
 /* Which parts of a photo are solid fabric, on a grid 160 cells wide (null if it cannot be read) */
 function garmentMask(img){
@@ -600,7 +600,8 @@ function hangStyle(p){
   const t = (p.name + ' ' + (p.cat ? p.cat + ' ' + catName(p.cat) : '')).toLowerCase();
   if (/hood|هودي/.test(t)) return { front: true, e: .145 };
   if (/crew|sweat ?shirt|t-?shirt|\btee\b|shirt|polo|jacket|sweater|pullover|cardigan|jumper|\btop\b|تيشيرت|تيشرت|كرو|سويت ?شيرت/.test(t)) return { front: true, e: .05 };
-  if (/pant|jogger|trouser|short|legging|skirt|scarf|scarves|keffiyeh|shawl|bottom|بنطلون|كوفي|شال|سكارف/.test(t)) return { front: false };
+  if (/scarf|scarves|keffiyeh|shawl|كوفي|شال|سكارف|اسكارف/.test(t)) return { wrap: true };
+  if (/pant|jogger|trouser|short|legging|skirt|bottom|بنطلون/.test(t)) return { front: false };
   return null;
 }
 /* An opening near the top middle of a photo (the loop of a scarf, a cut-out neckline): the
@@ -625,9 +626,9 @@ function findOpening(mk, t){
     if (cells.length >= N * .003 && mx > W * .25 && mx < W * .75 && (!best || cells.length > best.cells.length)) best = { cells, mx };
   }
   if (!best) return null;
-  const col = Math.round(best.mx); let bottom = -1;
-  for (const i of best.cells) if (i % W === col) bottom = Math.max(bottom, (i - col) / W);
-  return bottom < 0 ? null : { col, entry: bottom + 1 };
+  const col = Math.round(best.mx); let bottom = -1, top = H;
+  for (const i of best.cells) if (i % W === col){ const r = (i - col) / W; if (r > bottom) bottom = r; if (r < top) top = r; }
+  return bottom < 0 ? null : { col, entry: bottom + 1, top };
 }
 /* Where the hanger goes for a photo shown gw x gh px. std is the hanger width.
    Returns the hanger width (w), how far below the top of the rail the photo starts (top),
@@ -649,6 +650,19 @@ function fitHanger(mk, gw, gh, std, style, rail){
      and behind the front, just like a real hanger */
   if (mk.opening === undefined) mk.opening = mk.full ? null : findOpening(mk, t);
   const hole = mk.opening;
+  if (style && style.wrap){
+    /* a scarf on a full hanger, wrapped round the bar: its loop (or its top fold) sits on
+       the bar, so the bar shows through the loop and on both sides of the scarf */
+    const w = std, h = w * HG.ar, yh = -HG.apy * h, bar = (HG.barT + HG.barB) / 2 * h, thick = (HG.barB - HG.barT) * h;
+    let col;
+    if (hole) col = hole.col;
+    else { const [l, r] = runAt(Math.min(H - 1, t + Math.max(2, Math.round(H * .03)))); col = (l + r) >> 1; }
+    let j = 0; while (j < H && !mk.m[j * W + col]) j++;
+    const tn = j / H * gh, at = hole ? hole.top / H * gh + thick / 2 : tn + 1.5 * thick;
+    const top = yh + bar - at, dx = ((col + .5) / W - .5) * gw;
+    /* the label hangs from the hanger's neck, inside the triangle */
+    return { w, top, dx, neck: yh + .45 * h, front: false, cut: h + 1, rodX: dx + (HG.rod - HG.cx) * w };
+  }
   if (!hole && !style){
     /* a narrow dome on top that opens into much wider shoulders is a hood */
     const e = Math.min(H, t + Math.round(H * .4)); let max = 0;
