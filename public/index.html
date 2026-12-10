@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#1B2951">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="preload" href="assets/bernoru.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" as="image" href="assets/hanger.webp">
 <style>
 @font-face{font-family:Bernoru;src:url(assets/bernoru.otf) format("opentype");font-weight:400 900;font-display:swap}
 :root{
@@ -42,9 +43,18 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 
 /* Header */
 .ann{background:var(--yellow);font-size:13px;font-weight:500;text-align:center;padding:11px var(--pad);letter-spacing:.02em}
+/* Logo and slogan, exactly as the brand artwork, at the very top */
+.mast{background:var(--navy);padding:22px var(--pad) 10px;display:flex;justify-content:center}
+.mast a{display:block;width:clamp(280px,26vw,380px)}
+.mast img{width:100%;height:auto}
 .top{background:var(--navy);color:var(--white);padding:0 var(--pad);position:sticky;top:0;z-index:20}
 .top .wrap{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .top .logo img{width:156px;height:auto}
+/* the small wordmark only shows once the big logo has scrolled away */
+.top .logo{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.top.stuck .logo{opacity:1;visibility:visible}
+.top.stuck{box-shadow:0 1px 0 #ffffff14}
+@media (max-width:860px){.mast{padding:14px var(--pad) 4px}.mast a{width:min(64vw,260px)}}
 .menu{display:flex;gap:34px;font-size:15px;font-weight:500}
 .menu a:hover{color:var(--yellow)}
 .icons{display:flex;gap:4px}
@@ -54,27 +64,21 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .bagbtn:hover{background:#ffffff14}
 .bagbtn .n{min-width:20px;height:20px;border-radius:10px;background:var(--yellow);color:var(--navy);font-size:12px;display:grid;place-items:center;padding:0 6px;transition:transform .3s var(--ease)}
 .bagbtn .n.bump{transform:scale(1.35)}
-@media (max-width:860px){.menu{display:none}.top .logo img{width:128px}}
+@media (max-width:860px){.menu{display:none}.top .logo img{width:128px}.top .wrap{height:60px}}
 
 /* Hanger banner */
-.hero{background:var(--navy);color:var(--yellow);text-align:center;padding:56px var(--pad) 60px;overflow:hidden}
-.lockup{position:relative;display:inline-block;text-align:left;margin:clamp(18px,3vw,40px) auto clamp(44px,6vw,72px);padding:0 .1em;color:var(--yellow)}
-.lockup .ring{position:absolute;left:-5%;top:-16%;width:110%;height:132%;transform:rotate(6deg);overflow:visible;fill:none;stroke:#0E1A3F;stroke-width:3;z-index:0;pointer-events:none}
-.lockup .word{position:relative;z-index:1;display:block;margin:0;font-family:Bernoru,Inter,sans-serif;font-weight:400;font-size:clamp(34px,8.4vw,108px);line-height:1.05;letter-spacing:.01em;font-synthesis:none;
-  text-shadow:.012em .012em 0 #0E1A3F,0 -.022em 0 #0E1A3F,0 -.064em 0 #E4E6F7,0 -.082em 0 #0E1A3F}
-.lockup .tag{position:relative;z-index:1;display:block;margin:.3em 0 0 .2em;font-size:clamp(22px,3.3vw,44px);line-height:1}
-.lockup .s1{display:block;margin-left:.6em;font-family:"DM Sans",Inter,sans-serif;font-style:italic;font-weight:400;font-size:.52em;letter-spacing:.02em;text-transform:uppercase;text-shadow:.08em .08em 0 #0E1A3F}
-.lockup .s2{display:block;margin-top:.1em;font-family:"League Spartan",Inter,sans-serif;font-weight:700}
+.hero{background:var(--navy);color:var(--yellow);text-align:center;padding:40px var(--pad) 60px;overflow:hidden}
 .kick{margin:0 0 30px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 .kick i{display:inline-block;width:1px;height:12px;background:currentColor;margin:0 12px;vertical-align:-2px;opacity:.5}
-.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.78 + 16px);cursor:pointer;touch-action:pan-y}
-.rl{position:absolute;left:0;right:0;top:0;height:8px;background:var(--yellow);box-shadow:0 7px 12px rgba(0,0,0,.25);z-index:1}
-.track{display:flex;justify-content:center;perspective:1000px;perspective-origin:50% 15%}
+.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.96);cursor:pointer;touch-action:pan-y}
+.rl{position:absolute;left:0;right:0;top:0;height:clamp(4px,calc(var(--gw)*.038),8px);background:var(--yellow);box-shadow:0 7px 12px rgba(0,0,0,.25);z-index:1}
+.track{display:flex;justify-content:center;perspective:1000px;perspective-origin:50% 0}
 .it{position:relative;flex:none;width:var(--sl);height:calc(var(--gw)*1.75);transform:translateX(calc(var(--sl)*.75*var(--k,0)));transition:transform .6s var(--ease)}
 .sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:rotateY(var(--r,0deg)) translateZ(var(--z,0px)) scale(.97);transition:transform .7s}
 .it.on .sg{transform:rotateY(0deg) translateZ(70px) scale(1.1);animation:swing 1.1s ease-out}
 @keyframes swing{0%{rotate:-6deg}28%{rotate:4deg}58%{rotate:-2deg}100%{rotate:0deg}}
-.hk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;stroke:#C9CCD6;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* the gold hanger: a photo behind each garment, placed by hangOn() */
+.hk{position:absolute;left:50%;top:0;height:auto;max-width:none;z-index:0;pointer-events:none;filter:drop-shadow(1px 3px 3px rgba(0,0,0,.4))}
 .ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
 .tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 10px Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:2px 7px;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:2}
 .lab{margin-top:18px;min-height:44px}
@@ -95,24 +99,28 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* Sections */
 section.s{padding:96px var(--pad)}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:40px}
-.sh h2{margin:0;font-size:clamp(26px,3vw,34px)}
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
-.cat{background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px;text-align:left;transition:transform .4s var(--ease)}
+.sh h2{margin:0;min-width:0;font-size:clamp(22px,6.4vw,34px);overflow-wrap:break-word}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px}
+.cat{min-width:0;background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px;text-align:left;transition:transform .4s var(--ease)}
 .cat:hover{transform:translateY(-4px)}
-.cat .display{font-size:clamp(20px,5.8vw,28px)}
+/* one size for every category name, set by fitCats() so the longest name fits on one line */
+.cat .display,.soon-card .display{font-size:clamp(18px,5.4vw,24px);line-height:1.15;overflow-wrap:break-word}
+.cats .display.fit{white-space:nowrap;overflow-wrap:normal}
 .cat .pic{height:300px;display:grid;place-items:center}
 .cat .pic img{max-height:270px;max-width:80%;transition:transform .6s var(--ease)}
 .cat:hover .pic img{transform:scale(1.05)}
 .cat .go{font-size:15px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:28px 24px}
-.card{display:flex;flex-direction:column;gap:12px;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px 24px}
+.card{min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left}
 .card .pic{position:relative;background:var(--grey);border-radius:20px;height:340px;display:grid;place-items:center;overflow:hidden}
 .card .pic img{max-width:78%;max-height:270px;transition:transform .6s var(--ease)}
 .card:hover .pic img{transform:scale(1.05)}
 .card .badge{position:absolute;left:14px;top:14px;background:var(--navy);color:var(--yellow);font-size:11px;font-weight:600;padding:4px 9px;border-radius:5px}
-.card .row{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-.card .row b{font-weight:600}
-.card .c{font-size:13px;color:var(--mute)}
+/* name and price share a line when they fit; otherwise the price drops under the name */
+.card .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:15px;line-height:1.35}
+.card .row b{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:break-word}
+.card .row .pr{flex:none;white-space:nowrap;font-size:14px}
+.card .c{font-size:13px;line-height:1.4;color:var(--mute);margin-top:-6px}
 .about{background:var(--yellow)}
 .about .wrap{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-end;justify-content:space-between}
 .about h2{margin:0;flex:1 1 520px;font-size:clamp(30px,4vw,46px)}
@@ -135,8 +143,8 @@ section.s{padding:96px var(--pad)}
 .hang.drop{animation:zi .6s var(--ease),swing 1.1s ease-out .6s}
 .hang.swing{animation:swing 1.1s ease-out}
 @keyframes zi{from{transform:translateY(-60px) scale(.55);opacity:.4}}
-.hang svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;stroke:var(--navy);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.hang img{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));transition:opacity .3s}
+.hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -160,7 +168,7 @@ legend{font-size:14px;font-weight:600;padding:0 0 12px}
 .spec{margin:0;border-top:1px solid var(--grey);display:grid;grid-template-columns:110px 1fr;gap:14px 16px;padding-top:22px;font-size:14px}
 .spec dt{font-weight:600}.spec dd{margin:0;color:var(--ink2)}
 .more{margin-top:72px}
-.more h2{margin:0 0 28px;font-size:28px}
+.more h2{margin:0 0 28px;font-size:clamp(22px,6.4vw,28px)}
 
 /* Checkout */
 .co{padding:24px var(--pad) 104px;animation:pf .45s ease-out}
@@ -245,8 +253,8 @@ html,body{overflow-x:clip}
 .mpanel.open{display:block}
 @media (max-width:860px){.burger{display:grid}}
 @media (min-width:861px){.mpanel.open{display:none}}
-.soon-card{background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px}
-.soon-card .display{font-size:clamp(20px,5.8vw,28px)}
+.soon-card{min-width:0;background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px}
+@media (max-width:640px){.cat,.soon-card{padding:24px;border-radius:20px}}
 .soon-card .pic{height:300px;display:grid;place-items:center;border:1.5px dashed #b4b7c2;border-radius:18px}
 .soon-card .pic span{font-size:15px;font-weight:600;color:var(--mute)}
 .card .soon,.lab .soon{font-weight:500;color:var(--mute)}
@@ -266,7 +274,7 @@ html,body{overflow-x:clip}
 @media (max-width:600px){
   .vp{--gw:clamp(84px,27vw,104px);--sl:clamp(40px,13vw,58px)}
   .it{transform:translateX(calc(var(--sl)*.5*var(--k,0)))}
-  .vp{height:calc(var(--gw)*1.78 + 8px)}
+  .vp{height:calc(var(--gw)*1.98)}
   .ctr{display:grid;grid-template-columns:44px 1fr 44px;max-width:340px;margin:14px auto 0}
   #prev{grid-area:1/1}#view{grid-area:1/2}#next{grid-area:1/3}
   .ctr .cta.fill{grid-area:2/1/3/4;text-align:center}
@@ -276,7 +284,8 @@ html,body{overflow-x:clip}
 <body>
 <a class="skip" href="#app">Skip to content</a>
 <section class="ann" id="ann" aria-label="Announcement" hidden></section>
-<header class="top">
+<div class="mast" id="mast"><a href="#/" aria-label="otherwise home"><img src="assets/lockup-900.webp" srcset="assets/lockup-520.webp 520w, assets/lockup-900.webp 900w" sizes="(max-width:860px) min(64vw, 260px), clamp(280px, 26vw, 380px)" width="900" height="457" alt="otherwise. Wear your difference." fetchpriority="high"></a></div>
+<header class="top" id="top">
   <div class="wrap">
     <a class="logo" href="#/" aria-label="otherwise home"><img src="assets/logo-yellow.svg" alt="otherwise" width="156" height="13"></a>
     <nav class="menu" id="menu" aria-label="Main"></nav>
@@ -311,7 +320,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.6,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.35,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -483,11 +492,6 @@ function homeView(filter){
   return `
   <h1 class="sr">otherwise — wear your difference. Hoodies, crewnecks, sweatpants and scarves</h1>
   <section class="hero" aria-label="New collection">
-    <div class="lockup">
-      <svg class="ring" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="25" rx="49" ry="24" vector-effect="non-scaling-stroke"/></svg>
-      <p class="word" aria-hidden="true">otherwise</p>
-      <p class="tag"><span class="s1">Wear your</span> <span class="s2">Difference.</span></p>
-    </div>
     <p class="kick">New collection${kickText() ? `<i aria-hidden="true"></i>${esc(kickText())}` : ''}</p>
     ${BANNER.length ? `<div class="vp" id="vp">
       <div class="rl" aria-hidden="true"></div>
@@ -495,7 +499,7 @@ function homeView(filter){
         ${BANNER.map((p, i) => `
         <button class="it" type="button" style="--i:${i};--h:${p.h}" data-i="${i}" aria-label="${esc(p.name + ' · ' + main(p).name + (p.tag ? ', ' + p.tag : ''))}">
           <span class="sg">
-            <svg class="hk" aria-hidden="true"></svg>
+            <img class="hk" src="assets/hanger.webp" alt="" width="506" height="436" hidden>
             <img class="ph" src="${esc(main(p).img)}" alt="">
             ${p.tag ? `<em class="tg" aria-hidden="true">${esc(p.tag)}</em>` : ''}
           </span>
@@ -560,57 +564,150 @@ function kickText(){
   const n = CATS.map(c => c[1]);
   return n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1] : (n[0] || '');
 }
-/* Draws a hanger that hooks over the rail and sits inside the garment.
-   The photo is scanned once (transparent pixels) to find where the collar starts
-   and how wide the shoulders are, so the hanger arms always stay hidden behind
-   the fabric and only the hook shows. */
-const SHAPE = new Map();
-function garmentShape(img){
+/* ---------- the gold hanger ----------
+   Every piece hangs on the same real hanger (assets/hanger.webp), drawn behind the photo.
+   Each photo is scanned once (its transparent pixels) so the hanger can be sized and the
+   piece lowered onto it until it rests on the arms: the arms and bar stay hidden inside the
+   garment and only the hook shows above the collar. A piece too narrow to hide a hanger
+   (a scarf) is draped over the bar instead, the way it would hang in a shop. */
+const HG = { ar: 436 / 506, apx: .4348, apy: .0344, cx: .497, rod: .45, hook: .22, cut: .47, barT: .9564, barB: .9954 };
+/* the hanger's arms and bar on a 140 x 121 grid: [row, from, to, from, to...] */
+const HG_RUNS = [[57,60,67],[58,60,69],[59,59,71],[60,57,73],[61,55,75],[62,54,77],[63,52,80],[64,51,60,63,82],[65,49,58,65,84],[66,48,57,67,70,73,86],[67,46,56,75,88],[68,45,54,77,90],[69,43,53,79,92],[70,42,51,81,94],[71,40,50,83,97],[72,39,48,85,99],[73,37,46,88,101],[74,36,45,90,103],[75,34,43,92,105],[76,33,42,94,107],[77,31,40,96,109],[78,30,39,98,112],[79,28,37,100,114],[80,26,36,102,116],[81,25,34,104,118],[82,23,33,106,120],[83,22,31,109,122],[84,20,29,111,124],[85,19,28,113,126],[86,17,26,115,129],[87,15,25,117,130],[88,14,23,119,132],[89,12,21,121,133],[90,11,20,123,134],[91,9,18,125,134],[92,7,17,126,135],[93,6,15,127,136],[94,5,13,128,136],[95,4,12,129,136],[96,3,10,129,137],[97,2,9,130,137],[98,2,8,130,137],[99,1,8,130,138],[100,1,7,130,138],[101,1,7,131,138],[102,0,7,131,138],[103,0,7,131,138],[104,0,7,131,138],[105,0,6,131,138],[106,0,7,131,138],[107,0,7,131,138],[108,0,7,130,137],[109,0,7,130,137],[110,0,7,129,137],[111,1,8,129,136],[112,1,8,128,136],[113,2,9,127,135],[114,2,10,104,104,107,134],[115,3,28,30,31,51,51,54,55,58,58,61,133],[116,3,132],[117,4,129],[118,5,138],[119,2,137],[120,9,131]];
+const HG_PTS = (() => {
+  const out = [];
+  HG_RUNS.forEach(r => { for (let k = 1; k < r.length; k += 2) for (let x = r[k]; x <= r[k + 1]; x++) out.push((x + .5) / 140 - HG.cx, (r[0] + .5) / 121 - HG.apy); });
+  return out;
+})();
+const MASKS = new Map();
+/* Which parts of a photo are solid fabric, on a grid 160 cells wide (null if it cannot be read) */
+function garmentMask(img){
   const key = img.currentSrc || img.src;
-  if (SHAPE.has(key)) return SHAPE.get(key);
-  let shape = null;
+  if (MASKS.has(key)) return MASKS.get(key);
+  let mk = null;
   try {
-    const W = 120, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth));
+    const W = 160, H = Math.max(8, Math.round(W * img.naturalHeight / img.naturalWidth));
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
-    const d = cx.getImageData(0, 0, W, H).data, on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
-    let top = -1;
-    for (let y = 0; y < H && top < 0; y++) for (let x = Math.round(W * .35); x < W * .65; x++) if (on(x, y)) { top = y; break; }
-    if (top < 0) top = 0;
-    const run = y => { y = Math.min(H - 1, Math.max(0, Math.round(y))); const m = W >> 1; let c = m;
-      if (!on(c, y)) { for (let k = 1; k < W / 2; k++) { if (on(m - k, y)) { c = m - k; break; } if (on(m + k, y)) { c = m + k; break; } } }
-      let l = c, r = c; while (l > 0 && on(l - 1, y)) l--; while (r < W - 1 && on(r + 1, y)) r++; return [l, r]; };
-    /* how far the fabric stays solid on both sides of the centre on a given row */
-    const solid = f => { const y = Math.min(H - 1, Math.max(0, Math.round(f * H))), m = W >> 1; let k = 0;
-      while (m - k - 1 >= 0 && m + k + 1 < W && on(m - k - 1, y) && on(m + k + 1, y)) k++; return on(m, y) ? k / W : 0; };
-    let topC = -1;
-    for (let y = 0; y < H && topC < 0; y++) for (let x = (W >> 1) - 2; x <= (W >> 1) + 2; x++) if (on(x, y)) { topC = y; break; }
-    if (topC >= 0 && topC < H * .5) top = topC;
-    shape = { top: top / H, run: f => { const [l, r] = run(f * H); return [l / W, r / W]; }, solid };
-  } catch (e) { shape = null; }
-  SHAPE.set(key, shape);
-  return shape;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, raw = new Uint8Array(W * H), m = new Uint8Array(W * H);
+    let n = 0;
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 200){ raw[i] = 1; n++; }
+    /* one cell in from every edge, so the hanger never peeks out at a soft edge */
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; m[i] = raw[i] & raw[i - 1] & raw[i + 1] & raw[i - W] & raw[i + W]; }
+    const f = n / (W * H);
+    if (f > .02) mk = { W, H, m, full: f > .93 };
+  } catch (e) { mk = null; }
+  MASKS.set(key, mk);
+  return mk;
 }
-function drawHanger(svg, img, railY){
-  if (!svg) return;
-  if (!img || img.hidden || !img.offsetWidth || !img.naturalWidth) { svg.innerHTML = ''; return; }
-  const w = img.offsetWidth, h = img.offsetHeight, left = img.offsetLeft - w / 2, top0 = img.offsetTop;
-  const sh = garmentShape(img);
-  const topF = sh ? sh.top : .06;
-  const neck = top0 + h * topF + h * .035;           // a little inside the collar
-  const drop = h * .05;                                // how far the arms slope down
-  let half = w * .2;
-  if (sh){
-    /* the arms may only reach as far as the fabric is solid on every row they cross,
-       and each row lower down allows a little more (the arm slopes) */
-    let room = 1;
-    for (let i = 0; i <= 6; i++){ const t = i / 6; const f = topF + .035 + (drop / h) * t + .006; room = Math.min(room, sh.solid(f) / Math.max(t, .15)); }
-    half = w * room * .85;
+/* Where the hanger goes for a photo shown gw x gh px. std is the standard hanger width.
+   Returns the hanger width (w), how far below the top of the rail the photo starts (top),
+   the hanger's sideways offset (dx) and where the collar is (neck). */
+function fitHanger(mk, gw, gh, std){
+  const ar = HG.ar;
+  if (mk.full){ const h = .7 * std * ar; return { w: .7 * std, top: (.34 - HG.apy) * h, dx: 0, neck: (.34 - HG.apy) * h }; }
+  const { W, H, m } = mk, P = HG_PTS;
+  for (let s = 1; s > .58; s -= .05){
+    const w = s * std, h = w * ar;
+    /* top of the fabric where the hook's neck comes out */
+    const col = Math.floor(((HG.rod - HG.cx) * w / gw + .5) * W);
+    let tn = -1;
+    if (col >= 0 && col < W) for (let y = 0; y < H; y++) if (m[y * W + col]){ tn = y / H * gh; break; }
+    if (tn < 0) continue;
+    /* lowest position where every bit of the arms and bar is behind fabric and the hook still shows */
+    const lo = Math.ceil((HG.hook - HG.apy) * h - tn), hi = Math.floor((HG.cut - HG.apy) * h - tn);
+    for (let top = hi; top >= lo; top--){
+      let ok = true;
+      for (let k = 0; k < P.length && ok; k += 2){
+        const i = Math.floor((P[k] * w / gw + .5) * W), j = Math.floor((P[k + 1] * h - top) / gh * H);
+        ok = i >= 0 && i < W && j >= 0 && j < H && m[j * W + i] === 1;
+      }
+      if (ok) return { w, top, dx: 0, neck: top + tn };
+    }
   }
-  const cx = left + w / 2, arm = neck + drop, r = 7;
-  svg.innerHTML = `<path d="M${cx} ${neck} V${railY} a${r} ${r} 0 1 1 ${r * 2} 0"/>` +
-    (half >= w * .05 ? `<path d="M${cx - half} ${arm} Q${cx - half * .45} ${neck + drop * .25} ${cx} ${neck + 1} Q${cx + half * .45} ${neck + drop * .25} ${cx + half} ${arm}"/>` : '');
+  /* nothing to hide it in: drape the piece over the bar, centred on its top edge */
+  let t = 0;
+  find: for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]){ t = y; break find; }
+  let l = W, r = -1;
+  for (let y = t, e = Math.min(H, t + Math.max(2, Math.round(H * .06))); y < e; y++) for (let x = 0; x < W; x++) if (m[y * W + x]){ if (x < l) l = x; if (x > r) r = x; }
+  const w = Math.min(std, Math.max(.75 * std, (r - l + 1) / W * gw * 1.3)), h = w * ar;
+  const top = (HG.barT - 2 * (HG.barB - HG.barT) - HG.apy) * h - t / H * gh;
+  return { w, top, dx: ((l + r + 1) / 2 / W - .5) * gw, neck: top + t / H * gh };
 }
+/* Hangs photo ph on hanger hk. Both sit in one box whose top edge is the top of the rail
+   (rail = its thickness). If the photo cannot be read, the hanger stays hidden and the photo
+   keeps its CSS spot. */
+function hangOn(hk, ph, std, rail){
+  if (!hk || !ph) return null;
+  const ready = !ph.hidden && ph.complete && ph.naturalWidth > 0 && ph.offsetHeight > 0;
+  const mk = ready ? garmentMask(ph) : null;
+  if (!mk || !(std > 0)){ hk.hidden = true; if (ready) ph.style.top = ''; return null; }
+  const f = fitHanger(mk, ph.offsetWidth, ph.offsetHeight, std);
+  ph.style.top = f.top.toFixed(1) + 'px';
+  hk.style.width = f.w.toFixed(1) + 'px';
+  hk.style.marginLeft = (f.dx - HG.cx * f.w).toFixed(1) + 'px';
+  hk.style.top = (-HG.apy * f.w * HG.ar).toFixed(1) + 'px';
+  /* the tip of the hook goes behind the rail, so it looks hooked over it */
+  const T = HG.apy * f.w * HG.ar, B = T + (rail || 0), X = (HG.apx + .01) * f.w;
+  hk.style.clipPath = rail ? `polygon(0 0,100% 0,100% 100%,0 100%,0 ${B.toFixed(1)}px,${X.toFixed(1)}px ${B.toFixed(1)}px,${X.toFixed(1)}px ${T.toFixed(1)}px,0 ${T.toFixed(1)}px)` : '';
+  hk.hidden = false;
+  return f;
+}
+/* the banner: every piece on the rail, then make room for the tallest one */
+function layoutBanner(){
+  const vp = $('#vp'); if (!vp) return;
+  const items = $$('.it', vp); if (!items.length) return;
+  const std = .66 * $('.sg', vp).offsetWidth, rail = $('.rl', vp).offsetHeight;
+  let low = 0;
+  items.forEach(it => {
+    const ph = $('.ph', it), f = hangOn($('.hk', it), ph, std, rail), tg = $('.tg', it);
+    const top = f ? f.top : ph.offsetTop;
+    if (tg) tg.style.top = ((f ? f.neck : top) + 6).toFixed(1) + 'px';
+    low = Math.max(low, top + ph.offsetHeight);
+  });
+  /* the piece in front is scaled up and brought forward (.it.on .sg), so leave room for it */
+  vp.style.height = Math.ceil(low * 1.1 * 1000 / 930 + 6) + 'px';
+}
+/* the product page: the piece on its hanger, kept inside the grey stage */
+function layoutProduct(p){
+  const hang = $('#hang'), img = $('#pimg'), hk = $('#hk'); if (!hang || !img || !hk) return;
+  img.style.maxHeight = '';
+  const std = () => .66 * img.offsetHeight / p.h, rail = ($('.stage .rail') || {}).offsetHeight || 0;
+  if (img.hidden || !img.complete || !img.naturalWidth){ hangOn(hk, img, 0); return; }
+  const room = hang.clientHeight - 28;
+  for (let pass = 0; pass < 4; pass++){
+    const f = hangOn(hk, img, std(), rail);
+    if (!f) return;
+    const over = f.top + img.offsetHeight - room;
+    if (over <= 1) return;
+    img.style.maxHeight = Math.max(160, Math.floor(img.offsetHeight - over)) + 'px';
+  }
+  hangOn(hk, img, std(), rail);
+}
+/* One resize handler for the whole shop; each page sets what needs redoing */
+let relayout = null, rzId = 0;
+addEventListener('resize', () => { cancelAnimationFrame(rzId); rzId = requestAnimationFrame(() => { if (relayout) relayout(); fitCats(); }); });
+/* Category names are set in Bernoru, which is very wide. All of them share one size: the
+   largest (up to 28px) at which the longest name still fits on one line of its card. */
+function fitCats(){
+  const els = $$('.cats .display'); if (!els.length) return;
+  els.forEach(e => { e.classList.add('fit'); e.style.fontSize = '100px'; });
+  let k = Infinity;
+  els.forEach(e => { if (e.scrollWidth) k = Math.min(k, e.clientWidth / e.scrollWidth); });
+  const px = Math.min(28, Math.floor(100 * k * .98 * 2) / 2);
+  if (!isFinite(px) || px < 15){ els.forEach(e => { e.classList.remove('fit'); e.style.fontSize = ''; }); return; }
+  els.forEach(e => { e.style.fontSize = px + 'px'; });
+}
+if (document.fonts){
+  if (document.fonts.ready) document.fonts.ready.then(fitCats);
+  document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fitCats);
+}
+/* The small wordmark in the bar appears once the big logo above it has scrolled away */
+(() => {
+  const mast = $('#mast'), top = $('#top');
+  if (!mast || !top || !('IntersectionObserver' in window)){ if (top) top.classList.add('stuck'); return; }
+  new IntersectionObserver(es => es.forEach(e => top.classList.toggle('stuck', !e.isIntersecting))).observe(mast);
+})();
 function mountBanner(){
   const vp = $('#vp'); if (!vp) return;
   const items = $$('.it', vp), n = items.length;
@@ -668,10 +765,14 @@ function mountBanner(){
   $('#next').onclick = () => setOn(Math.min(n - 1, hIdx + 1));
   $('#view').onclick = () => open(hIdx);
   setOn(hIdx, true);
-  const drawAll = () => items.forEach(it => drawHanger($('.hk', it), $('.ph', it), 4));
-  items.forEach(it => { const im = $('.ph', it); if (!im.complete) im.addEventListener('load', drawAll, { once: true }); });
-  drawAll();
-  addEventListener('resize', drawAll);
+  items.forEach(it => {
+    const im = $('.ph', it), tg = $('.tg', it);
+    if (!im.complete) im.addEventListener('load', layoutBanner, { once: true });
+    im.addEventListener('error', () => { if (tg) tg.hidden = true; }, { once: true });
+    if (im.complete && !im.naturalWidth && tg) tg.hidden = true;
+  });
+  layoutBanner();
+  relayout = layoutBanner;
 
   const nl = $('#nl');
   if (nl) nl.addEventListener('submit', e => {
@@ -697,8 +798,8 @@ function productView(p){
         <div class="stage">
           <div class="rail" aria-hidden="true"></div>
           <div class="hang" id="hang">
-            <svg aria-hidden="true"></svg>
-            <img id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
+            <img class="hk" id="hk" src="assets/hanger.webp" alt="" width="506" height="436" hidden>
+            <img class="pi" id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
           </div>
           <span class="noimg stage-noimg" id="pnoimg"${c0.img ? ' hidden' : ''}>Photo coming soon</span>
           ${p.soldOut ? '<span class="badge out">Sold out</span>' : p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}
@@ -742,8 +843,15 @@ function productView(p){
 
 function mountProduct(p){
   let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
-  const hang = $('#hang'), img = $('#pimg');
+  const hang = $('#hang'), img = $('#pimg'), hk = $('#hk');
   const ff = flyFrom; flyFrom = null;
+  /* place the piece on its hanger first (the photo is usually cached), so the fly-in lands in the right spot */
+  const place = () => layoutProduct(p);
+  img.addEventListener('load', place);
+  /* a photo that fails to load shows the "Photo coming soon" card instead of a broken image */
+  img.addEventListener('error', () => { img.hidden = true; $('#pnoimg').hidden = false; place(); });
+  place();
+  relayout = place;
   if (ff && !reduce){
     requestAnimationFrame(() => {
       const to = img.getBoundingClientRect(), from = ff.rect;
@@ -753,20 +861,17 @@ function mountProduct(p){
       Object.assign(f.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px',
         transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})` });
       document.body.appendChild(f);
-      img.style.opacity = '0';
+      img.style.opacity = '0'; hk.style.opacity = '0';
       requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = 'none'; }));
-      setTimeout(() => { img.style.opacity = ''; f.remove(); hang.classList.add('swing'); }, 620);
+      setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; f.remove(); hang.classList.add('swing'); }, 620);
     });
   } else if (!reduce) hang.classList.add('drop');
-  const drawP = () => drawHanger($('svg', hang), img, 4);
-  img.addEventListener('load', drawP); if (img.complete) drawP();
-  addEventListener('resize', drawP);
 
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
     $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#cn').textContent = c.name;
-    if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; } else { img.hidden = true; $('#pnoimg').hidden = false; drawHanger($('svg', hang), img, 4); }
+    if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
     img.alt = p.name + ' in ' + c.name;
     if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
   });
@@ -1014,7 +1119,7 @@ let first = true;
 function scrollToEl(sel){
   requestAnimationFrame(() => {
     const el = $(sel); if (!el) return;
-    const y = el.getBoundingClientRect().top + scrollY - 84;
+    const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 8);
     window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   });
 }
@@ -1025,7 +1130,7 @@ function focusHeading(){
   h.focus({ preventScroll: true });
 }
 function render(){
-  hideToast(); closeMenu();
+  hideToast(); closeMenu(); relayout = null;
   const h = location.hash.replace(/^#\/?/, '');
   const [r, arg] = h.split('/');
   TRK.send('view', { path: '/' + (r || '') + (r === 'shop' && arg ? '/' + arg : '') });
@@ -1053,7 +1158,7 @@ function render(){
     const filter = r === 'shop' && CATS.some(c => c[0] === arg) ? arg : null;
     app.innerHTML = homeView(filter);
     document.title = 'otherwise — Hoodies, crewnecks, sweatpants and scarves';
-    mountBanner();
+    mountBanner(); fitCats();
     if (r === 'shop') scrollToEl(filter ? '#list' : '#shop');
     else if (r === 'about') scrollToEl('#about');
     else window.scrollTo(0, 0);
