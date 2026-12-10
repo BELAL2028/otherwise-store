@@ -13,18 +13,28 @@
   },
   "categories": [
     {
-      "id": "hoodies",
-      "name": "Hoodies",
+      "id": "whole-set",
+      "name": "Whole Set",
       "hidden": false
     },
     {
-      "id": "sweatshirts",
-      "name": "Sweatshirts",
+      "id": "fitted-hoodie",
+      "name": "Fitted Hoodie",
       "hidden": false
     },
     {
-      "id": "keffiyeh",
-      "name": "Keffiyeh",
+      "id": "crewneck",
+      "name": "Crewneck",
+      "hidden": false
+    },
+    {
+      "id": "sweatpants",
+      "name": "Sweatpants",
+      "hidden": false
+    },
+    {
+      "id": "scarves",
+      "name": "Scarves",
       "hidden": false
     }
   ],
@@ -46,7 +56,7 @@
     {
       "id": "oversized-hoodie",
       "name": "Oversized Hoodie",
-      "categoryId": "hoodies",
+      "categoryId": "fitted-hoodie",
       "labelId": "sale-20",
       "price": null,
       "oldPrice": null,
@@ -72,7 +82,7 @@
     {
       "id": "zip-hoodie",
       "name": "Zip Hoodie",
-      "categoryId": "hoodies",
+      "categoryId": "fitted-hoodie",
       "labelId": "new",
       "price": null,
       "oldPrice": null,
@@ -98,7 +108,7 @@
     {
       "id": "wool-scarf",
       "name": "Wool Scarf",
-      "categoryId": null,
+      "categoryId": "scarves",
       "labelId": "only-3-left",
       "price": null,
       "oldPrice": null,
@@ -123,7 +133,7 @@
     {
       "id": "fleece-sweatpants",
       "name": "Fleece Sweatpants",
-      "categoryId": null,
+      "categoryId": "sweatpants",
       "labelId": null,
       "price": null,
       "oldPrice": null,

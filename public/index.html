@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>otherwise — Hoodies, sweatshirts and keffiyeh</title>
-<meta name="description" content="otherwise: heavyweight hoodies, sweatshirts and keffiyeh. Cut for comfort and made to last.">
+<title>otherwise — Hoodies, crewnecks, sweatpants and scarves</title>
+<meta name="description" content="otherwise: fitted hoodies, crewnecks, sweatpants and scarves. Wear your difference.">
 <meta name="theme-color" content="#1B2951">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@700&display=swap">
 <link rel="preload" href="assets/bernoru.otf" as="font" type="font/otf" crossorigin>
 <style>
 @font-face{font-family:Bernoru;src:url(assets/bernoru.otf) format("opentype");font-weight:400 900;font-display:swap}
@@ -58,20 +58,24 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 
 /* Hanger banner */
 .hero{background:var(--navy);color:var(--yellow);text-align:center;padding:56px var(--pad) 60px;overflow:hidden}
-.slogan{margin:0 0 34px;font-size:clamp(38px,6.4vw,76px);line-height:1;letter-spacing:-.01em;color:var(--yellow)}
-.slogan .s1{font-family:"DM Sans",Inter,sans-serif;font-weight:400}
-.slogan .s2{font-family:"League Spartan",Inter,sans-serif;font-weight:700}
+.lockup{position:relative;display:inline-block;text-align:left;margin:clamp(18px,3vw,40px) auto clamp(44px,6vw,72px);padding:0 .1em;color:var(--yellow)}
+.lockup .ring{position:absolute;left:-5%;top:-16%;width:110%;height:132%;transform:rotate(6deg);overflow:visible;fill:none;stroke:#0E1A3F;stroke-width:3;z-index:0;pointer-events:none}
+.lockup .word{position:relative;z-index:1;display:block;margin:0;font-family:Bernoru,Inter,sans-serif;font-weight:400;font-size:clamp(34px,8.4vw,108px);line-height:1.05;letter-spacing:.01em;font-synthesis:none;
+  text-shadow:.012em .012em 0 #0E1A3F,0 -.022em 0 #0E1A3F,0 -.064em 0 #E4E6F7,0 -.082em 0 #0E1A3F}
+.lockup .tag{position:relative;z-index:1;display:block;margin:.3em 0 0 .2em;font-size:clamp(22px,3.3vw,44px);line-height:1}
+.lockup .s1{display:block;margin-left:.6em;font-family:"DM Sans",Inter,sans-serif;font-style:italic;font-weight:400;font-size:.52em;letter-spacing:.02em;text-transform:uppercase;text-shadow:.08em .08em 0 #0E1A3F}
+.lockup .s2{display:block;margin-top:.1em;font-family:"League Spartan",Inter,sans-serif;font-weight:700}
 .kick{margin:0 0 30px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 .kick i{display:inline-block;width:1px;height:12px;background:currentColor;margin:0 12px;vertical-align:-2px;opacity:.5}
-.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.68 + 16px);cursor:pointer;touch-action:pan-y}
+.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.78 + 16px);cursor:pointer;touch-action:pan-y}
 .rl{position:absolute;left:0;right:0;top:0;height:8px;background:var(--yellow);box-shadow:0 7px 12px rgba(0,0,0,.25);z-index:1}
 .track{display:flex;justify-content:center;perspective:1000px;perspective-origin:50% 15%}
 .it{position:relative;flex:none;width:var(--sl);height:calc(var(--gw)*1.75);transform:translateX(calc(var(--sl)*.75*var(--k,0)));transition:transform .6s var(--ease)}
 .sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:rotateY(var(--r,0deg)) translateZ(var(--z,0px)) scale(.97);transition:transform .7s}
 .it.on .sg{transform:rotateY(0deg) translateZ(70px) scale(1.1);animation:swing 1.1s ease-out}
 @keyframes swing{0%{rotate:-6deg}28%{rotate:4deg}58%{rotate:-2deg}100%{rotate:0deg}}
-.hk{display:none} /* hangers sit hidden behind the garments */
-.ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.02);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
+.hk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;stroke:#C9CCD6;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
 .tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 10px Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:2px 7px;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:2}
 .lab{margin-top:18px;min-height:44px}
 .lab b{display:block;font-size:15px;font-weight:600}
@@ -95,7 +99,7 @@ section.s{padding:96px var(--pad)}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
 .cat{background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px;text-align:left;transition:transform .4s var(--ease)}
 .cat:hover{transform:translateY(-4px)}
-.cat .display{font-size:28px}
+.cat .display{font-size:clamp(20px,5.8vw,28px)}
 .cat .pic{height:300px;display:grid;place-items:center}
 .cat .pic img{max-height:270px;max-width:80%;transition:transform .6s var(--ease)}
 .cat:hover .pic img{transform:scale(1.05)}
@@ -131,8 +135,8 @@ section.s{padding:96px var(--pad)}
 .hang.drop{animation:zi .6s var(--ease),swing 1.1s ease-out .6s}
 .hang.swing{animation:swing 1.1s ease-out}
 @keyframes zi{from{transform:translateY(-60px) scale(.55);opacity:.4}}
-.hang svg{display:none}
-.hang img{position:absolute;left:50%;top:6px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.hang svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;stroke:var(--navy);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hang img{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -242,7 +246,7 @@ html,body{overflow-x:clip}
 @media (max-width:860px){.burger{display:grid}}
 @media (min-width:861px){.mpanel.open{display:none}}
 .soon-card{background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px}
-.soon-card .display{font-size:28px}
+.soon-card .display{font-size:clamp(20px,5.8vw,28px)}
 .soon-card .pic{height:300px;display:grid;place-items:center;border:1.5px dashed #b4b7c2;border-radius:18px}
 .soon-card .pic span{font-size:15px;font-weight:600;color:var(--mute)}
 .card .soon,.lab .soon{font-weight:500;color:var(--mute)}
@@ -262,7 +266,7 @@ html,body{overflow-x:clip}
 @media (max-width:600px){
   .vp{--gw:clamp(84px,27vw,104px);--sl:clamp(40px,13vw,58px)}
   .it{transform:translateX(calc(var(--sl)*.5*var(--k,0)))}
-  .vp{height:calc(var(--gw)*1.68 + 8px)}
+  .vp{height:calc(var(--gw)*1.78 + 8px)}
   .ctr{display:grid;grid-template-columns:44px 1fr 44px;max-width:340px;margin:14px auto 0}
   #prev{grid-area:1/1}#view{grid-area:1/2}#next{grid-area:1/3}
   .ctr .cta.fill{grid-area:2/1/3/4;text-align:center}
@@ -307,7 +311,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatshirts","name":"Sweatshirts","hidden":false},{"id":"keffiyeh","name":"Keffiyeh","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":null,"labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.6,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":null,"labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.6,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -477,9 +481,13 @@ function homeView(filter){
   const list = filter ? PRODUCTS.filter(p => p.cat === filter) : PRODUCTS;
   const title = filter ? catName(filter) : 'New in';
   return `
-  <h1 class="sr">otherwise — hoodies, sweatshirts and keffiyeh</h1>
+  <h1 class="sr">otherwise — wear your difference. Hoodies, crewnecks, sweatpants and scarves</h1>
   <section class="hero" aria-label="New collection">
-    <p class="slogan"><span class="s1">Wear Your</span> <span class="s2">Difference</span></p>
+    <div class="lockup">
+      <svg class="ring" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="25" rx="49" ry="24" vector-effect="non-scaling-stroke"/></svg>
+      <p class="word" aria-hidden="true">otherwise</p>
+      <p class="tag"><span class="s1">Wear your</span> <span class="s2">Difference.</span></p>
+    </div>
     <p class="kick">New collection${kickText() ? `<i aria-hidden="true"></i>${esc(kickText())}` : ''}</p>
     ${BANNER.length ? `<div class="vp" id="vp">
       <div class="rl" aria-hidden="true"></div>
@@ -487,7 +495,7 @@ function homeView(filter){
         ${BANNER.map((p, i) => `
         <button class="it" type="button" style="--i:${i};--h:${p.h}" data-i="${i}" aria-label="${esc(p.name + ' · ' + main(p).name + (p.tag ? ', ' + p.tag : ''))}">
           <span class="sg">
-            <svg class="hk" viewBox="0 0 120 80" fill="none" aria-hidden="true"><path d="M60 0V30M60 30 4 74H116Z" stroke-width="2.4" stroke-linejoin="round"/></svg>
+            <svg class="hk" aria-hidden="true"></svg>
             <img class="ph" src="${esc(main(p).img)}" alt="">
             ${p.tag ? `<em class="tg" aria-hidden="true">${esc(p.tag)}</em>` : ''}
           </span>
@@ -552,6 +560,57 @@ function kickText(){
   const n = CATS.map(c => c[1]);
   return n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1] : (n[0] || '');
 }
+/* Draws a hanger that hooks over the rail and sits inside the garment.
+   The photo is scanned once (transparent pixels) to find where the collar starts
+   and how wide the shoulders are, so the hanger arms always stay hidden behind
+   the fabric and only the hook shows. */
+const SHAPE = new Map();
+function garmentShape(img){
+  const key = img.currentSrc || img.src;
+  if (SHAPE.has(key)) return SHAPE.get(key);
+  let shape = null;
+  try {
+    const W = 120, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+    const d = cx.getImageData(0, 0, W, H).data, on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
+    let top = -1;
+    for (let y = 0; y < H && top < 0; y++) for (let x = Math.round(W * .35); x < W * .65; x++) if (on(x, y)) { top = y; break; }
+    if (top < 0) top = 0;
+    const run = y => { y = Math.min(H - 1, Math.max(0, Math.round(y))); const m = W >> 1; let c = m;
+      if (!on(c, y)) { for (let k = 1; k < W / 2; k++) { if (on(m - k, y)) { c = m - k; break; } if (on(m + k, y)) { c = m + k; break; } } }
+      let l = c, r = c; while (l > 0 && on(l - 1, y)) l--; while (r < W - 1 && on(r + 1, y)) r++; return [l, r]; };
+    /* how far the fabric stays solid on both sides of the centre on a given row */
+    const solid = f => { const y = Math.min(H - 1, Math.max(0, Math.round(f * H))), m = W >> 1; let k = 0;
+      while (m - k - 1 >= 0 && m + k + 1 < W && on(m - k - 1, y) && on(m + k + 1, y)) k++; return on(m, y) ? k / W : 0; };
+    let topC = -1;
+    for (let y = 0; y < H && topC < 0; y++) for (let x = (W >> 1) - 2; x <= (W >> 1) + 2; x++) if (on(x, y)) { topC = y; break; }
+    if (topC >= 0 && topC < H * .5) top = topC;
+    shape = { top: top / H, run: f => { const [l, r] = run(f * H); return [l / W, r / W]; }, solid };
+  } catch (e) { shape = null; }
+  SHAPE.set(key, shape);
+  return shape;
+}
+function drawHanger(svg, img, railY){
+  if (!svg) return;
+  if (!img || img.hidden || !img.offsetWidth || !img.naturalWidth) { svg.innerHTML = ''; return; }
+  const w = img.offsetWidth, h = img.offsetHeight, left = img.offsetLeft - w / 2, top0 = img.offsetTop;
+  const sh = garmentShape(img);
+  const topF = sh ? sh.top : .06;
+  const neck = top0 + h * topF + h * .035;           // a little inside the collar
+  const drop = h * .05;                                // how far the arms slope down
+  let half = w * .2;
+  if (sh){
+    /* the arms may only reach as far as the fabric is solid on every row they cross,
+       and each row lower down allows a little more (the arm slopes) */
+    let room = 1;
+    for (let i = 0; i <= 6; i++){ const t = i / 6; const f = topF + .035 + (drop / h) * t + .006; room = Math.min(room, sh.solid(f) / Math.max(t, .15)); }
+    half = w * room * .85;
+  }
+  const cx = left + w / 2, arm = neck + drop, r = 7;
+  svg.innerHTML = `<path d="M${cx} ${neck} V${railY} a${r} ${r} 0 1 1 ${r * 2} 0"/>` +
+    (half >= w * .05 ? `<path d="M${cx - half} ${arm} Q${cx - half * .45} ${neck + drop * .25} ${cx} ${neck + 1} Q${cx + half * .45} ${neck + drop * .25} ${cx + half} ${arm}"/>` : '');
+}
 function mountBanner(){
   const vp = $('#vp'); if (!vp) return;
   const items = $$('.it', vp), n = items.length;
@@ -609,6 +668,10 @@ function mountBanner(){
   $('#next').onclick = () => setOn(Math.min(n - 1, hIdx + 1));
   $('#view').onclick = () => open(hIdx);
   setOn(hIdx, true);
+  const drawAll = () => items.forEach(it => drawHanger($('.hk', it), $('.ph', it), 4));
+  items.forEach(it => { const im = $('.ph', it); if (!im.complete) im.addEventListener('load', drawAll, { once: true }); });
+  drawAll();
+  addEventListener('resize', drawAll);
 
   const nl = $('#nl');
   if (nl) nl.addEventListener('submit', e => {
@@ -634,7 +697,7 @@ function productView(p){
         <div class="stage">
           <div class="rail" aria-hidden="true"></div>
           <div class="hang" id="hang">
-            <svg viewBox="0 0 120 80" fill="none" aria-hidden="true"><path d="M60 0V30M60 30 4 74H116Z" stroke-width="2.4" stroke-linejoin="round"/></svg>
+            <svg aria-hidden="true"></svg>
             <img id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
           </div>
           <span class="noimg stage-noimg" id="pnoimg"${c0.img ? ' hidden' : ''}>Photo coming soon</span>
@@ -695,12 +758,15 @@ function mountProduct(p){
       setTimeout(() => { img.style.opacity = ''; f.remove(); hang.classList.add('swing'); }, 620);
     });
   } else if (!reduce) hang.classList.add('drop');
+  const drawP = () => drawHanger($('svg', hang), img, 4);
+  img.addEventListener('load', drawP); if (img.complete) drawP();
+  addEventListener('resize', drawP);
 
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
     $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#cn').textContent = c.name;
-    if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; } else { img.hidden = true; $('#pnoimg').hidden = false; }
+    if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; } else { img.hidden = true; $('#pnoimg').hidden = false; drawHanger($('svg', hang), img, 4); }
     img.alt = p.name + ' in ' + c.name;
     if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
   });
@@ -986,7 +1052,7 @@ function render(){
   } else {
     const filter = r === 'shop' && CATS.some(c => c[0] === arg) ? arg : null;
     app.innerHTML = homeView(filter);
-    document.title = 'otherwise — Hoodies, sweatshirts and keffiyeh';
+    document.title = 'otherwise — Hoodies, crewnecks, sweatpants and scarves';
     mountBanner();
     if (r === 'shop') scrollToEl(filter ? '#list' : '#shop');
     else if (r === 'about') scrollToEl('#about');
