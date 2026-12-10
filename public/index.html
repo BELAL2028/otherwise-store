@@ -156,6 +156,7 @@ section.s{padding:96px var(--pad)}
 .stage img{-webkit-user-drag:none}
 .g3{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage:not(.is3d) .g3{display:none}
+.pi3{display:none}
 .stage.is3d .hang .pi,.stage.is3d .hang .hk{visibility:hidden}
 .turnhint{position:absolute;right:16px;top:84px;z-index:3;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--navy);background:rgba(255,255,255,.85);padding:6px 10px;border-radius:99px;transition:opacity .5s;pointer-events:none}
 .turnhint.gone{opacity:0}
@@ -385,7 +386,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp","img3":"assets/hoodie-navy-back.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp","img3":"assets/zip-grey-back.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp","img3":"assets/scarf-red-back.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp","img3":"assets/pants-grey-back.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -419,7 +420,7 @@ function applyCatalog(c){
   const hex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '#C9CCD6';
   const seen = new Set();
   PRODUCTS = (Array.isArray(c.products) ? c.products : []).filter(p => p && slug(p.id) && str(p.name) && !p.hidden && !seen.has(p.id) && seen.add(p.id)).map(p => {
-    const colours = (Array.isArray(p.colours) ? p.colours : []).filter(x => x && str(x.name)).map(x => ({ name: x.name.trim(), hex: hex(x.hex), img: img(x.img), img2: img(x.img2) }));
+    const colours = (Array.isArray(p.colours) ? p.colours : []).filter(x => x && str(x.name)).map(x => ({ name: x.name.trim(), hex: hex(x.hex), img: img(x.img), img2: img(x.img2), img3: img(x.img3) }));
     const sizes = [...new Set((Array.isArray(p.sizes) ? p.sizes : []).map(str).filter(Boolean))];
     const price = num(p.price), old = num(p.oldPrice);
     return {
@@ -1107,7 +1108,7 @@ function mountBanner(){
 /* front and side photos of a colour, as small buttons under the hanging piece */
 function viewBtns(c){
   if (!c.img || !c.img2) return '';
-  return [[c.img, 'Front'], [c.img2, 'Side']].map(([u, l], i) => `<button type="button" class="vw" data-v="${i}" aria-pressed="${i === 0}" aria-label="${l} view"><img src="${esc(u)}" alt=""></button>`).join('');
+  return [[c.img, 'Front'], [c.img2, 'Side'], [c.img3, 'Back']].filter(([u]) => u).map(([u, l], i) => `<button type="button" class="vw" data-v="${i}" aria-pressed="${i === 0}" aria-label="${l} view"><img src="${esc(u)}" alt=""></button>`).join('');
 }
 function productView(p){
   const others = PRODUCTS.filter(x => x.id !== p.id).slice(0, 8), c0 = main(p);
@@ -1124,6 +1125,7 @@ function productView(p){
             <img class="pi" id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
             <img class="hk" id="hk2" src="assets/hanger-wood.webp" alt="" width="1100" height="858" hidden>
             <img class="pi pi2" id="pimg2" src="${esc(c0.img2 || '')}" alt=""${c0.img && c0.img2 ? '' : ' hidden'}>
+            <img class="pi3" id="pimg3" src="${esc(c0.img3 || '')}" alt="" aria-hidden="true"${c0.img3 ? '' : ' hidden'}>
           </div>
           <span class="turnhint" id="turnhint"${c0.img && c0.img2 ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M3 12h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to turn</span>
           <span class="noimg stage-noimg" id="pnoimg"${c0.img ? ' hidden' : ''}>Photo coming soon</span>
@@ -1193,7 +1195,7 @@ function make3D(stage, hang){
     }`));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
     precision mediump float;
-    uniform sampler2D tF, tS; uniform vec4 uA; uniform vec4 uB;
+    uniform sampler2D tF, tS, tB; uniform vec4 uA; uniform vec4 uB; uniform vec4 uC2; uniform vec4 uD;
     varying vec3 vP; varying vec3 vN; varying float vF;
     void main(){
       vec4 cf = texture2D(tF, vec2((vP.x + uA.z) / uA.x, vP.y / uA.y));
@@ -1204,6 +1206,11 @@ function make3D(stage, hang){
          exact from the front and the piece stays closed from the side */
       if (cf.a < 0.5 && w < 0.5) discard;
       if (cf.a < 0.5) cf = cs;
+      /* the back of the piece shows its back photo (seen from behind, so mirrored onto it) */
+      if (uD.y > 0.5 && vN.z < 0.0){
+        vec4 cb = texture2D(tB, vec2((uC2.z - vP.x * uC2.w) / uC2.x, (vP.y * uC2.w + uD.x) / uC2.y));
+        if (cb.a > 0.5) cf = cb;
+      }
       vec4 c = mix(cf, cs, w);
       gl_FragColor = vec4(c.rgb / max(c.a, 0.001) * (0.8 + 0.2 * clamp(vF, 0.0, 1.0)), 1.0);
     }`));
@@ -1211,9 +1218,9 @@ function make3D(stage, hang){
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   const L = n => gl.getUniformLocation(prog, n), aP = gl.getAttribLocation(prog, 'aP'), aN = gl.getAttribLocation(prog, 'aN');
-  const U = { C: L('uC'), S: L('uS'), K: L('uK'), F: L('uF'), Zr: L('uZr'), O: L('uO'), V: L('uV'), A: L('uA'), B: L('uB'), tF: L('tF'), tS: L('tS') };
-  gl.uniform1i(U.tF, 0); gl.uniform1i(U.tS, 1);
-  const vb = gl.createBuffer(), ib = gl.createBuffer(), texF = gl.createTexture(), texS = gl.createTexture();
+  const U = { C: L('uC'), S: L('uS'), K: L('uK'), F: L('uF'), Zr: L('uZr'), O: L('uO'), V: L('uV'), A: L('uA'), B: L('uB'), C2: L('uC2'), D: L('uD'), tF: L('tF'), tS: L('tS'), tB: L('tB') };
+  gl.uniform1i(U.tF, 0); gl.uniform1i(U.tS, 1); gl.uniform1i(U.tB, 2);
+  const vb = gl.createBuffer(), ib = gl.createBuffer(), texF = gl.createTexture(), texS = gl.createTexture(), texB = gl.createTexture();
   let M = null, lay = null;
   hang.appendChild(cv);
   function alphaOf(im){
@@ -1239,10 +1246,10 @@ function make3D(stage, hang){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  function build(imF, imS){
+  function build(imF, imS, imB){
     M = null;
-    let F, S;
-    try { F = alphaOf(imF); S = alphaOf(imS); } catch (_){ return false; }
+    let F, S, Bk = null;
+    try { F = alphaOf(imF); S = alphaOf(imS); if (imB) Bk = alphaOf(imB); } catch (_){ return false; }
     const hf = hookOf(F), hs = hookOf(S), bf = bottomOf(F), bs = bottomOf(S);
     /* side rows line up with front rows: hook top to hook top, bottom to bottom */
     const ky = (bs - hs.top) / Math.max(1, bf - hf.top), oy = hs.top - hf.top * ky;
@@ -1306,7 +1313,14 @@ function make3D(stage, hang){
     gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u32 ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
     tex(texF, imF); tex(texS, imS);
-    M = { n: idx.length, F, S, hf, hs, ky, oy, zr: zn ? zsum / zn : 0 };
+    /* the back photo lines up with the front: hook to hook, top to top, bottom to bottom */
+    let back = null;
+    if (Bk){
+      const hb = hookOf(Bk), bb = bottomOf(Bk), kb = (bb - hb.top) / Math.max(1, bf - hf.top);
+      back = { w: Bk.w, h: Bk.h, x: hb.x, k: kb, o: hb.top - hf.top * kb };
+      tex(texB, imB);
+    }
+    M = { n: idx.length, F, S, hf, hs, ky, oy, zr: zn ? zsum / zn : 0, back };
     return true;
   }
   /* where the front photo sits on the stage, so at 0° the drawing lands exactly on it */
@@ -1330,15 +1344,18 @@ function make3D(stage, hang){
     gl.uniform1f(U.C, Math.cos(r)); gl.uniform1f(U.S, Math.sin(r)); gl.uniform1f(U.K, lay.k); gl.uniform1f(U.F, 1400); gl.uniform1f(U.Zr, M.zr);
     gl.uniform2f(U.O, lay.ox, lay.oy); gl.uniform2f(U.V, lay.W, lay.H);
     gl.uniform4f(U.A, M.F.w, M.F.h, M.hf.x, M.oy); gl.uniform4f(U.B, M.S.w, M.S.h, M.hs.x, M.ky);
+    const bk = M.back;
+    gl.uniform4f(U.C2, bk ? bk.w : 1, bk ? bk.h : 1, bk ? bk.x : 0, bk ? bk.k : 1); gl.uniform4f(U.D, bk ? bk.o : 0, bk ? 1 : 0, 0, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texF);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texS);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bk ? texB : texF);
     gl.bindBuffer(gl.ARRAY_BUFFER, vb);
     gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.drawElements(gl.TRIANGLES, M.n, u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
   }
-  return { cv, build, layout, draw, ready: () => !!M };
+  return { cv, build, layout, draw, ready: () => !!M, hasBack: () => !!(M && M.back) };
 }
 function mountProduct(p){
   let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
@@ -1373,17 +1390,20 @@ function mountProduct(p){
   /* ---------- turning the piece by hand ----------
      Drag sideways (finger or mouse) to turn it around its hook: 0 = front, ±90 = side.
      On release it keeps its momentum and settles softly on the nearest view. */
-  const img2 = $('#pimg2'), hk2 = $('#hk2'), stage = $('.stage'), hint = $('#turnhint');
+  const img2 = $('#pimg2'), hk2 = $('#hk2'), img3 = $('#pimg3'), stage = $('.stage'), hint = $('#turnhint');
   const T = { phi: 0, v: 0, to: 0, raf: 0, t: 0, drag: null };
   const c01 = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x);
   /* the 3D piece when the device can draw it, the two photos otherwise */
   const g3 = make3D(stage, hang);
   const is3d = () => !!(g3 && g3.ready() && stage.classList.contains('is3d'));
+  /* all the way round only when there is a back to show; otherwise front to sides */
+  const full = () => is3d() && g3.hasBack();
+  const viewAt = ph => { const a = ((ph % 360) + 360) % 360; return a < 45 || a > 315 ? 0 : a > 135 && a < 225 ? 2 : 1; };
   function paintTurn(){
     if (is3d()){
       g3.draw(T.phi);
-      const side = Math.abs(Math.cos(T.phi * Math.PI / 180)) < .7071;
-      $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === '1') === side)));
+      const v = viewAt(T.phi);
+      $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === v)));
       return;
     }
     const ph = T.phi, sg = ph < 0 ? -1 : 1, a = Math.abs(ph);
@@ -1399,9 +1419,13 @@ function mountProduct(p){
   /* (re)build the 3D piece once both photos of the colour are in */
   function build3d(){
     stage.classList.remove('is3d');
-    if (g3 && canTurn() && img.complete && img.naturalWidth && img2.complete && img2.naturalWidth && g3.build(img, img2)){
+    const c = p.colours[colour], b3 = c.img3 && !img3.hidden && img3.complete && img3.naturalWidth ? img3 : null;
+    if (g3 && canTurn() && img.complete && img.naturalWidth && img2.complete && img2.naturalWidth && g3.build(img, img2, b3)){
       stage.classList.add('is3d'); g3.layout(img);
-    } else { T.phi = Math.max(-90, Math.min(90, ((T.phi % 360) + 540) % 360 - 180)); T.target = T.phi; }
+    }
+    if (!full()){ T.phi = Math.max(-90, Math.min(90, ((T.phi % 360) + 540) % 360 - 180)); T.target = T.phi; T.glide = 0; }
+    /* the Back thumbnail only where the back can be shown */
+    const bb = $('#views .vw[data-v="2"]'); if (bb) bb.hidden = !full();
     paintTurn();
   }
   /* One soft loop drives the turn: the angle eases toward where the hand puts it, so the
@@ -1418,10 +1442,10 @@ function mountProduct(p){
     if (!T.drag && T.glide){
       /* the hand's last speed carries on and fades out */
       T.target += T.glide * dt; T.glide *= Math.exp(-dt * 4.2);
-      if (!is3d() && Math.abs(T.target) > 90){ T.target = Math.sign(T.target) * 90; T.glide = 0; }
+      if (!full() && Math.abs(T.target) > 90){ T.target = Math.sign(T.target) * 90; T.glide = 0; }
       if (Math.abs(T.glide) < 1.5) T.glide = 0;
     }
-    if (!T.drag && !is3d() && Math.abs(T.target) > 90) T.target = Math.sign(T.target) * 90;
+    if (!T.drag && !full() && Math.abs(T.target) > 90) T.target = Math.sign(T.target) * 90;
     T.phi += (T.target - T.phi) * (1 - Math.exp(-dt * (T.drag ? 16 : 7)));
     paintTurn();
     if (!T.drag && !T.glide && Math.abs(T.target - T.phi) < .02){ T.phi = T.target; paintTurn(); T.raf = 0; return; }
@@ -1446,7 +1470,7 @@ function mountProduct(p){
     if (!d.moved) return;
     /* dragging across the whole stage turns the piece half way round (front to back side) */
     let raw = d.from + (e.clientX - d.x) * 180 / Math.max(260, stage.clientWidth);
-    if (!is3d() && Math.abs(raw) > 90) raw = Math.sign(raw) * (90 + (Math.abs(raw) - 90) * .25);
+    if (!full() && Math.abs(raw) > 90) raw = Math.sign(raw) * (90 + (Math.abs(raw) - 90) * .25);
     const t = performance.now(), dt = Math.max(8, t - d.lt);
     d.v = .7 * d.v + .3 * ((raw - T.target) / dt * 1000);
     d.lx = e.clientX; d.lt = t;
@@ -1465,14 +1489,16 @@ function mountProduct(p){
   stage.addEventListener('dragstart', e => e.preventDefault());
   $('#views').addEventListener('click', e => {
     const b = e.target.closest('.vw'); if (!b || !canTurn()) return;
-    if (is3d()){
+    const v = +b.dataset.v;
+    if (full()){
       /* the nearest turn that shows that view, so it never spins the long way round */
-      const base = b.dataset.v === '1' ? -90 : 0, n = Math.round((T.phi - base) / 360);
+      const base = [0, -90, 180][v], n = Math.round((T.phi - base) / 360);
       springTo(base + 360 * n);
-    } else springTo(b.dataset.v === '1' ? (T.phi < 0 ? -90 : 90) : 0);
+    } else springTo(v === 1 ? (is3d() ? -90 : T.phi < 0 ? -90 : 90) : 0);
   });
   img2.addEventListener('load', () => { place(); build3d(); });
   img.addEventListener('load', build3d);
+  img3.addEventListener('load', build3d);
   syncTurn(); build3d();
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
@@ -1480,6 +1506,7 @@ function mountProduct(p){
     $('#cn').textContent = c.name;
     if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
     if (c.img2){ img2.src = c.img2; img2.hidden = !c.img; } else img2.hidden = true;
+    if (c.img3){ img3.src = c.img3; img3.hidden = false; } else { img3.removeAttribute('src'); img3.hidden = true; }
     $('#views').innerHTML = viewBtns(c);
     T.phi = 0; T.target = 0; T.glide = 0; syncTurn(); build3d();
     img.alt = p.name + ' in ' + c.name;

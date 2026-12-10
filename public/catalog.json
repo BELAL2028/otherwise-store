@@ -70,7 +70,8 @@
           "name": "Navy Blue",
           "hex": "#1B2951",
           "img": "assets/hoodie-navy-front.webp",
-          "img2": "assets/hoodie-navy-side.webp"
+          "img2": "assets/hoodie-navy-side.webp",
+          "img3": "assets/hoodie-navy-back.webp"
         }
       ],
       "desc": "Heavyweight fleece, relaxed fit. Cut for comfort and made to last.",
@@ -97,7 +98,8 @@
           "name": "Heather Grey",
           "hex": "#B9BABD",
           "img": "assets/zip-grey-front.webp",
-          "img2": "assets/zip-grey-side.webp"
+          "img2": "assets/zip-grey-side.webp",
+          "img3": "assets/zip-grey-back.webp"
         }
       ],
       "desc": "Full zip, deep pockets and the same heavy fleece. Easy to layer.",
@@ -123,7 +125,8 @@
           "name": "Burgundy",
           "hex": "#7B1E2A",
           "img": "assets/scarf-red-front.webp",
-          "img2": "assets/scarf-red-side.webp"
+          "img2": "assets/scarf-red-side.webp",
+          "img3": "assets/scarf-red-back.webp"
         }
       ],
       "desc": "Soft, warm and long enough to wrap twice. Fringed ends.",
@@ -150,7 +153,8 @@
           "name": "Heather Grey",
           "hex": "#B9BABD",
           "img": "assets/pants-grey-front.webp",
-          "img2": "assets/pants-grey-side.webp"
+          "img2": "assets/pants-grey-side.webp",
+          "img3": "assets/pants-grey-back.webp"
         }
       ],
       "desc": "Brushed fleece, relaxed leg and cuffed ankles. Made to match.",
