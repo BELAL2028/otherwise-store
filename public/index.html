@@ -44,9 +44,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* Header */
 .ann{background:var(--yellow);font-size:13px;font-weight:500;text-align:center;padding:11px var(--pad);letter-spacing:.02em}
 .top{background:var(--navy);color:var(--white);padding:0 var(--pad);position:sticky;top:0;z-index:20}
-.top .wrap{height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.top .wrap{height:104px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 /* the brand logo and slogan, exactly as the artwork, top left */
-.top .logo img{width:150px;height:auto}
+.top .logo img{width:190px;height:auto}
 .menu{display:flex;gap:34px;font-size:15px;font-weight:500}
 .menu a:hover{color:var(--yellow)}
 .icons{display:flex;gap:4px}
@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .bagbtn:hover{background:#ffffff14}
 .bagbtn .n{min-width:20px;height:20px;border-radius:10px;background:var(--yellow);color:var(--navy);font-size:12px;display:grid;place-items:center;padding:0 6px;transition:transform .3s var(--ease)}
 .bagbtn .n.bump{transform:scale(1.35)}
-@media (max-width:860px){.menu{display:none}.top .logo img{width:112px}.top .wrap{height:68px}}
+@media (max-width:860px){.menu{display:none}.top .logo img{width:140px}.top .wrap{height:80px}}
 
 /* Hanger banner */
 .hero{background:var(--navy);color:var(--yellow);text-align:center;padding:40px var(--pad) 60px;overflow:hidden}
@@ -177,7 +177,7 @@ legend{font-size:14px;font-weight:600;padding:0 0 12px}
 .pay{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:16px;font-size:15px;font-weight:500;cursor:pointer}
 .pay:has(input:checked){border-color:var(--navy)}
 .pay input{width:20px;height:20px;accent-color:var(--navy)}
-.sum{flex:1 1 340px;min-width:0;background:var(--grey);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;position:sticky;top:108px}
+.sum{flex:1 1 340px;min-width:0;background:var(--grey);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;position:sticky;top:124px}
 .line{display:flex;gap:14px;align-items:center}
 .line .th{width:84px;height:100px;background:var(--white);border-radius:14px;display:grid;place-items:center;flex:none}
 .line .th img{max-width:68px;max-height:84px}
@@ -278,7 +278,7 @@ html,body{overflow-x:clip}
 <section class="ann" id="ann" aria-label="Announcement" hidden></section>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="logo" href="#/" aria-label="otherwise home"><img src="assets/lockup-520.webp" srcset="assets/lockup-520.webp 520w, assets/lockup-900.webp 900w" sizes="(max-width:860px) 112px, 150px" width="900" height="457" alt="otherwise. Wear your difference." fetchpriority="high"></a>
+    <a class="logo" href="#/" aria-label="otherwise home"><img src="assets/lockup-520.webp" srcset="assets/lockup-520.webp 520w, assets/lockup-900.webp 900w" sizes="(max-width:860px) 140px, 190px" width="900" height="457" alt="otherwise. Wear your difference." fetchpriority="high"></a>
     <nav class="menu" id="menu" aria-label="Main"></nav>
     <div class="icons">
       <a class="bagbtn" href="#/checkout" id="bagbtn" aria-label="Bag, 0 items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="bagn">0</span></a>
