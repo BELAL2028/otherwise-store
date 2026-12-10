@@ -139,6 +139,7 @@ section.s{padding:96px var(--pad)}
 .vw{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid transparent;display:grid;place-items:center;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .vw img{max-width:100%;max-height:100%}
 .vw[aria-pressed="true"]{border-color:var(--navy)}
+.hw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
 .hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));transition:opacity .3s}
 .hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%) skewX(var(--sk,0deg));max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
@@ -711,15 +712,20 @@ function findHook(mk){
   let sx = 0, k = 0; for (let x = 0; x < W; x++) if (thin[t * W + x]){ sx += x; k++; }
   const col = Math.round(sx / k); let th = 0; while (t + th < H && thin[(t + th) * W + col] && th < H * .03) th++;
   let body = t; while (body < H && cnt(body) < W * .2) body++;
-  return { col, apex: t + Math.max(1, th), body, top: t };
+  return { col, apex: t + Math.max(1, th), body, top: t, l, r };
 }
 function fitHanger(mk, gw, gh, std, style, rail){
   const { W, H, m } = mk;
   if (mk.hook === undefined) mk.hook = mk.full ? null : findHook(mk);
   if (mk.hook){
     /* the rail goes through the curl of the hook, so a good part of the hook shows above it */
-    const k = mk.hook, at = Math.max(k.apex, k.top + .24 * (k.body - k.top)), top = -at / H * gh;
-    return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, apexY: at / H * gh, neck: top + k.body / H * gh, front: false };
+    /* the photo's own hook is replaced by a drawn one that wraps round the rail; the photo is
+       cut just above where its hook meets the hanger, and hangs a neck's length below the rail */
+    const k = mk.hook, sc = gh / H, yj = (k.body - .12 * (k.body - k.top)) * sc;
+    const neckLen = Math.max(.55 * (k.body - k.top) * sc, .09 * std / .62);
+    const top = rail + neckLen - yj;
+    return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, yj,
+      cutL: Math.max(0, k.l - 3) / W * gw, cutR: Math.min(W, k.r + 4) / W * gw, neck: top + k.body * sc, front: false };
   }
   let t = 0;
   find: for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]){ t = y; break find; }
@@ -775,6 +781,24 @@ function fitHanger(mk, gw, gh, std, style, rail){
   }
   return { kind: 'wood', w, top, dx: pxX(col), neck: top + tn, front, cut };
 }
+/* A gold wire hook drawn round the rail: it rises from the hanger (x, y0) in front of the
+   rail, curls over the top of it and comes down behind, its tip showing under the rail.
+   Coordinates are px in the box whose top edge is the top of the rail. rail = 0 removes it. */
+function drawHook(ph, x, y0, rail, std){
+  const box = ph.parentElement; let sv = box.querySelector(':scope > .hw');
+  if (!rail){ if (sv){ sv.remove(); box.style.transformOrigin = ''; } return; }
+  /* it swings from the hook */
+  box.style.transformOrigin = `${x.toFixed(1)}px ${(rail / 2).toFixed(1)}px`;
+  if (!sv){ sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'hw'); sv.setAttribute('aria-hidden', 'true'); box.insertBefore(sv, ph); }
+  const w = Math.max(1.6, std * .021), R0 = rail / 2 + w / 2 + .6, yc = rail / 2, cx = x - R0;
+  /* front part: neck up to the rail, then the curl until it dips behind the rail on the far side */
+  const ang = Math.asin(Math.min(1, (yc) / R0)), ex = cx - R0 * Math.cos(ang), ey = yc - R0 * Math.sin(ang);
+  const front = `M${x} ${y0}L${x} ${yc}A${R0} ${R0} 0 0 0 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+  const tip = `M${(cx - R0).toFixed(2)} ${rail + .5}L${(cx - R0 + .4).toFixed(2)} ${(rail + R0 * 1.3).toFixed(2)}`;
+  const layer = (d, c, k, dx) => `<path d="${d}" stroke="${c}" stroke-width="${(w * k).toFixed(2)}" fill="none" stroke-linecap="round" transform="translate(${dx} ${dx})"/>`;
+  const all = d => layer(d, '#7a5a22', 1, 0) + layer(d, '#c9a050', .62, -w * .12) + layer(d, '#f6e2a6', .24, -w * .2);
+  sv.innerHTML = all(tip) + all(front);
+}
 /* Hangs photo ph on hanger hk. Both sit in one box whose top edge is the top of the rail
    (rail = its thickness). If the photo cannot be read, the hanger stays hidden and the photo
    keeps its CSS spot. */
@@ -782,17 +806,18 @@ function hangOn(hk, ph, std, rail, style){
   if (!hk || !ph) return null;
   const ready = !ph.hidden && ph.complete && ph.naturalWidth > 0 && ph.offsetHeight > 0;
   const mk = ready ? garmentMask(ph) : null;
-  if (!mk || !(std > 0)){ hk.hidden = true; if (ready){ ph.style.top = ''; ph.style.clipPath = ''; } return null; }
+  if (!mk || !(std > 0)){ hk.hidden = true; drawHook(ph, 0, 0, 0, 0); if (ready){ ph.style.top = ''; ph.style.clipPath = ''; } return null; }
   const f = fitHanger(mk, ph.offsetWidth, ph.offsetHeight, std, style, rail || 0), K = HANGERS[f.kind];
   const px = v => v.toFixed(1) + 'px';
   if (f.kind === 'own'){
     /* the photo brings its own hanger: hook it straight on the rail, tip behind the rail */
     hk.hidden = true; ph.style.top = px(f.top);
-    const T = f.apexY, B = T + (rail || 0), X = f.hookX + 1;
-    ph.style.clipPath = rail ? `polygon(-60px -60px,calc(100% + 60px) -60px,calc(100% + 60px) calc(100% + 60px),-60px calc(100% + 60px),-60px ${px(B)},${px(X)} ${px(B)},${px(X)} ${px(T)},-60px ${px(T)})` : '';
+    /* hide the photo's own hook */
+    ph.style.clipPath = `polygon(-60px -60px,${px(f.cutL)} -60px,${px(f.cutL)} ${px(f.yj)},${px(f.cutR)} ${px(f.yj)},${px(f.cutR)} -60px,calc(100% + 60px) -60px,calc(100% + 60px) calc(100% + 60px),-60px calc(100% + 60px))`;
+    drawHook(ph, ph.offsetLeft - ph.offsetWidth / 2 + f.hookX, f.top + f.yj, rail || 8, std);
     f.rodX = f.dx; return f;
   }
-  ph.style.clipPath = '';
+  ph.style.clipPath = ''; drawHook(ph, 0, 0, 0, 0);
   if (hk.getAttribute('src') !== K.src){ hk.src = K.src; hk.width = 1100; hk.height = Math.round(1100 * K.ar); }
   ph.style.top = px(f.top);
   hk.style.width = px(f.w);
