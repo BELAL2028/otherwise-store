@@ -66,9 +66,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .rl{position:absolute;left:0;right:0;top:0;height:clamp(5px,calc(var(--gw)*.045),9px);background:linear-gradient(to bottom,#fbfcfd 0%,#dfe2e7 30%,#a9afb8 62%,#737983 85%,#565b64 100%);border-radius:99px;box-shadow:0 6px 10px rgba(0,0,0,.35);z-index:1}
 .track{display:flex;justify-content:center}
 /* each piece hangs side-on; the one under the pointer or finger comes forward and turns to the front */
-.it{position:relative;flex:none;width:var(--w,var(--sl));height:calc(var(--gw)*1.75);transition:width .9s cubic-bezier(.25,1,.5,1)}
-.sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:scale(.96);transition:transform 1s cubic-bezier(.25,1,.5,1),filter 1s;will-change:transform,rotate;filter:brightness(.9)}
-.it.on .sg{transform:scale(1.1);filter:none}
+.vp,.vp *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.vp img{-webkit-user-drag:none;pointer-events:none}
+/* slots keep a fixed width; making room is done by moving pieces (transform), the same on every device */
+.it{position:relative;flex:none;width:var(--w,var(--sl));height:calc(var(--gw)*1.75);transform:translateX(var(--x,0px));transition:transform .9s cubic-bezier(.25,1,.5,1);outline-offset:4px}
+.sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:scale(.96);transition:transform .9s cubic-bezier(.25,1,.5,1);will-change:transform,rotate}
+.it.on .sg{transform:scale(1.1)}
+.fc .ph{will-change:transform}
 .fc{position:absolute;inset:0;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity}
 .fc.fr{opacity:0;transform:perspective(900px) rotateY(90deg)}
 .fc.sd .tg{display:none}
@@ -254,7 +258,10 @@ footer{background:var(--navy);color:var(--white)}
 }
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--navy);color:var(--yellow);padding:14px 22px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.fly{position:fixed;z-index:50;pointer-events:none;transform-origin:0 0;transition:transform .6s var(--ease),opacity .6s}
+.fly{position:fixed;z-index:50;pointer-events:none;transform-origin:0 0;transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .6s;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+#app{transition:opacity .22s ease}
+#app.leaving{opacity:0}
+#app.entering{animation:fi .45s ease}
 @media (max-width:640px){
   .form{grid-template-columns:1fr}
   .sum{position:static}
@@ -572,7 +579,7 @@ function homeView(filter){
       <a class="cta fill" href="#/shop">Shop the collection</a>
       <button class="arr" id="next" type="button" aria-label="Next piece">›</button>
     </div>
-    <p class="hint"><span class="mouse">Point at a piece to turn it · click to open it</span><span class="touch">Touch a piece to turn it · tap again to open</span></p>` : `
+    <p class="hint"><span class="mouse">Point at a piece to turn it · click to open it</span><span class="touch">Hold or slide to turn the pieces · tap to open one</span></p>` : `
     <p class="empty-hero">New pieces are on the way.</p>`}
   </section>
 
@@ -833,8 +840,9 @@ function layoutBanner(){
       low = Math.max(low, top + ph.offsetHeight);
     });
     it._ws = ws;
-    it.style.setProperty('--w', (it.classList.contains('on') ? ws[1] * 1.1 : ws[0]).toFixed(1) + 'px');
+    it.style.setProperty('--w', ws[0].toFixed(1) + 'px');
   });
+  if (vp._apply) vp._apply();
   /* the piece in front is scaled up (.it.on .sg), so leave room for it */
   vp.style.height = Math.ceil(low * 1.1 + 10) + 'px';
 }
@@ -913,8 +921,9 @@ function paint(t){
   const ph = t.phi, c = x => Math.max(0, Math.min(1, x));
   t.sd.style.transform = `perspective(900px) rotateY(${(ph - 90).toFixed(2)}deg)`;
   t.fr.style.transform = `perspective(900px) rotateY(${ph.toFixed(2)}deg)`;
-  t.sd.style.opacity = c((ph - 28) / 34).toFixed(3);
-  t.fr.style.opacity = c((62 - ph) / 34).toFixed(3);
+  /* the photos swap while the piece is edge-on, so the two never show through each other */
+  t.sd.style.opacity = c((ph - 40) / 10).toFixed(3);
+  t.fr.style.opacity = c((50 - ph) / 10).toFixed(3);
 }
 function stepTurns(now){
   const dt = Math.min(.05, (now - turnT) / 1000); turnT = now;
@@ -947,50 +956,85 @@ function mountBanner(){
       const on = k === i;
       x.classList.toggle('on', on);
       x.style.zIndex = on ? 50 : 20 - Math.abs(k - Math.max(0, i));
-      if (x._ws) x.style.setProperty('--w', (on ? x._ws[1] * 1.1 : x._ws[0]).toFixed(1) + 'px');
       turn[k].set(on ? 0 : 90);
     });
+    shift();
     /* the piece taken off the line swings a little, its neighbours sway as room is made */
     const dir = from < 0 || i < 0 ? 1 : i > from ? 1 : -1;
     if (i >= 0) pend.forEach((p, k) => { const d = Math.abs(k - i); if (d === 0) p.kick(-5 * dir); else if (d === 1) p.kick((k < i ? -2.2 : 2.2)); });
     if (from >= 0 && from !== i) pend[from].kick(3 * dir);
   }
+  /* the pieces beside the one turned to the front move apart by half its extra width each */
+  function shift(){
+    const w = cur >= 0 && items[cur]._ws ? Math.max(0, items[cur]._ws[1] * 1.1 - items[cur]._ws[0]) / 2 : 0;
+    items.forEach((x, k) => x.style.setProperty('--x', (cur < 0 || k === cur ? 0 : k < cur ? -w : w).toFixed(1) + 'px'));
+  }
+  vp._apply = shift;
+  /* which piece a point is over, by the slots' own places on the rail (not where the pieces
+     have moved to while making room), so the choice never flickers between pieces */
   function under(x){
-    for (let k = 0; k < n; k++){ const r = items[k].getBoundingClientRect(); if (x >= r.left && x < r.right) return k; }
+    const tr = $('#track').getBoundingClientRect(), x0 = tr.left + (tr.width - items.reduce((a, it) => a + it.offsetWidth, 0)) / 2;
+    let l = x0;
+    for (let k = 0; k < n; k++){ const w = items[k].offsetWidth; if (x >= l - (k ? 0 : 24) && x < l + w + (k === n - 1 ? 24 : 0)) return k; l += w; }
     return -1;
   }
+
+  /* one tap or click: the piece turns to the front, then (in under a second) lifts off the
+     rail and flies into its place on the product page while the page changes */
+  let opening = false;
   function open(i){
-    flyFrom = { rect: $('.fr .ph', items[i]).getBoundingClientRect(), src: main(BANNER[i]).img };
-    location.hash = '#/product/' + BANNER[i].id;
+    if (opening) return; opening = true;
+    setOn(i);
+    const go = () => {
+      const ph = $('.fr .ph', items[i]), r = ph.getBoundingClientRect(), src = main(BANNER[i]).img;
+      let el = null;
+      if (!reduce && r.width){
+        el = document.createElement('img'); el.src = src; el.className = 'fly'; el.alt = '';
+        Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        document.body.appendChild(el); ph.style.visibility = 'hidden';
+        app.classList.add('leaving');
+      }
+      flyFrom = { rect: r, src, el };
+      setTimeout(() => { location.hash = '#/product/' + BANNER[i].id; }, reduce ? 0 : 220);
+    };
+    setTimeout(go, reduce ? 0 : (turn[i].phi < 5 ? 80 : 520));
   }
-  /* mouse: the piece under the pointer turns while the pointer is on it */
-  let lx = null, lt = 0;
+
+  /* One behaviour for mouse, finger and pen alike:
+     the piece under the pointer or the finger turns to the front while it is on it and turns
+     back when it leaves (finger lifted); a quick tap or click on a piece opens it. */
+  let lx = null, lt = 0, ptr = null;
+  const under2 = e => { const r = vp.getBoundingClientRect(); return e.clientY < r.top || e.clientY > r.bottom ? -1 : under(e.clientX); };
+  vp.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ptr = { id: e.pointerId, mouse: e.pointerType === 'mouse', x: e.clientX, y: e.clientY, t: performance.now(), moved: false, k: under(e.clientX) };
+    setOn(ptr.k);
+  });
   vp.addEventListener('pointermove', e => {
     const t = performance.now();
-    if (e.pointerType === 'mouse' && lx != null && t - lt < 80){
+    if (lx != null && t - lt < 80){
       const vx = (e.clientX - lx) / Math.max(8, t - lt);
       items.forEach((it, k) => { if (k !== cur){ const r = it.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right) pend[k].kick(Math.max(-.8, Math.min(.8, vx * .6))); } });
     }
     lx = e.clientX; lt = t;
-    if (e.pointerType === 'mouse' || touching) setOn(under(e.clientX));
+    if (ptr && ptr.id === e.pointerId && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 10) ptr.moved = true;
+    if (e.pointerType === 'mouse' || (ptr && ptr.id === e.pointerId)) setOn(under2(e));
   });
-  vp.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') setOn(-1); lx = null; });
-  /* touch: the piece under the finger turns, sliding the finger moves along the rail;
-     it stays turned until another piece or somewhere else is touched */
-  let touching = false, wasOn = -1;
-  vp.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
-    touching = true; wasOn = cur; setOn(under(e.clientX));
+  vp.addEventListener('pointerup', e => {
+    if (!ptr || ptr.id !== e.pointerId) return;
+    const p = ptr; ptr = null; lx = null;
+    const k = under(e.clientX);
+    if (!p.moved && k >= 0 && k === p.k && performance.now() - p.t < 450){ open(k); return; }
+    if (!p.mouse) setOn(-1);
   });
-  const endTouch = () => { touching = false; };
-  vp.addEventListener('pointerup', endTouch); vp.addEventListener('pointercancel', endTouch);
-  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && cur >= 0 && !vp.contains(e.target)) setOn(-1); }, { passive: true });
+  vp.addEventListener('pointercancel', e => { if (ptr && ptr.id === e.pointerId){ ptr = null; lx = null; setOn(-1); } });
+  vp.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse'){ setOn(-1); lx = null; } });
+  vp.addEventListener('contextmenu', e => e.preventDefault());
+  /* pointer clicks are handled above; Enter or Space on a focused piece opens it */
   vp.addEventListener('click', e => {
-    const b = e.target.closest('.it'); if (!b) return;
-    const k = +b.dataset.i;
-    if (e.detail === 0){ if (k === cur) open(k); else setOn(k); return; }
-    if (e.pointerType === 'mouse' || matchMedia('(hover:hover)').matches){ open(k); return; }
-    if (k === wasOn) open(k); else setOn(k);
+    e.preventDefault();
+    const b = e.target.closest('.it');
+    if (b && e.detail === 0) open(+b.dataset.i);
   });
   items.forEach((it, i) => {
     it.addEventListener('focus', () => { if (it.matches(':focus-visible')) setOn(i); });
@@ -1101,13 +1145,15 @@ function mountProduct(p){
   if (ff && !reduce){
     requestAnimationFrame(() => {
       const to = img.getBoundingClientRect(), from = ff.rect;
-      if (!to.width){ hang.classList.add('drop'); return; }
-      const f = document.createElement('img');
-      f.src = ff.src; f.className = 'fly'; f.alt = '';
+      if (!to.width){ if (ff.el) ff.el.remove(); hang.classList.add('drop'); return; }
+      const f = ff.el || document.createElement('img');
+      if (!ff.el){ f.src = ff.src; f.className = 'fly'; f.alt = ''; }
+      f.style.transition = 'none';
       Object.assign(f.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px',
         transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})` });
-      document.body.appendChild(f);
+      if (!f.isConnected) document.body.appendChild(f);
       img.style.opacity = '0'; hk.style.opacity = '0';
+      void f.offsetWidth; f.style.transition = '';
       requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = 'none'; }));
       setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; f.remove(); pp.kick(-16); }, 620);
     });
@@ -1403,6 +1449,12 @@ function render(){
   hideToast(); closeMenu(); relayout = null;
   const h = location.hash.replace(/^#\/?/, '');
   const [r, arg] = h.split('/');
+  /* coming from a piece opened on the rail: the old page faded out, the new one fades in */
+  if (app.classList.contains('leaving')){
+    app.classList.remove('leaving'); app.classList.add('entering');
+    setTimeout(() => app.classList.remove('entering'), 500);
+  }
+  if (flyFrom && flyFrom.el && !(r === 'product' && byId(arg))){ flyFrom.el.remove(); flyFrom = null; }
   TRK.send('view', { path: '/' + (r || '') + (r === 'shop' && arg ? '/' + arg : '') });
   if (r === 'product' && byId(arg)) TRK.send('product', { product: arg, path: '/product/' + arg });
   if (r === 'checkout' && bag.length) TRK.send('checkout', { path: '/checkout' });
