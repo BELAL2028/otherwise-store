@@ -60,15 +60,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .hero{background:var(--navy);color:var(--yellow);text-align:center;padding:56px var(--pad) 60px;overflow:hidden}
 .kick{margin:0 0 30px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 .kick i{display:inline-block;width:1px;height:12px;background:currentColor;margin:0 12px;vertical-align:-2px;opacity:.5}
-.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.75 + 60px);cursor:pointer;touch-action:pan-y}
+.vp{--gw:clamp(130px,17vw,210px);--sl:clamp(64px,10vw,150px);position:relative;height:calc(var(--gw)*1.68 + 16px);cursor:pointer;touch-action:pan-y}
 .rl{position:absolute;left:0;right:0;top:0;height:8px;background:var(--yellow);box-shadow:0 7px 12px rgba(0,0,0,.25);z-index:1}
 .track{display:flex;justify-content:center;perspective:1000px;perspective-origin:50% 15%}
 .it{position:relative;flex:none;width:var(--sl);height:calc(var(--gw)*1.75);transform:translateX(calc(var(--sl)*.75*var(--k,0)));transition:transform .6s var(--ease)}
 .sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:rotateY(var(--r,0deg)) translateZ(var(--z,0px)) scale(.97);transition:transform .7s}
 .it.on .sg{transform:rotateY(0deg) translateZ(70px) scale(1.1);animation:swing 1.1s ease-out}
 @keyframes swing{0%{rotate:-6deg}28%{rotate:4deg}58%{rotate:-2deg}100%{rotate:0deg}}
-.hk{position:absolute;left:50%;top:0;width:calc(var(--gw)*.63);margin-left:calc(var(--gw)*-.315);overflow:visible;stroke:var(--grey)}
-.ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.13);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3))}
+.hk{display:none} /* hangers sit hidden behind the garments */
+.ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.02);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
 .tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 10px Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:2px 7px;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:2}
 .lab{margin-top:18px;min-height:44px}
 .lab b{display:block;font-size:15px;font-weight:600}
@@ -128,8 +128,8 @@ section.s{padding:96px var(--pad)}
 .hang.drop{animation:zi .6s var(--ease),swing 1.1s ease-out .6s}
 .hang.swing{animation:swing 1.1s ease-out}
 @keyframes zi{from{transform:translateY(-60px) scale(.55);opacity:.4}}
-.hang svg{position:absolute;left:50%;top:0;width:190px;margin-left:-95px;overflow:visible;stroke:var(--navy)}
-.hang img{position:absolute;left:50%;top:40px;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.hang svg{display:none}
+.hang img{position:absolute;left:50%;top:6px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -228,6 +228,7 @@ footer .wrap{display:flex;flex-direction:column;gap:56px}
 .fc div{gap:4px!important}
 .fc a,.fb a{display:inline-flex;align-items:center;min-height:32px}
 html,body{overflow-x:clip}
+[hidden]{display:none!important}
 .skip{position:absolute;left:12px;top:-60px;z-index:60;background:var(--yellow);color:var(--navy);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:top .2s}
 .skip:focus{top:12px}
 .burger{display:none;width:44px;height:44px;border-radius:50%;place-items:center}
@@ -258,7 +259,7 @@ html,body{overflow-x:clip}
 @media (max-width:600px){
   .vp{--gw:clamp(84px,27vw,104px);--sl:clamp(40px,13vw,58px)}
   .it{transform:translateX(calc(var(--sl)*.5*var(--k,0)))}
-  .vp{height:calc(var(--gw)*1.75 + 24px)}
+  .vp{height:calc(var(--gw)*1.68 + 8px)}
   .ctr{display:grid;grid-template-columns:44px 1fr 44px;max-width:340px;margin:14px auto 0}
   #prev{grid-area:1/1}#view{grid-area:1/2}#next{grid-area:1/3}
   .ctr .cta.fill{grid-area:2/1/3/4;text-align:center}
@@ -303,7 +304,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"otherwiseee0@gmail.com","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg/","tiktok":null,"otherPayment":null},"categories":[{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatshirts","name":"Sweatshirts","hidden":false},{"id":"keffiyeh","name":"Keffiyeh","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S","M","L","XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S","M","L","XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":null,"labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["S","M","L","XL"],"length":1.6,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":null,"labelId":null,"price":null,"oldPrice":null,"sizes":["S","M","L","XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"otherwiseee0@gmail.com","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg/","tiktok":null,"otherPayment":null},"categories":[{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatshirts","name":"Sweatshirts","hidden":false},{"id":"keffiyeh","name":"Keffiyeh","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":null,"labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.6,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":null,"labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -646,7 +647,7 @@ function productView(p){
             <legend>Colour · <span id="cn">${esc(c0.name)}</span></legend>
             <div class="sws">${p.colours.map((c, i) => `<button class="sw" type="button" data-c="${i}" style="background:${c.hex}" aria-label="${esc(c.name)}" aria-pressed="${i === 0}"></button>`).join('')}</div>
           </fieldset>
-          <fieldset>
+          <fieldset${p.sizes.length === 1 ? ' hidden' : ''}>
             <legend>Size</legend>
             <div class="sizes">${p.sizes.map(s => `<button class="size" type="button" data-s="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>
             <p class="left" id="left" aria-live="polite"></p>
@@ -673,7 +674,7 @@ function productView(p){
 }
 
 function mountProduct(p){
-  let colour = 0, size = null, qty = 1, lastAdded = null;
+  let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
   const hang = $('#hang'), img = $('#pimg');
   const ff = flyFrom; flyFrom = null;
   if (ff && !reduce){
@@ -728,7 +729,7 @@ function mountProduct(p){
   $('#add').onclick = () => {
     if (!need()) return;
     addToBag(p, p.colours[colour], size, qty); updateBag(true); lastAdded = sel();
-    toast('Added to bag · ' + p.name + ' · ' + size);
+    toast('Added to bag · ' + p.name + (p.sizes.length === 1 ? '' : ' · ' + size));
     $('#add').textContent = 'Added to bag';
     setTimeout(() => { const a = $('#add'); if (a) a.textContent = 'Add to bag'; }, 1400);
   };
@@ -756,7 +757,7 @@ function summaryHTML(){
     ${bag.map((l, i) => { const p = byId(l.id); return `
     <div class="line">
       <span class="th"><img src="${esc(l.img)}" alt=""></span>
-      <span class="d"><b>${esc(p.name)}</b><span>${esc(l.colour)} · Size ${esc(l.size)}</span><span>Qty ${l.qty} · ${p.price == null ? SOON : money(p.price * l.qty)}</span></span>
+      <span class="d"><b>${esc(p.name)}</b><span>${esc(l.colour)}${l.size === 'One size' ? '' : ' · Size ' + esc(l.size)}</span><span>Qty ${l.qty} · ${p.price == null ? SOON : money(p.price * l.qty)}</span></span>
       <button class="rm" type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}, size ${esc(l.size)}">Remove</button>
     </div>`; }).join('')}
     <dl class="tot">
@@ -928,7 +929,7 @@ function helpView(){
     <div class="wrap">
       <a class="link-back" href="#/">← Back to shop</a>
       <h1 class="display" tabindex="-1">help</h1>
-      <section id="sizes" aria-labelledby="h-sizes"><h2 id="h-sizes">Size guide</h2><p>${C('sizeGuide') ? paras(C('sizeGuide')) : "All pieces come in S, M, L and XL with a relaxed fit. A full size chart is coming soon. Not sure which size to pick? Mention it in your order notes and we'll help when we call."}</p></section>
+      <section id="sizes" aria-labelledby="h-sizes"><h2 id="h-sizes">Size guide</h2><p>${C('sizeGuide') ? paras(C('sizeGuide')) : "Our pieces come in two sizes, S–M and L–XL, with a relaxed fit. The scarf is one size. A full size chart is coming soon. Not sure which size to pick? Mention it in your order notes and we'll help when we call."}</p></section>
       <section id="delivery" aria-labelledby="h-delivery"><h2 id="h-delivery">Delivery</h2><p>${C('delivery') ? paras(C('delivery')) : 'We deliver across Egypt. We call to confirm every order before it ships, and we confirm the delivery fee and time on that call.'} You can <a href="#/track">track your order</a> with your order number.</p></section>
       <section id="exchanges" aria-labelledby="h-exchanges"><h2 id="h-exchanges">Exchanges</h2><p>${C('exchanges') ? paras(C('exchanges')) : 'Our exchange policy is coming soon.'} ${contactLine()}</p></section>
       <section id="contact" aria-labelledby="h-contact"><h2 id="h-contact">Contact</h2><p>${contactLine()}</p></section>

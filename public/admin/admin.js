@@ -17,7 +17,7 @@ const ROLE_HELP = { owner: 'كل حاجة، ومعاها إضافة وإدارة
 const SRC = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', google: 'Google', whatsapp: 'WhatsApp', direct: 'مباشر / رابط', other: 'مواقع تانية' };
 const DEV = { mobile: 'موبايل', desktop: 'كمبيوتر', tablet: 'تابلت', unknown: 'غير معروف' };
 const PRESETS = [['Navy Blue', '#1B2951'], ['Light Pink', '#F4C2D0'], ['Black', '#111111']];
-const SIZE_SET = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const SIZE_SET = ['S–M', 'L–XL', 'One size'];
 const pill = s => `<span class="pill s-${esc(s)}">${esc(ST[s] || s)}</span>`;
 const dt = (iso, time = true) => { const d = new Date(iso); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + (time ? ' · ' + d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) : ''); };
 const imgUrl = v => !v ? '' : /^(assets|images)\//.test(v) ? '/' + v : v;
@@ -515,7 +515,7 @@ function listEditor(box, kind){
 /* ---------- product editor ---------- */
 function editProduct(i){
   const c = S.catalog, isNew = i == null;
-  const p = isNew ? { id: '', name: '', categoryId: c.categories[0]?.id || null, labelId: null, price: null, oldPrice: null, sizes: ['S', 'M', 'L', 'XL'], length: 1.1,
+  const p = isNew ? { id: '', name: '', categoryId: c.categories[0]?.id || null, labelId: null, price: null, oldPrice: null, sizes: ['S–M', 'L–XL'], length: 1.1,
     colours: [{ name: 'Navy Blue', hex: '#1B2951', img: null }], desc: '', fabric: '', care: '', hidden: false, inBanner: true, soldOut: false } : clone(c.products[i]);
   const stock = clone((S.stock[p.id]) || {});
   let tracked = !isNew && !!S.stock[p.id], dirty = false;
@@ -600,7 +600,7 @@ function editProduct(i){
     } catch (e) { $(`#cols [data-k="${k}"] .busy`, el)?.remove(); toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : 'رفع الصورة فشل. ' + errText(e), true); }
   }
   $('#sizes', el).addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); mark(); redrawStock(); });
-  const addSize = () => { const i = $('#zin', el), z = i.value.trim().toUpperCase(); if (!z) return; const ex = $(`#sizes [data-z="${CSS.escape(z)}"]`, el); if (ex) ex.setAttribute('aria-pressed', 'true'); else i.parentElement.insertAdjacentHTML('beforebegin', `<button class="sz" type="button" data-z="${esc(z)}" aria-pressed="true">${esc(z)}</button>`); i.value = ''; mark(); redrawStock(); };
+  const addSize = () => { const i = $('#zin', el), z = i.value.trim(); if (!z) return; const ex = $(`#sizes [data-z="${CSS.escape(z)}"]`, el); if (ex) ex.setAttribute('aria-pressed', 'true'); else i.parentElement.insertAdjacentHTML('beforebegin', `<button class="sz" type="button" data-z="${esc(z)}" aria-pressed="true">${esc(z)}</button>`); i.value = ''; mark(); redrawStock(); };
   $('#zadd', el).onclick = addSize; $('#zin', el).onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); addSize(); } };
   $('#trk', el).onclick = e => { readStock(); tracked = !tracked; e.currentTarget.setAttribute('aria-checked', tracked); mark(); redrawStock(); };
   $$('[data-flag]', el).forEach(b => b.onclick = () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); mark(); });
