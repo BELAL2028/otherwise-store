@@ -267,3 +267,6 @@ details.tbl-wrap summary{font-size:13px;color:var(--mute);cursor:pointer;margin-
   .crow .ordc,.crow .n{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.photo.mini{width:64px;height:64px;min-height:0;border-radius:12px;font-size:20px}
+.photo.mini img{max-width:100%;max-height:100%;object-fit:contain}

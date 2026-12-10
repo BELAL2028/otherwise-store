@@ -526,6 +526,8 @@ function editProduct(i){
       <div class="swrow" role="group" aria-label="لون العيّنة">${PRESETS.map(([nm, hx]) => `<button class="pre" type="button" data-c="preset" data-hex="${hx}" data-nm="${nm}" style="background:${hx}" aria-label="${nm}" aria-pressed="${(x.hex || '').toLowerCase() === hx.toLowerCase()}"></button>`).join('')}
         <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)">لون تاني<input class="hexin" type="color" data-c="hex" value="${esc(x.hex || '#1B2951')}"></label></div>
       ${x.img ? '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">غيّر الصورة</button><button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button></div>' : ''}
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="photo mini${x.img2 ? ' has' : ''}" type="button" data-c="pick2" data-f="img2" aria-label="${x.img2 ? 'غيّر' : 'ارفع'} الصورة الجانبية">${x.img2 ? `<img src="${esc(imgUrl(x.img2))}" alt="">` : '<span>+</span>'}</button>
+        <span class="note" style="margin:0">صورة جانبية (اختياري): بتظهر كصورة تانية في صفحة المنتج</span>${x.img2 ? '<button class="btn small ghost" type="button" data-c="clear2">شيلها</button>' : ''}</div>
     </div>
     <button class="icon-btn bad" type="button" data-c="remove" aria-label="احذف اللون ${esc(x.name)}"${p.colours.length < 2 ? ' disabled' : ''}>${ICON.trash}</button></div>`;
   const stockGrid = () => !tracked ? '<p class="note" style="margin:0">المخزون مفتوح: العميل يقدر يطلب أي كمية. شغّل "تتبع المخزون" علشان تحدد عدد القطع لكل لون ومقاس، والمتجر يقفل المقاس لوحده لما يخلص.</p>'
@@ -576,8 +578,10 @@ function editProduct(i){
     const b = e.target.closest('[data-c]'); if (!b || b.tagName === 'INPUT') return;
     const k = +b.closest('[data-k]').dataset.k, x = p.colours[k];
     if (b.dataset.c === 'pick') return pickPhoto(k);
+    if (b.dataset.c === 'pick2') return pickPhoto(k, 'img2');
     readCols();
     if (b.dataset.c === 'clear') x.img = null;
+    if (b.dataset.c === 'clear2') x.img2 = null;
     if (b.dataset.c === 'remove'){ p.colours.splice(k, 1); Object.keys(stock).forEach(s => { if (s.startsWith(x.name + '|')) delete stock[s]; }); }
     if (b.dataset.c === 'preset'){ x.hex = b.dataset.hex; if (!x.name || PRESETS.some(([nm]) => nm === x.name)) x.name = b.dataset.nm; }
     mark(); redrawCols(); redrawStock();
@@ -586,17 +590,17 @@ function editProduct(i){
   $('#cols', el).addEventListener('change', e => { if (e.target.dataset.c === 'name'){ const k = +e.target.closest('[data-k]').dataset.k, old = p.colours[k].name, nw = e.target.value.trim(); Object.keys(stock).forEach(s => { if (s.startsWith(old + '|')){ stock[nw + s.slice(old.length)] = stock[s]; delete stock[s]; } }); readCols(); redrawStock(); } });
   $('#cols', el).addEventListener('dragover', e => { const ph = e.target.closest('.photo'); if (ph){ e.preventDefault(); ph.classList.add('drag'); } });
   $('#cols', el).addEventListener('dragleave', e => { const ph = e.target.closest('.photo'); if (ph) ph.classList.remove('drag'); });
-  $('#cols', el).addEventListener('drop', e => { const ph = e.target.closest('.photo'); if (!ph) return; e.preventDefault(); ph.classList.remove('drag'); const fl = e.dataTransfer.files[0]; if (fl) upload(+ph.closest('[data-k]').dataset.k, fl); });
-  function pickPhoto(k){ const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(k, inp.files[0]); }; inp.click(); }
-  async function upload(k, file){
+  $('#cols', el).addEventListener('drop', e => { const ph = e.target.closest('.photo'); if (!ph) return; e.preventDefault(); ph.classList.remove('drag'); const fl = e.dataTransfer.files[0]; if (fl) upload(+ph.closest('[data-k]').dataset.k, fl, ph.dataset.f || 'img'); });
+  function pickPhoto(k, field = 'img'){ const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(k, inp.files[0], field); }; inp.click(); }
+  async function upload(k, file, field = 'img'){
     if (!/^image\//.test(file.type)){ toast('ده مش ملف صورة. استخدم JPG أو PNG أو WEBP.', true); return; }
     if (file.size > 30 * 1024 * 1024){ toast('الصورة أكبر من 30 ميجا. صغّرها الأول.', true); return; }
     readCols();
-    const ph = $(`#cols [data-k="${k}"] .photo`, el); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
+    const ph = $(`#cols [data-k="${k}"] .photo${field === 'img2' ? '.mini' : ':not(.mini)'}`, el); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
     try {
       const blob = await compress(file, 1400);
       const r = await api('images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } });
-      p.colours[k].img = r.url; mark(); redrawCols(); toast('الصورة اترفعت. اضغط حفظ.');
+      p.colours[k][field] = r.url; mark(); redrawCols(); toast('الصورة اترفعت. اضغط حفظ.');
     } catch (e) { $(`#cols [data-k="${k}"] .busy`, el)?.remove(); toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : 'رفع الصورة فشل. ' + errText(e), true); }
   }
   $('#sizes', el).addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); mark(); redrawStock(); });

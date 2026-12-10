@@ -135,6 +135,10 @@ section.s{padding:96px var(--pad)}
 .hang.drop{animation:zi .6s var(--ease),swing 1.1s ease-out .6s}
 .hang.swing{animation:swing 1.1s ease-out}
 @keyframes zi{from{transform:translateY(-60px) scale(.55);opacity:.4}}
+.views{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;z-index:3}
+.vw{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid transparent;display:grid;place-items:center;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.vw img{max-width:100%;max-height:100%}
+.vw[aria-pressed="true"]{border-color:var(--navy)}
 .hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));transition:opacity .3s}
 .hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
@@ -361,7 +365,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.1,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.2,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.25,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/keffiyeh.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.5,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -395,7 +399,7 @@ function applyCatalog(c){
   const hex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '#C9CCD6';
   const seen = new Set();
   PRODUCTS = (Array.isArray(c.products) ? c.products : []).filter(p => p && slug(p.id) && str(p.name) && !p.hidden && !seen.has(p.id) && seen.add(p.id)).map(p => {
-    const colours = (Array.isArray(p.colours) ? p.colours : []).filter(x => x && str(x.name)).map(x => ({ name: x.name.trim(), hex: hex(x.hex), img: img(x.img) }));
+    const colours = (Array.isArray(p.colours) ? p.colours : []).filter(x => x && str(x.name)).map(x => ({ name: x.name.trim(), hex: hex(x.hex), img: img(x.img), img2: img(x.img2) }));
     const sizes = [...new Set((Array.isArray(p.sizes) ? p.sizes : []).map(str).filter(Boolean))];
     const price = num(p.price), old = num(p.oldPrice);
     return {
@@ -640,11 +644,12 @@ function garmentMask(img){
     g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data, raw = new Uint8Array(W * H), m = new Uint8Array(W * H);
     let n = 0;
-    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 200){ raw[i] = 1; n++; }
+    const thin = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++){ if (d[i * 4 + 3] > 200){ raw[i] = 1; n++; } if (d[i * 4 + 3] > 50) thin[i] = 1; }
     /* one cell in from every edge, so the hanger never peeks out at a soft edge */
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; m[i] = raw[i] & raw[i - 1] & raw[i + 1] & raw[i - W] & raw[i + W]; }
     const f = n / (W * H);
-    if (f > .02) mk = { W, H, m, full: f > .93 };
+    if (f > .02) mk = { W, H, m, thin, full: f > .93 };
   } catch (e) { mk = null; }
   MASKS.set(key, mk);
   return mk;
@@ -691,8 +696,30 @@ function findOpening(mk, t){
    starts (top), the hanger's sideways offset (dx, its centre from the photo's centre), where
    the label hangs (neck), whether the hanger is drawn in front of the piece (front) and where
    the visible part of the hanger ends (cut, px from the top of the hanger picture). */
+/* A photo that already shows its own hanger: a thin hook alone at the top. Returns the
+   column of the hook, the inside top of its curl (where it sits on the rail) and the row
+   where the piece itself starts, or null. */
+function findHook(mk){
+  const { W, H, thin } = mk, cnt = y => { let n = 0; for (let x = 0; x < W; x++) n += thin[y * W + x]; return n; };
+  let t = 0; while (t < H && !cnt(t)) t++;
+  const rows = Math.max(3, Math.round(H * .035));
+  if (t + rows >= H) return null;
+  /* a wire hook leaves the box around it mostly empty; a hood or collar fills it */
+  let l = W, r = -1, n = 0;
+  for (let y = t; y < t + rows; y++) for (let x = 0; x < W; x++) if (thin[y * W + x]){ n++; if (x < l) l = x; if (x > r) r = x; }
+  if (r - l + 1 > W * .42 || n > .6 * rows * (r - l + 1)) return null;
+  let sx = 0, k = 0; for (let x = 0; x < W; x++) if (thin[t * W + x]){ sx += x; k++; }
+  const col = Math.round(sx / k); let th = 0; while (t + th < H && thin[(t + th) * W + col] && th < H * .03) th++;
+  let body = t; while (body < H && cnt(body) < W * .2) body++;
+  return { col, apex: t + Math.max(1, th), body };
+}
 function fitHanger(mk, gw, gh, std, style, rail){
   const { W, H, m } = mk;
+  if (mk.hook === undefined) mk.hook = mk.full ? null : findHook(mk);
+  if (mk.hook){
+    const k = mk.hook, top = -k.apex / H * gh;
+    return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, apexY: k.apex / H * gh, neck: top + k.body / H * gh, front: false };
+  }
   let t = 0;
   find: for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]){ t = y; break find; }
   const runAt = y => {
@@ -754,9 +781,17 @@ function hangOn(hk, ph, std, rail, style){
   if (!hk || !ph) return null;
   const ready = !ph.hidden && ph.complete && ph.naturalWidth > 0 && ph.offsetHeight > 0;
   const mk = ready ? garmentMask(ph) : null;
-  if (!mk || !(std > 0)){ hk.hidden = true; if (ready) ph.style.top = ''; return null; }
+  if (!mk || !(std > 0)){ hk.hidden = true; if (ready){ ph.style.top = ''; ph.style.clipPath = ''; } return null; }
   const f = fitHanger(mk, ph.offsetWidth, ph.offsetHeight, std, style, rail || 0), K = HANGERS[f.kind];
   const px = v => v.toFixed(1) + 'px';
+  if (f.kind === 'own'){
+    /* the photo brings its own hanger: hook it straight on the rail, tip behind the rail */
+    hk.hidden = true; ph.style.top = px(f.top);
+    const T = f.apexY, B = T + (rail || 0), X = f.hookX + 1;
+    ph.style.clipPath = rail ? `polygon(-60px -60px,calc(100% + 60px) -60px,calc(100% + 60px) calc(100% + 60px),-60px calc(100% + 60px),-60px ${px(B)},${px(X)} ${px(B)},${px(X)} ${px(T)},-60px ${px(T)})` : '';
+    f.rodX = f.dx; return f;
+  }
+  ph.style.clipPath = '';
   if (hk.getAttribute('src') !== K.src){ hk.src = K.src; hk.width = 1100; hk.height = Math.round(1100 * K.ar); }
   ph.style.top = px(f.top);
   hk.style.width = px(f.w);
@@ -902,6 +937,11 @@ function mountBanner(){
 /* ================================================================
    PRODUCT
    ================================================================ */
+/* front and side photos of a colour, as small buttons under the hanging piece */
+function viewBtns(c){
+  if (!c.img || !c.img2) return '';
+  return [[c.img, 'Front'], [c.img2, 'Side']].map(([u, l], i) => `<button type="button" class="vw" data-v="${i}" aria-pressed="${i === 0}" aria-label="${l} view"><img src="${esc(u)}" alt=""></button>`).join('');
+}
 function productView(p){
   const others = PRODUCTS.filter(x => x.id !== p.id).slice(0, 8), c0 = main(p);
   const rows = [['Fabric', p.fabric], ['Fit', 'Relaxed'], ['Care', p.care]].filter(r => r[1]);
@@ -917,6 +957,7 @@ function productView(p){
             <img class="pi" id="pimg" src="${esc(c0.img || '')}" alt="${esc(p.name)} in ${esc(c0.name)}"${c0.img ? '' : ' hidden'}>
           </div>
           <span class="noimg stage-noimg" id="pnoimg"${c0.img ? ' hidden' : ''}>Photo coming soon</span>
+          <div class="views" id="views" role="group" aria-label="Views">${viewBtns(c0)}</div>
           ${p.soldOut ? '<span class="badge out">Sold out</span>' : p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}
         </div>
         <div class="info">
@@ -982,11 +1023,20 @@ function mountProduct(p){
     });
   } else if (!reduce) hang.classList.add('drop');
 
+  $('#views').addEventListener('click', e => {
+    const b = e.target.closest('.vw'); if (!b) return;
+    const c = p.colours[colour], u = b.dataset.v === '1' ? c.img2 : c.img;
+    $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', x === b));
+    img.src = u; img.alt = p.name + ' in ' + c.name + (b.dataset.v === '1' ? ', side view' : '');
+    if (img.complete) place();
+    if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
+  });
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
     $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#cn').textContent = c.name;
     if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
+    $('#views').innerHTML = viewBtns(c);
     img.alt = p.name + ' in ' + c.name;
     if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
   });
