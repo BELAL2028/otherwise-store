@@ -722,7 +722,7 @@ function fitHanger(mk, gw, gh, std, style, rail){
     /* the photo's own hook is replaced by a drawn one that wraps round the rail; the photo is
        cut just above where its hook meets the hanger, and hangs a neck's length below the rail */
     const k = mk.hook, sc = gh / H, yj = (k.body - .12 * (k.body - k.top)) * sc;
-    const neckLen = Math.max(.55 * (k.body - k.top) * sc, .09 * std / .62);
+    const neckLen = Math.max(rail * .6, .3 * (k.body - k.top) * sc);
     const top = rail + neckLen - yj;
     return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, yj,
       cutL: Math.max(0, k.l - 3) / W * gw, cutR: Math.min(W, k.r + 4) / W * gw, neck: top + k.body * sc, front: false };
@@ -790,7 +790,7 @@ function drawHook(ph, x, y0, rail, std){
   /* it swings from the hook */
   box.style.transformOrigin = `${x.toFixed(1)}px ${(rail / 2).toFixed(1)}px`;
   if (!sv){ sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'hw'); sv.setAttribute('aria-hidden', 'true'); box.insertBefore(sv, ph); }
-  const w = Math.max(1.6, std * .021), R0 = rail / 2 + w / 2 + .6, yc = rail / 2, cx = x - R0;
+  const w = Math.max(1.4, std * .016), R0 = rail / 2 + w / 2 + .4, yc = rail / 2, cx = x - R0;
   /* front part: neck up to the rail, then the curl until it dips behind the rail on the far side */
   const ang = Math.asin(Math.min(1, (yc) / R0)), ex = cx - R0 * Math.cos(ang), ey = yc - R0 * Math.sin(ang);
   const front = `M${x} ${y0}L${x} ${yc}A${R0} ${R0} 0 0 0 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
