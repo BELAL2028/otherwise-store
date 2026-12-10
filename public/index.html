@@ -603,6 +603,32 @@ function hangStyle(p){
   if (/pant|jogger|trouser|short|legging|skirt|scarf|scarves|keffiyeh|shawl|bottom|بنطلون|كوفي|شال|سكارف/.test(t)) return { front: false };
   return null;
 }
+/* An opening near the top middle of a photo (the loop of a scarf, a cut-out neckline): the
+   biggest patch of transparent pixels there that does not reach the photo's edge. Returns the
+   column through its middle and the first fabric row below it in that column, or null. */
+function findOpening(mk, t){
+  const { W, H, m } = mk, N = W * H, out = new Uint8Array(N), q = new Int32Array(N);
+  let qh = 0, qt = 0;
+  const push = i => { if (!m[i] && !out[i]){ out[i] = 1; q[qt++] = i; } };
+  for (let x = 0; x < W; x++){ push(x); push(N - W + x); }
+  for (let y = 0; y < H; y++){ push(y * W); push(y * W + W - 1); }
+  while (qh < qt){ const i = q[qh++], x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+  const seen = new Uint8Array(N); let best = null;
+  for (let y = t, e = Math.min(H, t + Math.round(H * .35)); y < e; y++) for (let x = Math.round(W * .2); x < W * .8; x++){
+    const i0 = y * W + x; if (m[i0] || out[i0] || seen[i0]) continue;
+    const cells = [i0]; seen[i0] = 1; let sx = 0;
+    for (let k = 0; k < cells.length; k++){
+      const i = cells[k], cx = i % W; sx += cx;
+      for (const j of [cx > 0 ? i - 1 : -1, cx < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !m[j] && !out[j] && !seen[j]){ seen[j] = 1; cells.push(j); }
+    }
+    const mx = sx / cells.length;
+    if (cells.length >= N * .003 && mx > W * .25 && mx < W * .75 && (!best || cells.length > best.cells.length)) best = { cells, mx };
+  }
+  if (!best) return null;
+  const col = Math.round(best.mx); let bottom = -1;
+  for (const i of best.cells) if (i % W === col) bottom = Math.max(bottom, (i - col) / W);
+  return bottom < 0 ? null : { col, entry: bottom + 1 };
+}
 /* Where the hanger goes for a photo shown gw x gh px. std is the hanger width.
    Returns the hanger width (w), how far below the top of the rail the photo starts (top),
    the hanger's sideways offset (dx), where the fabric starts under the neck (neck), whether
@@ -619,7 +645,11 @@ function fitHanger(mk, gw, gh, std, style, rail){
     let l = c, r = c; while (l > 0 && m[y * W + l - 1]) l--; while (r < W - 1 && m[y * W + r + 1]) r++;
     return [l, r];
   };
-  if (!style){
+  /* a scarf loop or an open neckline: the neck goes down through it, in front of the back
+     and behind the front, just like a real hanger */
+  if (mk.opening === undefined) mk.opening = mk.full ? null : findOpening(mk, t);
+  const hole = mk.opening;
+  if (!hole && !style){
     /* a narrow dome on top that opens into much wider shoulders is a hood */
     const e = Math.min(H, t + Math.round(H * .4)); let max = 0;
     const wd = []; for (let y = t; y < e; y++){ const [l, r] = runAt(y); wd.push(r - l + 1); max = Math.max(max, r - l + 1); }
@@ -627,24 +657,28 @@ function fitHanger(mk, gw, gh, std, style, rail){
     style = !mk.full && w0 < .5 * max && flare > H * .07 ? { front: true, e: .145 } : { front: false };
   }
   /* the neck comes out of the middle of the top of the piece */
-  const [l, r] = runAt(Math.min(H - 1, t + Math.max(2, Math.round(H * .05))));
-  const rodX = mk.full ? 0 : ((l + r + 1) / 2 / W - .5) * gw;
-  const col = Math.max(0, Math.min(W - 1, Math.floor((rodX / gw + .5) * W)));
+  let col;
+  if (hole) col = hole.col;
+  else if (mk.full) col = W >> 1;
+  else { const [l, r] = runAt(Math.min(H - 1, t + Math.max(2, Math.round(H * .05)))); col = (l + r) >> 1; }
+  const rodX = ((col + .5) / W - .5) * gw;
   let j = 0; while (j < H && !m[j * W + col]) j++;
   let run = 0; while (j + run < H && m[(j + run) * W + col]) run++;
-  const tn = j / H * gh, deep = run / H * gh, front = !!style.front && !mk.full;
+  const tn = j / H * gh, deep = run / H * gh, front = !!hole || (!!style.front && !mk.full);
+  /* how far below the top of the photo the neck goes into the piece */
+  const entry = hole ? hole.entry / H * gh : tn + (front ? style.e * gh : 0);
   let w = std, h = w * HG.ar;
   if (front){
-    /* the hood must stay below the rail; a big piece gets a bigger hanger */
-    const need = (rail + 4 + style.e * gh) / (HG.cut - .01 - HG.apy);
+    /* the piece must stay below the rail; a long neckline gets a bigger hanger */
+    const need = (rail + 4 + entry - tn) / (HG.cut - .01 - HG.apy);
     if (h < need){ h = need; w = h / HG.ar; }
   }
   const yh = -HG.apy * h;
   let top, cut;
   if (front){
-    top = yh + HG.ef * h - (tn + style.e * gh);
+    top = yh + HG.ef * h - entry;
     if (top + tn < rail + 4) top = rail + 4 - tn;
-    cut = top + tn + style.e * gh - yh;
+    cut = top + entry - yh;
   } else {
     top = yh + HG.eb * h - tn;
     cut = top + tn + Math.max(2, Math.min(deep - 2, (HG.cut - HG.eb) * h)) - yh;
