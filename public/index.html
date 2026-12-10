@@ -154,6 +154,9 @@ section.s{padding:96px var(--pad)}
 .stage.turns{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .stage.turns.grab{cursor:grabbing}
 .stage img{-webkit-user-drag:none}
+.g3{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.stage:not(.is3d) .g3{display:none}
+.stage.is3d .hang .pi,.stage.is3d .hang .hk{visibility:hidden}
 .turnhint{position:absolute;right:16px;top:84px;z-index:3;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--navy);background:rgba(255,255,255,.85);padding:6px 10px;border-radius:99px;transition:opacity .5s;pointer-events:none}
 .turnhint.gone{opacity:0}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
@@ -1164,6 +1167,179 @@ function productView(p){
   </div>`;
 }
 
+/* ---------- the piece in 3D (product page) ----------
+   From the front photo (width) and the side photo (depth) a rounded 3D shape of the piece is
+   built, with the front photo projected onto its front and back and the side photo onto its
+   sides. Drawn with WebGL, it turns smoothly through every angle; at 0° it is the front photo
+   and at 90° the side photo. Without WebGL the two photos are used as before. */
+function make3D(stage, hang){
+  const cv = document.createElement('canvas'); cv.className = 'g3'; cv.setAttribute('aria-hidden', 'true');
+  let gl = null;
+  try { gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }) || cv.getContext('experimental-webgl'); } catch (_){}
+  if (!gl) return null;
+  const u32 = gl.getExtension('OES_element_index_uint');
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
+    attribute vec3 aP; attribute vec3 aN;
+    uniform float uC, uS, uK, uF, uZr; uniform vec2 uO, uV;
+    varying vec3 vP; varying vec3 vN; varying float vF;
+    void main(){
+      float x = aP.x * uC + aP.z * uS, z = -aP.x * uS + aP.z * uC;
+      float k = uF / (uF - (z - uZr) * uK);
+      vec2 sc = uO + vec2(x, aP.y) * uK * k;
+      gl_Position = vec4(sc.x / uV.x * 2.0 - 1.0, 1.0 - sc.y / uV.y * 2.0, -z * uK / 6000.0, 1.0);
+      vP = aP; vN = aN; vF = -aN.x * uS + aN.z * uC;
+    }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+    precision mediump float;
+    uniform sampler2D tF, tS; uniform vec4 uA; uniform vec4 uB;
+    varying vec3 vP; varying vec3 vN; varying float vF;
+    void main(){
+      vec4 cf = texture2D(tF, vec2((vP.x + uA.z) / uA.x, vP.y / uA.y));
+      vec4 cs = texture2D(tS, vec2((uB.z - vP.z) / uB.x, (vP.y * uB.w + uA.w) / uB.y));
+      vec3 n = normalize(vN);
+      float w = smoothstep(0.55, 0.9, n.x * n.x / (n.x * n.x + n.z * n.z + 1e-4)) * step(0.5, cs.a);
+      /* outside the front outline only the sides (seen edge-on) are kept, so the outline is
+         exact from the front and the piece stays closed from the side */
+      if (cf.a < 0.5 && w < 0.5) discard;
+      if (cf.a < 0.5) cf = cs;
+      vec4 c = mix(cf, cs, w);
+      gl_FragColor = vec4(c.rgb / max(c.a, 0.001) * (0.8 + 0.2 * clamp(vF, 0.0, 1.0)), 1.0);
+    }`));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  const L = n => gl.getUniformLocation(prog, n), aP = gl.getAttribLocation(prog, 'aP'), aN = gl.getAttribLocation(prog, 'aN');
+  const U = { C: L('uC'), S: L('uS'), K: L('uK'), F: L('uF'), Zr: L('uZr'), O: L('uO'), V: L('uV'), A: L('uA'), B: L('uB'), tF: L('tF'), tS: L('tS') };
+  gl.uniform1i(U.tF, 0); gl.uniform1i(U.tS, 1);
+  const vb = gl.createBuffer(), ib = gl.createBuffer(), texF = gl.createTexture(), texS = gl.createTexture();
+  let M = null, lay = null;
+  hang.appendChild(cv);
+  function alphaOf(im){
+    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+    return { w, h, a };
+  }
+  /* the hook: the middle of the first row that has anything in it (the axis it turns on) */
+  function hookOf(m){
+    for (let y = 0; y < m.h; y++){ let sx = 0, k = 0; for (let x = 0; x < m.w; x++) if (m.a[y * m.w + x]){ sx += x; k++; } if (k) return { x: sx / k, top: y }; }
+    return { x: m.w / 2, top: 0 };
+  }
+  function bottomOf(m){
+    for (let y = m.h - 1; y >= 0; y--){ let k = 0; for (let x = 0; x < m.w; x++) k += m.a[y * m.w + x]; if (k > 2) return y; }
+    return m.h - 1;
+  }
+  function tex(t, im){
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  function build(imF, imS){
+    M = null;
+    let F, S;
+    try { F = alphaOf(imF); S = alphaOf(imS); } catch (_){ return false; }
+    const hf = hookOf(F), hs = hookOf(S), bf = bottomOf(F), bs = bottomOf(S);
+    /* side rows line up with front rows: hook top to hook top, bottom to bottom */
+    const ky = (bs - hs.top) / Math.max(1, bf - hf.top), oy = hs.top - hf.top * ky;
+    /* depth of every side row (z = toward the viewer at 0°), lightly smoothed */
+    const zl = new Float32Array(S.h), zh = new Float32Array(S.h), has = new Uint8Array(S.h);
+    for (let y = 0; y < S.h; y++){
+      let a = -1, b = -1; for (let x = 0; x < S.w; x++) if (S.a[y * S.w + x]){ if (a < 0) a = x; b = x; }
+      if (a >= 0){ has[y] = 1; zh[y] = hs.x - a; zl[y] = hs.x - b; }
+    }
+    const span = y => {
+      const r = Math.round(y * ky + oy); let lo = 0, hi = 0, n = 0;
+      for (let k = -3; k <= 3; k++){ const q = r + k; if (q >= 0 && q < S.h && has[q]){ lo += zl[q]; hi += zh[q]; n++; } }
+      return n ? [lo / n, hi / n] : [-2, 2];
+    };
+    const c = u32 ? 3 : Math.max(3, Math.ceil(Math.sqrt(F.w * F.h * 2 / 60000)));
+    const gx = Math.ceil(F.w / c) + 1, gy = Math.ceil(F.h / c) + 1, N = gx * gy;
+    const inside = new Uint8Array(N), dist = new Float32Array(N);
+    for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++){
+      const x = Math.min(F.w - 1, i * c), y = Math.min(F.h - 1, j * c);
+      inside[j * gx + i] = F.a[y * F.w + x];
+    }
+    /* distance (in px) from each grid point to the edge of the front outline */
+    for (let k = 0; k < N; k++) dist[k] = inside[k] ? 1e6 : 0;
+    const D1 = c, D2 = c * 1.4142;
+    for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++){ const k = j * gx + i; if (!inside[k]) continue; let d = dist[k];
+      if (i > 0) d = Math.min(d, dist[k - 1] + D1); else d = Math.min(d, D1);
+      if (j > 0){ d = Math.min(d, dist[k - gx] + D1); if (i > 0) d = Math.min(d, dist[k - gx - 1] + D2); if (i < gx - 1) d = Math.min(d, dist[k - gx + 1] + D2); } else d = Math.min(d, D1);
+      dist[k] = d; }
+    for (let j = gy - 1; j >= 0; j--) for (let i = gx - 1; i >= 0; i--){ const k = j * gx + i; if (!inside[k]) continue; let d = dist[k];
+      if (i < gx - 1) d = Math.min(d, dist[k + 1] + D1); else d = Math.min(d, D1);
+      if (j < gy - 1){ d = Math.min(d, dist[k + gx] + D1); if (i < gx - 1) d = Math.min(d, dist[k + gx + 1] + D2); if (i > 0) d = Math.min(d, dist[k + gx - 1] + D2); } else d = Math.min(d, D1);
+      dist[k] = d; }
+    /* front and back surfaces: full depth inside, rounded off toward the outline */
+    const zf = new Float32Array(N), zb = new Float32Array(N); let zsum = 0, zn = 0;
+    for (let j = 0; j < gy; j++){
+      const [lo, hi] = span(j * c), half = Math.max(1, (hi - lo) / 2), mid = (hi + lo) / 2, r = Math.max(3, half * .95);
+      for (let i = 0; i < gx; i++){
+        const k = j * gx + i, t = Math.min(1, dist[k] / r), h = half * Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
+        zf[k] = mid + h; zb[k] = mid - h; if (inside[k]){ zsum += mid + h; zn++; }
+      }
+    }
+    const V = new Float32Array(N * 2 * 6);
+    for (let f = 0; f < 2; f++){
+      const Z = f ? zb : zf, sg = f ? -1 : 1;
+      for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++){
+        const k = j * gx + i, o = (f * N + k) * 6;
+        const dx = (Z[j * gx + Math.min(gx - 1, i + 1)] - Z[j * gx + Math.max(0, i - 1)]) / (2 * c);
+        const dy = (Z[Math.min(gy - 1, j + 1) * gx + i] - Z[Math.max(0, j - 1) * gx + i]) / (2 * c);
+        const nl = Math.hypot(dx, dy, 1);
+        V[o] = i * c - hf.x; V[o + 1] = j * c; V[o + 2] = Z[k];
+        V[o + 3] = -sg * dx / nl; V[o + 4] = -sg * dy / nl; V[o + 5] = sg / nl;
+      }
+    }
+    const idx = [];
+    for (let j = 0; j < gy - 1; j++) for (let i = 0; i < gx - 1; i++){
+      const k = j * gx + i;
+      if (!(inside[k] || inside[k + 1] || inside[k + gx] || inside[k + gx + 1])) continue;
+      idx.push(k, k + gx, k + 1, k + 1, k + gx, k + gx + 1);
+      idx.push(N + k, N + k + 1, N + k + gx, N + k + 1, N + k + gx + 1, N + k + gx);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u32 ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
+    tex(texF, imF); tex(texS, imS);
+    M = { n: idx.length, F, S, hf, hs, ky, oy, zr: zn ? zsum / zn : 0 };
+    return true;
+  }
+  /* where the front photo sits on the stage, so at 0° the drawing lands exactly on it */
+  function layout(img){
+    const dpr = Math.min(2, devicePixelRatio || 1), W = stage.clientWidth, H = stage.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cv.style.left = -hang.offsetLeft + 'px'; cv.style.top = -hang.offsetTop + 'px';
+    const k = img.offsetHeight / img.naturalHeight;
+    lay = { W, H, k, ox: hang.offsetLeft + hang.clientWidth / 2, oy: hang.offsetTop + img.offsetTop };
+    /* the rail stays in front of the hook's tip */
+    const rl = $('.stage .rail'), T = rl ? rl.offsetTop : 0, B = rl ? T + rl.offsetHeight : 0, X = lay.ox + 1;
+    cv.style.clipPath = rl ? `polygon(0 0,100% 0,100% 100%,0 100%,0 ${B}px,${X}px ${B}px,${X}px ${T}px,0 ${T}px)` : '';
+  }
+  function draw(deg){
+    if (!M || !lay) return;
+    const r = deg * Math.PI / 180;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    gl.uniform1f(U.C, Math.cos(r)); gl.uniform1f(U.S, Math.sin(r)); gl.uniform1f(U.K, lay.k); gl.uniform1f(U.F, 1400); gl.uniform1f(U.Zr, M.zr);
+    gl.uniform2f(U.O, lay.ox, lay.oy); gl.uniform2f(U.V, lay.W, lay.H);
+    gl.uniform4f(U.A, M.F.w, M.F.h, M.hf.x, M.oy); gl.uniform4f(U.B, M.S.w, M.S.h, M.hs.x, M.ky);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texF);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texS);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.drawElements(gl.TRIANGLES, M.n, u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+  }
+  return { cv, build, layout, draw, ready: () => !!M };
+}
 function mountProduct(p){
   let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
   const hang = $('#hang'), img = $('#pimg'), hk = $('#hk');
@@ -1187,9 +1363,10 @@ function mountProduct(p){
         transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})` });
       if (!f.isConnected) document.body.appendChild(f);
       img.style.opacity = '0'; hk.style.opacity = '0';
+      const g3c = $('.g3', hang); if (g3c) g3c.style.visibility = 'hidden';
       void f.offsetWidth; f.style.transition = '';
       requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = 'none'; }));
-      setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; f.remove(); pp.kick(-16); }, 620);
+      setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; if (g3c) g3c.style.visibility = ''; f.remove(); pp.kick(-16); }, 720);
     });
   } else if (!reduce){ hang.classList.add('drop'); setTimeout(() => pp.kick(-14), 550); }
 
@@ -1199,7 +1376,16 @@ function mountProduct(p){
   const img2 = $('#pimg2'), hk2 = $('#hk2'), stage = $('.stage'), hint = $('#turnhint');
   const T = { phi: 0, v: 0, to: 0, raf: 0, t: 0, drag: null };
   const c01 = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x);
+  /* the 3D piece when the device can draw it, the two photos otherwise */
+  const g3 = make3D(stage, hang);
+  const is3d = () => !!(g3 && g3.ready() && stage.classList.contains('is3d'));
   function paintTurn(){
+    if (is3d()){
+      g3.draw(T.phi);
+      const side = Math.abs(Math.cos(T.phi * Math.PI / 180)) < .7071;
+      $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === '1') === side)));
+      return;
+    }
     const ph = T.phi, sg = ph < 0 ? -1 : 1, a = Math.abs(ph);
     /* the side photo comes in solid underneath, the front fades away over it: never see-through */
     const o1 = smooth(c01((54 - a) / 18)), o2 = smooth(c01((a - 32) / 6));
@@ -1208,8 +1394,16 @@ function mountProduct(p){
     const side = a > 45;
     $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === '1') === side)));
   }
-  hang._paint = paintTurn;
   const canTurn = () => !img.hidden && !img2.hidden && !!p.colours[colour].img2;
+  hang._paint = () => { if (is3d()) g3.layout(img); paintTurn(); };
+  /* (re)build the 3D piece once both photos of the colour are in */
+  function build3d(){
+    stage.classList.remove('is3d');
+    if (g3 && canTurn() && img.complete && img.naturalWidth && img2.complete && img2.naturalWidth && g3.build(img, img2)){
+      stage.classList.add('is3d'); g3.layout(img);
+    } else { T.phi = Math.max(-90, Math.min(90, ((T.phi % 360) + 540) % 360 - 180)); T.target = T.phi; }
+    paintTurn();
+  }
   /* One soft loop drives the turn: the angle eases toward where the hand puts it, so the
      piece follows smoothly and never jumps. Let go and it glides a little, then stays put. */
   T.target = 0; T.glide = 0;
@@ -1224,10 +1418,10 @@ function mountProduct(p){
     if (!T.drag && T.glide){
       /* the hand's last speed carries on and fades out */
       T.target += T.glide * dt; T.glide *= Math.exp(-dt * 4.2);
-      if (Math.abs(T.target) > 90){ T.target = Math.sign(T.target) * 90; T.glide = 0; }
+      if (!is3d() && Math.abs(T.target) > 90){ T.target = Math.sign(T.target) * 90; T.glide = 0; }
       if (Math.abs(T.glide) < 1.5) T.glide = 0;
     }
-    if (!T.drag && Math.abs(T.target) > 90) T.target = Math.sign(T.target) * 90;
+    if (!T.drag && !is3d() && Math.abs(T.target) > 90) T.target = Math.sign(T.target) * 90;
     T.phi += (T.target - T.phi) * (1 - Math.exp(-dt * (T.drag ? 16 : 7)));
     paintTurn();
     if (!T.drag && !T.glide && Math.abs(T.target - T.phi) < .02){ T.phi = T.target; paintTurn(); T.raf = 0; return; }
@@ -1252,7 +1446,7 @@ function mountProduct(p){
     if (!d.moved) return;
     /* dragging across the whole stage turns the piece half way round (front to back side) */
     let raw = d.from + (e.clientX - d.x) * 180 / Math.max(260, stage.clientWidth);
-    if (Math.abs(raw) > 90) raw = Math.sign(raw) * (90 + (Math.abs(raw) - 90) * .25);
+    if (!is3d() && Math.abs(raw) > 90) raw = Math.sign(raw) * (90 + (Math.abs(raw) - 90) * .25);
     const t = performance.now(), dt = Math.max(8, t - d.lt);
     d.v = .7 * d.v + .3 * ((raw - T.target) / dt * 1000);
     d.lx = e.clientX; d.lt = t;
@@ -1271,10 +1465,15 @@ function mountProduct(p){
   stage.addEventListener('dragstart', e => e.preventDefault());
   $('#views').addEventListener('click', e => {
     const b = e.target.closest('.vw'); if (!b || !canTurn()) return;
-    springTo(b.dataset.v === '1' ? (T.phi < 0 ? -90 : 90) : 0);
+    if (is3d()){
+      /* the nearest turn that shows that view, so it never spins the long way round */
+      const base = b.dataset.v === '1' ? -90 : 0, n = Math.round((T.phi - base) / 360);
+      springTo(base + 360 * n);
+    } else springTo(b.dataset.v === '1' ? (T.phi < 0 ? -90 : 90) : 0);
   });
-  img2.addEventListener('load', place);
-  syncTurn();
+  img2.addEventListener('load', () => { place(); build3d(); });
+  img.addEventListener('load', build3d);
+  syncTurn(); build3d();
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
     $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -1282,7 +1481,7 @@ function mountProduct(p){
     if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
     if (c.img2){ img2.src = c.img2; img2.hidden = !c.img; } else img2.hidden = true;
     $('#views').innerHTML = viewBtns(c);
-    T.phi = 0; T.target = 0; T.glide = 0; syncTurn();
+    T.phi = 0; T.target = 0; T.glide = 0; syncTurn(); build3d();
     img.alt = p.name + ' in ' + c.name;
     pp.kick(13);
   });
