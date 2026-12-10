@@ -686,6 +686,9 @@ async function vSite(v){
       ${T('sizeGuide', 'دليل المقاسات', 'S: chest 104 cm, length 68 cm…')}
       ${T('delivery', 'الشحن', 'We deliver across Egypt in 2–4 days…')}
       ${T('exchanges', 'الاستبدال والاسترجاع', 'You can exchange within 14 days…')}
+      <label class="field"><span>جملة البراند في الفوتر</span><input class="in ltr" data-t="tagline" maxlength="140" value="${esc(t.tagline || '')}" placeholder="Simple pieces you reach for every day. Wear your difference."></label>
+      ${T('privacy', 'سياسة الخصوصية (Privacy)', 'We only ask for what we need to deliver your order…')}
+      ${T('terms', 'الشروط (Terms)', 'Prices are in Egyptian pounds. Payment is cash on delivery…')}
     </div>
   </section>
   <div class="card panel" style="position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:2"><button class="btn primary" type="submit">حفظ</button><span class="savestate" id="sstate" aria-live="polite">التعديلات بتظهر في الموقع بعد الحفظ بثواني</span><p class="err" id="serr" role="alert"></p></div>
