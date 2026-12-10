@@ -66,12 +66,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .rl{position:absolute;left:0;right:0;top:0;height:clamp(5px,calc(var(--gw)*.045),9px);background:linear-gradient(to bottom,#fbfcfd 0%,#dfe2e7 30%,#a9afb8 62%,#737983 85%,#565b64 100%);border-radius:99px;box-shadow:0 6px 10px rgba(0,0,0,.35);z-index:1}
 .track{display:flex;justify-content:center;perspective:1000px;perspective-origin:50% 0}
 .it{position:relative;flex:none;width:var(--sl);height:calc(var(--gw)*1.75);transform:translateX(calc(var(--sl)*.75*var(--k,0)));transition:transform .6s var(--ease)}
-.sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:rotateY(var(--r,0deg)) translateZ(var(--z,0px)) scale(.97);transition:transform .7s}
-.it.on .sg{transform:rotateY(0deg) translateZ(70px) scale(1.1);animation:swing 1.1s ease-out}
+.sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:rotateY(var(--r,0deg)) translateZ(var(--z,0px)) scale(.97);transition:transform 1.1s cubic-bezier(.22,.8,.24,1);will-change:transform,rotate}
+.it.on .sg{transform:rotateY(0deg) translateZ(70px) scale(1.1)}
+.ph,.hang .pi{transform-origin:50% 0}
 @keyframes swing{0%{rotate:-6deg}28%{rotate:4deg}58%{rotate:-2deg}100%{rotate:0deg}}
 /* the gold hanger: a photo behind each garment, placed by hangOn() */
 .hk{position:absolute;left:50%;top:0;height:auto;max-width:none;z-index:0;pointer-events:none;filter:drop-shadow(1px 3px 3px rgba(0,0,0,.4))}
-.ph{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
+.ph{position:absolute;left:50%;transform:translateX(-50%) skewX(var(--sk,0deg));top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
 .tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 clamp(8px,calc(var(--gw)*.05),10px) Inter,sans-serif;font-style:normal;background:var(--yellow);color:var(--navy);padding:.2em .7em;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:3}
 .lab{margin-top:18px;min-height:44px}
 .lab b{display:block;font-size:15px;font-weight:600}
@@ -132,15 +133,14 @@ section.s{padding:96px var(--pad)}
 .stage{flex:1 1 520px;min-width:0;background:var(--grey);border-radius:28px;height:clamp(460px,52vw,640px);position:relative;overflow:hidden}
 .stage .rail{position:absolute;left:0;right:0;top:56px;height:9px;background:linear-gradient(to bottom,#fbfcfd 0%,#dfe2e7 30%,#a9afb8 62%,#737983 85%,#565b64 100%);border-radius:99px;box-shadow:0 6px 10px rgba(0,0,0,.22)}
 .hang{position:absolute;left:50%;top:56px;width:300px;margin-left:-150px;bottom:0;transform-origin:50% 0}
-.hang.drop{animation:zi .6s var(--ease),swing 1.1s ease-out .6s}
-.hang.swing{animation:swing 1.1s ease-out}
+.hang.drop{animation:zi .6s var(--ease)}
 @keyframes zi{from{transform:translateY(-60px) scale(.55);opacity:.4}}
 .views{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;z-index:3}
 .vw{width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid transparent;display:grid;place-items:center;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .vw img{max-width:100%;max-height:100%}
 .vw[aria-pressed="true"]{border-color:var(--navy)}
 .hang .hk{filter:drop-shadow(2px 5px 5px rgba(0,0,0,.25));transition:opacity .3s}
-.hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%);max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
+.hang .pi{position:absolute;left:50%;top:44px;z-index:1;transform:translateX(-50%) skewX(var(--sk,0deg));max-width:340px;width:auto;max-height:calc(100% - 80px);filter:drop-shadow(10px 16px 12px rgba(0,0,0,.25))}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -711,14 +711,15 @@ function findHook(mk){
   let sx = 0, k = 0; for (let x = 0; x < W; x++) if (thin[t * W + x]){ sx += x; k++; }
   const col = Math.round(sx / k); let th = 0; while (t + th < H && thin[(t + th) * W + col] && th < H * .03) th++;
   let body = t; while (body < H && cnt(body) < W * .2) body++;
-  return { col, apex: t + Math.max(1, th), body };
+  return { col, apex: t + Math.max(1, th), body, top: t };
 }
 function fitHanger(mk, gw, gh, std, style, rail){
   const { W, H, m } = mk;
   if (mk.hook === undefined) mk.hook = mk.full ? null : findHook(mk);
   if (mk.hook){
-    const k = mk.hook, top = -k.apex / H * gh;
-    return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, apexY: k.apex / H * gh, neck: top + k.body / H * gh, front: false };
+    /* the rail goes through the curl of the hook, so a good part of the hook shows above it */
+    const k = mk.hook, at = Math.max(k.apex, k.top + .24 * (k.body - k.top)), top = -at / H * gh;
+    return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, apexY: at / H * gh, neck: top + k.body / H * gh, front: false };
   }
   let t = 0;
   find: for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]){ t = y; break find; }
@@ -858,6 +859,28 @@ if (document.fonts){
   if (document.fonts.ready) document.fonts.ready.then(fitCats);
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fitCats);
 }
+/* ---------- hangers that swing like real ones ----------
+   Each hanging piece is a damped pendulum hung from the rail: a push (browsing past it,
+   brushing the mouse through the rail, changing colour) sets it swinging, and it settles
+   back slowly. The fabric trails the hanger a little, so it bends softly as it swings. */
+const swings = new Set();
+let swingRaf = 0, swingT = 0;
+function pendulum(el, cloth){
+  const s = { el, cloth, a: 0, v: 0, kick(dv){ if (reduce) return; s.v = Math.max(-55, Math.min(55, s.v + dv)); swings.add(s); if (!swingRaf){ swingT = performance.now(); swingRaf = requestAnimationFrame(stepSwings); } } };
+  return s;
+}
+function stepSwings(now){
+  const dt = Math.min(.05, (now - swingT) / 1000); swingT = now;
+  swings.forEach(s => {
+    if (!s.el.isConnected){ swings.delete(s); return; }
+    /* about 1.6 s per swing, losing a little each time */
+    for (let i = 0; i < 4; i++){ const h = dt / 4; s.v += (-15.4 * s.a - .95 * s.v) * h; s.a += s.v * h; }
+    s.el.style.rotate = s.a.toFixed(3) + 'deg';
+    if (s.cloth) s.cloth.style.setProperty('--sk', (Math.max(-3, Math.min(3, -s.v * .045))).toFixed(3) + 'deg');
+    if (Math.abs(s.a) < .02 && Math.abs(s.v) < .05){ s.a = s.v = 0; s.el.style.rotate = ''; if (s.cloth) s.cloth.style.setProperty('--sk', '0deg'); swings.delete(s); }
+  });
+  swingRaf = swings.size ? requestAnimationFrame(stepSwings) : 0;
+}
 function mountBanner(){
   const vp = $('#vp'); if (!vp) return;
   const items = $$('.it', vp), n = items.length;
@@ -867,9 +890,13 @@ function mountBanner(){
     $('#lp').textContent = p.soldOut ? 'Sold out' : money(p.price);
     t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
   }
+  const pend = items.map(it => pendulum($('.sg', it), $('.ph', it)));
   function setOn(i, first){
     if (i === hIdx && !first) return;
-    hIdx = i;
+    const from = hIdx; hIdx = i;
+    /* browsing pushes the pieces it passes, the new one most */
+    if (!first){ const dir = i > from ? 1 : -1; pend.forEach((p, k) => { const dd = Math.abs(k - i); if (dd < 3) p.kick(dir * (dd ? 9 / dd : 16)); }); }
+    else pend[i].kick(-12);
     items.forEach((x, k) => {
       const dd = Math.abs(k - i);
       x.classList.toggle('on', k === i);
@@ -891,7 +918,18 @@ function mountBanner(){
     location.hash = '#/product/' + BANNER[i].id;
   }
   let swiped = false;
-  vp.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setOn(pick(e.clientX)); });
+  /* the mouse brushing through the pieces nudges them as it passes */
+  let lx = null, lt = 0;
+  vp.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const t = performance.now();
+    if (lx != null && t - lt < 80){
+      const vx = (e.clientX - lx) / Math.max(8, t - lt);
+      items.forEach((it, k) => { const r = $('.ph', it).getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top - 30 && e.clientY < r.bottom) pend[k].kick(Math.max(-1.6, Math.min(1.6, vx * 1.2))); });
+    }
+    lx = e.clientX; lt = t;
+    setOn(pick(e.clientX));
+  });
   vp.addEventListener('click', e => {
     if (swiped){ swiped = false; return; }
     const b = e.target.closest('.it');
@@ -1001,6 +1039,7 @@ function mountProduct(p){
   let colour = 0, size = p.sizes.length === 1 ? p.sizes[0] : null, qty = 1, lastAdded = null;
   const hang = $('#hang'), img = $('#pimg'), hk = $('#hk');
   const ff = flyFrom; flyFrom = null;
+  const pp = pendulum(hang, img);
   /* place the piece on its hanger first (the photo is usually cached), so the fly-in lands in the right spot */
   const place = () => layoutProduct(p);
   img.addEventListener('load', place);
@@ -1019,9 +1058,9 @@ function mountProduct(p){
       document.body.appendChild(f);
       img.style.opacity = '0'; hk.style.opacity = '0';
       requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = 'none'; }));
-      setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; f.remove(); hang.classList.add('swing'); }, 620);
+      setTimeout(() => { img.style.opacity = ''; hk.style.opacity = ''; f.remove(); pp.kick(-16); }, 620);
     });
-  } else if (!reduce) hang.classList.add('drop');
+  } else if (!reduce){ hang.classList.add('drop'); setTimeout(() => pp.kick(-14), 550); }
 
   $('#views').addEventListener('click', e => {
     const b = e.target.closest('.vw'); if (!b) return;
@@ -1029,7 +1068,7 @@ function mountProduct(p){
     $$('#views .vw').forEach(x => x.setAttribute('aria-pressed', x === b));
     img.src = u; img.alt = p.name + ' in ' + c.name + (b.dataset.v === '1' ? ', side view' : '');
     if (img.complete) place();
-    if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
+    pp.kick(13);
   });
   $$('.sw').forEach(b => b.onclick = () => {
     colour = +b.dataset.c; const c = p.colours[colour];
@@ -1038,7 +1077,7 @@ function mountProduct(p){
     if (c.img){ img.src = c.img; img.hidden = false; $('#pnoimg').hidden = true; if (img.complete) place(); } else { img.hidden = true; $('#pnoimg').hidden = false; place(); }
     $('#views').innerHTML = viewBtns(c);
     img.alt = p.name + ' in ' + c.name;
-    if (!reduce){ hang.classList.remove('swing', 'drop'); void hang.offsetWidth; hang.classList.add('swing'); }
+    pp.kick(13);
   });
   const maxQty = () => { const n = size ? stockOf(p.id, p.colours[colour].name, size) : undefined; return n === undefined ? 10 : Math.max(1, Math.min(10, n)); };
   function syncSizes(){
