@@ -1108,7 +1108,7 @@ function mountBanner(){
 /* front and side photos of a colour, as small buttons under the hanging piece */
 function viewBtns(c){
   if (!c.img || !c.img2) return '';
-  return [[c.img, 'Front'], [c.img2, 'Side'], [c.img3, 'Back']].filter(([u]) => u).map(([u, l], i) => `<button type="button" class="vw" data-v="${i}" aria-pressed="${i === 0}" aria-label="${l} view"><img src="${esc(u)}" alt=""></button>`).join('');
+  return [[c.img, 'Front'], [c.img2, 'Side']].map(([u, l], i) => `<button type="button" class="vw" data-v="${i}" aria-pressed="${i === 0}" aria-label="${l} view"><img src="${esc(u)}" alt=""></button>`).join('');
 }
 function productView(p){
   const others = PRODUCTS.filter(x => x.id !== p.id).slice(0, 8), c0 = main(p);
@@ -1396,8 +1396,8 @@ function mountProduct(p){
   /* the 3D piece when the device can draw it, the two photos otherwise */
   const g3 = make3D(stage, hang);
   const is3d = () => !!(g3 && g3.ready() && stage.classList.contains('is3d'));
-  /* all the way round only when there is a back to show; otherwise front to sides */
-  const full = () => is3d() && g3.hasBack();
+  /* the piece turns from the front to either side, not all the way round */
+  const full = () => false;
   const viewAt = ph => { const a = ((ph % 360) + 360) % 360; return a < 45 || a > 315 ? 0 : a > 135 && a < 225 ? 2 : 1; };
   function paintTurn(){
     if (is3d()){
@@ -1424,8 +1424,6 @@ function mountProduct(p){
       stage.classList.add('is3d'); g3.layout(img);
     }
     if (!full()){ T.phi = Math.max(-90, Math.min(90, ((T.phi % 360) + 540) % 360 - 180)); T.target = T.phi; T.glide = 0; }
-    /* the Back thumbnail only where the back can be shown */
-    const bb = $('#views .vw[data-v="2"]'); if (bb) bb.hidden = !full();
     paintTurn();
   }
   /* One soft loop drives the turn: the angle eases toward where the hand puts it, so the
