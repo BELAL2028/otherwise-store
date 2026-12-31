@@ -254,6 +254,12 @@ async function serveImage(env, id) {
   return new Response(bin, { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=31536000, immutable' } });
 }
 
+async function cutout(env, stream) {
+  if (!env.IMAGES) throw new Error('no IMAGES binding');
+  const r = (await env.IMAGES.input(stream).transform({ segment: 'foreground' }).output({ format: 'image/webp', quality: 90 })).response();
+  return new Response(r.body, { headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' } });
+}
+
 /* ---------- admin: users & sessions ---------- */
 function cookie(req, name) {
   const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
@@ -515,6 +521,13 @@ async function admin(req, env, url, path) {
     await env.DB.batch(stmts);
     return json({ ok: true, stock: (await stockMap(env))[sm[1]] || {} });
   }
+  /* a photo in, the same photo without its background out (Cloudflare Images); nothing is stored */
+  if (path === 'cutout' && m === 'POST') {
+    if (!can('catalog')) return deny();
+    if (!/^image\/(webp|jpeg|png)$/.test((req.headers.get('content-type') || '').split(';')[0])) return fail(415, 'bad_type');
+    if (Number(req.headers.get('content-length')) > 5000000) return fail(413, 'too_large');
+    try { return await cutout(env, req.body); } catch (e) { console.error('cutout', e); return fail(502, 'cutout_failed'); }
+  }
   if (path === 'images' && m === 'POST') {
     if (!can('catalog')) return deny();
     const type = (req.headers.get('content-type') || '').split(';')[0];
@@ -583,6 +596,7 @@ export default {
       if (path === 'orders' && req.method === 'POST') return await placeOrder(req, env, url);
       if (path === 'track' && req.method === 'GET') return await trackOrder(env, url);
       if (path === 't' && req.method === 'POST') return await beacon(req, env);
+      if (path === 'cut-check' && req.method === 'GET') return await cutout(env, (await env.ASSETS.fetch(new Request(url.origin + '/assets/cat-sets.webp'))).body).catch(e => fail(502, String(e))); // temporary: proves the binding works live
       if (path.startsWith('img/') && req.method === 'GET') return await serveImage(env, path.slice(4));
       if (path.startsWith('admin/')) return await admin(req, env, url, path.slice(6));
       return fail(404, 'not_found');

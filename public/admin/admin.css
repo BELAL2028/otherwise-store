@@ -275,18 +275,16 @@ details.tbl-wrap summary{font-size:13px;color:var(--mute);cursor:pointer;margin-
 .catrow{display:grid;grid-template-columns:auto 60px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px}
 .catrow.off{opacity:.6}
 .catrow .switch{width:auto;min-height:38px;font-size:13px;gap:8px}
-.thumb img.cov{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .subtag{min-height:26px;padding:1px 11px;direction:ltr;unicode-bidi:isolate}
 .subtag:hover{background:#DDE1EC}
 .catphoto{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start}
-.cprev{position:relative;width:180px;aspect-ratio:5/7;border-radius:16px;overflow:hidden;background:var(--grey);border:1.5px dashed #AEB3C3;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
+.cprev{position:relative;width:180px;aspect-ratio:5/6;border-radius:16px;overflow:hidden;background:var(--grey);border:1.5px dashed #AEB3C3;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
 .cprev.has{border:0}
-.cprev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cprev.has::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000008c,#0000 30%)}
-.cprev b{position:absolute;z-index:1;top:14px;left:14px;right:14px;color:#fff;font:700 15px Inter,sans-serif;direction:ltr;text-align:left}
+.cprev img{max-width:82%;max-height:128px;object-fit:contain;margin-top:14px}
+.cprev.plain img{border-radius:8px}
+.cprev b{position:absolute;top:12px;left:14px;right:14px;color:var(--navy);font:700 14px Inter,sans-serif;direction:ltr;text-align:left}
 .cprev.drag{outline:3px solid var(--navy)}
 .cprev .busy{position:absolute;inset:0;z-index:2;background:#ffffffd9;display:grid;place-items:center;font-weight:600;color:var(--navy)}
-input[type=range]{width:100%;accent-color:var(--navy);min-height:32px;direction:ltr}
 .picks{display:flex;flex-direction:column;gap:6px}
 .pick{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--white);width:100%;text-align:start}
 .pick .thumb{width:44px;height:50px;border-radius:9px}
@@ -311,4 +309,5 @@ input[type=range]{width:100%;accent-color:var(--navy);min-height:32px;direction:
   .catrow .switch .muted{display:none}
   .catphoto{grid-template-columns:130px minmax(0,1fr)}
   .cprev{width:130px}
+  .cprev img{max-height:88px}
 }

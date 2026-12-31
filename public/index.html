@@ -126,12 +126,10 @@ section.s{padding:96px var(--pad)}
 .cat .pic img{max-height:270px;max-width:80%;transition:transform .6s var(--ease)}
 .cat:hover .pic img{transform:scale(1.05)}
 .cat .go{font-size:15px;font-weight:600}
-/* a category with its own photo: the photo fills the card, names stay where they are on the others */
-.cat.photo{position:relative;overflow:hidden;color:var(--white);text-shadow:0 1px 10px #0006;justify-content:space-between;min-height:min(560px,125vw);isolation:isolate}
-.cat.photo .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
-.cat.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000008c,#0000 30%,#0000 80%,#00000080)}
-a.cat.photo:hover .cover{transform:scale(1.04)}
-.cat.photo.soon:hover{transform:none}
+/* a category's own photo stands in the middle of the card, like the pieces do */
+.cat .pic img.own{max-height:310px;max-width:88%}
+.cat .pic img.plain{border-radius:14px}
+div.cat:hover{transform:none}
 .cats.subs{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:48px}
 .cats.subs:last-child{margin-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px 24px}
@@ -405,7 +403,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Sets","hidden":false,"image":"assets/cat-sets.webp","pos":80,"items":[],"subs":[{"id":"oversized-set","name":"Oversized Set","hidden":false,"image":null,"items":[]},{"id":"fitted-set","name":"Fitted Set","hidden":false,"image":null,"items":[]}]},{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Fitted Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Sets","hidden":false,"image":"assets/cat-sets-cut.webp","items":["oversized-hoodie","zip-hoodie"],"subs":[]},{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Fitted Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], NODES = {}, BANNER = [], STOCK = {};
 
@@ -438,7 +436,7 @@ function applyCatalog(c){
      inner sections ("subs") of the same shape. NODES has all of them by id; CATS is the menu. */
   NODES = Object.create(null);
   const readNodes = (list, parent) => (Array.isArray(list) ? list : []).filter(x => x && slug(x.id) && str(x.name) && !x.hidden && !NODES[x.id]).map(x => {
-    const n = NODES[x.id] = { id: x.id, name: x.name.trim(), parent, image: img(x.image), pos: Math.min(100, num(x.pos) ?? 50), pick: Array.isArray(x.items) ? x.items : null, items: [], subs: [] };
+    const n = NODES[x.id] = { id: x.id, name: x.name.trim(), parent, image: img(x.image), plain: x.plain === true, pick: Array.isArray(x.items) ? x.items : null, items: [], subs: [] };
     if (!parent) n.subs = readNodes(x.subs, n);
     return n;
   });
@@ -590,17 +588,14 @@ const card = p => `
   </a>`;
 
 /* ---------- category card ----------
-   With a photo of its own the photo fills the card; otherwise the first piece stands in. */
+   The category's own photo in the middle of the card; without one, its first piece stands in. */
 function catCard(n){
   const list = piecesOf(n), open = list.length || n.subs.length, l = esc(n.name.toLowerCase());
-  const p = list.find(x => main(x).img), go = open ? `Shop ${l} →` : 'Coming soon';
-  if (n.image){
-    const inner = `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy" style="object-position:50% ${n.pos}%"><span class="display">${l}</span><span class="go">${go}</span>`;
-    return open ? `<a class="cat photo" href="#/shop/${n.id}">${inner}</a>` : `<div class="cat photo soon">${inner}</div>`;
-  }
-  return open
-    ? `<a class="cat" href="#/shop/${n.id}"><span class="display">${l}</span><span class="pic">${p ? `<img src="${esc(main(p).img)}" alt="" loading="lazy">` : noImg()}</span><span class="go">${go}</span></a>`
-    : `<div class="soon-card"><span class="display">${l}</span><span class="pic"><span>Coming soon</span></span><span class="go" style="font-size:15px;font-weight:600;color:var(--mute)">New pieces on the way</span></div>`;
+  const p = list.find(x => main(x).img), name = `<span class="display">${l}</span>`;
+  const pic = n.image ? `<img class="own${n.plain ? ' plain' : ''}" src="${esc(n.image)}" alt="" loading="lazy">` : p ? `<img src="${esc(main(p).img)}" alt="" loading="lazy">` : noImg();
+  if (open) return `<a class="cat" href="#/shop/${n.id}">${name}<span class="pic">${pic}</span><span class="go">Shop ${l} →</span></a>`;
+  if (n.image) return `<div class="cat">${name}<span class="pic">${pic}</span><span class="go">Coming soon</span></div>`;
+  return `<div class="soon-card">${name}<span class="pic"><span>Coming soon</span></span><span class="go" style="font-size:15px;font-weight:600;color:var(--mute)">New pieces on the way</span></div>`;
 }
 
 /* ================================================================

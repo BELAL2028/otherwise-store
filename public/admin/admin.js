@@ -495,7 +495,7 @@ function newNode(c, name, sub){
   const used = new Set(catNodes(c).map(n => n.k.id)); let id = slugify(name), k = 2; while (used.has(id)) id = slugify(name) + '-' + k++;
   return { id, name, hidden: false, image: null, items: [], ...(sub ? {} : { subs: [] }) };
 }
-const catThumb = k => k.image ? `<img class="cov" src="${esc(imgUrl(k.image))}" alt="" style="object-position:50% ${k.pos ?? 50}%">` : '<span class="no">من غير صورة</span>';
+const catThumb = k => k.image ? `<img src="${esc(imgUrl(k.image))}" alt="">` : '<span class="no">من غير صورة</span>';
 
 function categoryList(box){
   const c = S.catalog, items = c.categories;
@@ -537,10 +537,9 @@ function editCategory(id){
   let q = '';
 
   const photoHTML = () => `<div class="catphoto">
-      <button class="cprev${k.image ? ' has' : ''}" type="button" data-c="pick" aria-label="${k.image ? 'غيّر' : 'ارفع'} صورة ${esc(k.name)}">${k.image ? `<img src="${esc(imgUrl(k.image))}" alt="" style="object-position:50% ${k.pos ?? 50}%"><b>${esc(k.name.toLowerCase())}</b>` : '<span>اضغط أو اسحب<br>صورة هنا</span>'}</button>
-      <div class="cfields"><p class="note" style="margin:0">${k.image ? 'كده هتظهر على كارت ' + word + ' في الموقع.' : `من غير صورة، الموقع بيعرض صورة أول منتج في ${word}.`} الأفضل صورة بالطول.</p>
-        ${k.image ? `<label class="field"><span>مكان الصورة جوه الكارت <small>لفوق أو لتحت</small></span><input type="range" min="0" max="100" value="${k.pos ?? 50}" data-c="pos"></label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">غيّر الصورة</button><button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button></div>` : '<button class="btn small ghost" type="button" data-c="pick" style="align-self:flex-start">ارفع صورة</button>'}</div></div>`;
+      <button class="cprev${k.image ? ' has' : ''}${k.plain ? ' plain' : ''}" type="button" data-c="pick" aria-label="${k.image ? 'غيّر' : 'ارفع'} صورة ${esc(k.name)}">${k.image ? `<b>${esc(k.name.toLowerCase())}</b><img src="${esc(imgUrl(k.image))}" alt="">` : '<span>اضغط أو اسحب<br>صورة هنا</span>'}</button>
+      <div class="cfields"><p class="note" style="margin:0">${k.image ? `كده هتظهر في نص كارت ${word} في الموقع.` : `من غير صورة، الموقع بيعرض صورة أول منتج في ${word}.`} الخلفية بتتشال لوحدها والصورة بتيجي في النص. أحسن نتيجة بصورة خلفيتها سادة.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">${k.image ? 'غيّر الصورة' : 'ارفع صورة'}</button>${k.image ? '<button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button>' : ''}</div></div></div>`;
   const subsHTML = () => `${k.subs.map((s, i) => `<div class="pick" data-id="${esc(s.id)}">
       <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(s.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(s.name)} لتحت"${i === k.subs.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
       <span class="thumb">${catThumb(s)}</span><span class="pinfo"><b>${esc(s.name)}</b><span class="meta"><span>${plural(s.items.length)}</span>${s.hidden ? '<span class="tag">مخفي</span>' : ''}</span></span>
@@ -598,17 +597,16 @@ function editCategory(id){
   /* photo */
   const box = $('#cphoto', el);
   async function upload(file){
-    const pv = $('.cprev', box); pv.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
-    const url = await sendPhoto(file);
-    if (url){ k.image = url; k.pos = 50; save(); }
+    $('.cprev', box).insertAdjacentHTML('beforeend', '<span class="busy">بيشيل الخلفية…</span>');
+    const r = await sendCutout(file);
+    if (r){ k.image = r.url; if (r.plain) k.plain = true; else delete k.plain; delete k.pos; save(); }
     box.innerHTML = photoHTML();
   }
   box.addEventListener('click', e => {
     const b = e.target.closest('button[data-c]'); if (!b) return;
-    if (b.dataset.c === 'clear'){ k.image = null; delete k.pos; box.innerHTML = photoHTML(); return save(); }
+    if (b.dataset.c === 'clear'){ k.image = null; delete k.pos; delete k.plain; box.innerHTML = photoHTML(); return save(); }
     const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(inp.files[0]); }; inp.click();
   });
-  box.addEventListener('input', e => { if (e.target.dataset.c === 'pos'){ k.pos = +e.target.value; $('.cprev img', box).style.objectPosition = `50% ${k.pos}%`; save(); } });
   box.addEventListener('dragover', e => { const p = e.target.closest('.cprev'); if (p){ e.preventDefault(); p.classList.add('drag'); } });
   box.addEventListener('dragleave', e => e.target.closest('.cprev')?.classList.remove('drag'));
   box.addEventListener('drop', e => { if (!e.target.closest('.cprev')) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) upload(f); });
@@ -670,13 +668,107 @@ function editCategory(id){
   };
 }
 /* checks, shrinks and uploads one photo; returns its address, or null after telling the user why */
-async function sendPhoto(file, max = 1800){
-  if (!/^image\//.test(file.type) && file.type !== 'application/pdf'){ toast('ده مش ملف صورة. استخدم JPG أو PNG أو WEBP أو PDF فيه صورة.', true); return null; }
-  if (file.size > 30 * 1024 * 1024){ toast('الصورة أكبر من 30 ميجا. صغّرها الأول.', true); return null; }
+async function sendPhoto(file, max){
+  if (!photoOk(file)) return null;
   try {
     const blob = await compress(file.type === 'application/pdf' ? await pdfPhoto(file) : file, max);
     return (await api('images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).url;
-  } catch (e) { toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : e.error === 'no_photo' ? 'ملقيناش صورة جوه الـ PDF ده. احفظها JPG وجرّب تاني.' : 'رفع الصورة فشل. ' + errText(e), true); return null; }
+  } catch (e) { photoFail(e); return null; }
+}
+function photoOk(file){
+  const bad = !/^image\//.test(file.type) && file.type !== 'application/pdf' ? 'ده مش ملف صورة. استخدم JPG أو PNG أو WEBP أو PDF فيه صورة.' : file.size > 30 * 1024 * 1024 ? 'الصورة أكبر من 30 ميجا. صغّرها الأول.' : '';
+  if (bad) toast(bad, true);
+  return !bad;
+}
+function photoFail(e){
+  toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : e.error === 'no_photo' ? 'ملقيناش صورة جوه الـ PDF ده. احفظها JPG وجرّب تاني.' : 'رفع الصورة فشل. ' + errText(e), true);
+}
+/* A category photo: background removed, trimmed to the subject, uploaded.
+   { url, plain } where plain means the background could not be removed. null = failed, user told. */
+async function sendCutout(file){
+  if (!photoOk(file)) return null;
+  try {
+    const src = await toCanvas(file.type === 'application/pdf' ? await pdfPhoto(file) : file, 1600);
+    let cut = isCut(src) ? src : null;
+    if (!cut) try {
+      const b = await canvasBlob(src, 'image/webp', .92);
+      const res = await fetch('/api/admin/cutout', { method: 'POST', body: b, headers: { 'content-type': b.type, 'x-ow': '1' } });
+      if (res.ok){ const c = await toCanvas(await res.blob(), 1600); if (isCut(c)) cut = c; }
+    } catch (e) {}
+    if (!cut) cut = wallCut(src);
+    const out = cut ? trimCanvas(dropSpecks(cut)) : src, plain = !cut;
+    for (const h of [1100, 900, 700]){
+      const k = Math.min(1, h / Math.max(out.width, out.height)), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(out.width * k)); cv.height = Math.max(1, Math.round(out.height * k));
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(out, 0, 0, cv.width, cv.height);
+      const b = await canvasBlob(cv, 'image/webp', .88);
+      if (b.size > 1300000) continue;
+      const url = (await api('images', { method: 'POST', body: b, headers: { 'content-type': b.type } })).url;
+      if (plain) toast('معرفناش نشيل خلفية الصورة دي، فاترفعت زي ما هي. جرّب صورة خلفيتها سادة.', true);
+      return { url, plain };
+    }
+    throw { error: 'too_large' };
+  } catch (e) { photoFail(e); return null; }
+}
+/* WebP where the browser can write it, otherwise PNG (both keep transparency) */
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej({ error: 'too_large' }), type, q));
+async function toCanvas(blob, max){
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+    return cv;
+  } finally { URL.revokeObjectURL(url); }
+}
+const pixels = cv => cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height);
+/* does the picture already stand on a transparent background? */
+function isCut(cv){ const d = pixels(cv).data; let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 20) clear++; const f = clear / (d.length / 4); return f > .04 && f < .98; }
+/* clears stray bits (a clip, dust on the wall) so they do not shrink the subject: anything
+   smaller than 3% of the biggest shape goes */
+function dropSpecks(cv){
+  const im = pixels(cv), d = im.data, W = im.width, H = im.height, id = new Int32Array(W * H), q = new Int32Array(W * H), size = [0];
+  for (let s = 0; s < W * H; s++){
+    if (id[s] || d[s * 4 + 3] <= 24) continue;
+    const n = size.length; let a = 0, b = 0; id[s] = n; q[b++] = s;
+    const push = i => { if (!id[i] && d[i * 4 + 3] > 24){ id[i] = n; q[b++] = i; } };
+    while (a < b){ const i = q[a++], x = i % W; if (x) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); }
+    size.push(b);
+  }
+  const min = size.reduce((m, v) => Math.max(m, v), 0) * .03;
+  for (let i = 0; i < W * H; i++) if (size[id[i]] < min) d[i * 4 + 3] = 0;
+  cv.getContext('2d').putImageData(im, 0, 0);
+  return cv;
+}
+function trimCanvas(cv){
+  const { data: d, width: W, height: H } = pixels(cv); let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 24){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+  out.getContext('2d').drawImage(cv, -x0, -y0); return out;
+}
+/* Backup when the removal service is not reachable: clears a plain studio wall, starting from the
+   top and side edges and spreading over pixels of nearly the same colour. null = not a plain wall. */
+function wallCut(src){
+  const im = pixels(src), d = im.data, W = im.width, H = im.height, edge = [];
+  for (let x = 0; x < W; x += 3) edge.push(x);
+  for (let y = 0; y < H * .6; y += 3) edge.push(y * W, y * W + W - 1);
+  const med = c => edge.map(i => d[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1], bg = [med(0), med(1), med(2)];
+  const off = i => Math.max(Math.abs(d[i * 4] - bg[0]), Math.abs(d[i * 4 + 1] - bg[1]), Math.abs(d[i * 4 + 2] - bg[2]));
+  if (edge.filter(i => off(i) < 26).length < edge.length * .85) return null;
+  const out = new Uint8Array(W * H), q = new Int32Array(W * H); let a = 0, b = 0;
+  const push = i => { if (!out[i] && off(i) < 30){ out[i] = 1; q[b++] = i; } };
+  edge.forEach(push);
+  while (a < b){ const i = q[a++], x = i % W; if (x) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); }
+  if (b < W * H * .1 || b > W * H * .95) return null;
+  for (let i = 0; i < W * H; i++){
+    if (out[i]){ d[i * 4 + 3] = 0; continue; }
+    const x = i % W; let near = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const j = i + dy * W + dx; if (x + dx >= 0 && x + dx < W && j >= 0 && j < W * H && out[j]) near++; }
+    if (near) d[i * 4 + 3] = Math.round(255 * Math.min(1, off(i) / 110, 1 - near / 14));
+  }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(im, 0, 0);
+  return cv;
 }
 /* photos exported as PDF: take the biggest JPEG stored inside the file, as it is */
 async function pdfPhoto(file){

@@ -16,5 +16,7 @@
       "database_id": "4460e9ea-4a40-45a9-ba18-684ccbdea788"
     }
   ],
+  // شيل خلفية صور الفئات من لوحة التحكم
+  "images": { "binding": "IMAGES" },
   "observability": { "enabled": true }
 }
