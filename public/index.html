@@ -135,12 +135,12 @@ div.cat:hover{transform:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px 24px}
 .card{min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left}
 .card .pic{position:relative;background:var(--grey);border-radius:20px;height:340px;display:grid;place-items:center;overflow:hidden}
-.card .pic img{max-width:78%;max-height:270px;transition:transform .6s var(--ease)}
+.card .pic img{max-width:calc(78%*var(--ps,1));max-height:calc(270px*var(--ps,1));transition:transform .6s var(--ease)}
 .card:hover .pic img{transform:scale(1.05)}
 .card .badge{position:absolute;left:14px;top:14px;background:var(--navy);color:var(--yellow);font-size:11px;font-weight:600;padding:4px 9px;border-radius:5px}
 /* name and price share a line when they fit; otherwise the price drops under the name */
 .card .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:15px;line-height:1.35}
-.card .row b{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:break-word}
+.card .row b{font-size:calc(15px*var(--ns,1));line-height:1.25;flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:break-word}
 .card .row .pr{flex:none;white-space:nowrap;font-size:14px}
 .card .c{font-size:13px;line-height:1.4;color:var(--mute);margin-top:-6px}
 .about{background:var(--yellow)}
@@ -180,7 +180,7 @@ div.cat:hover{transform:none}
 .stage .badge{position:absolute;left:24px;bottom:24px;background:var(--navy);color:var(--yellow);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px}
 .info{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:6px}
 .pcat{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.info h1{margin:8px 0 6px;font-size:clamp(30px,3.4vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.info h1{overflow-wrap:break-word;margin:8px 0 6px;font-size:calc(clamp(30px,3.4vw,40px)*var(--ns,1));line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .info .price{font-size:20px;font-weight:500}
 .info .desc{margin:0;font-size:16px;line-height:1.6;color:var(--ink2)}
 fieldset{border:0;padding:0;margin:0;min-width:0}
@@ -453,6 +453,7 @@ function applyCatalog(c){
       colours: colours.length ? colours : [{ name: 'One colour', hex: '#C9CCD6', img: null }],
       sizes: sizes.length ? sizes : ['One size'],
       desc: str(p.desc) || '', fabric: str(p.fabric), care: str(p.care),
+      look: readLook(p.style),
       soldOut: p.soldOut === true || allGone(p.id, colours, sizes), inBanner: p.inBanner !== false
     };
   });
@@ -463,6 +464,21 @@ function applyCatalog(c){
   PRODUCTS.forEach(p => { if (!p.cat){ const n = Object.values(NODES).find(x => x.items.includes(p)); if (n) p.cat = n.id; } });
   BANNER = PRODUCTS.filter(p => p.inBanner && main(p).img);
   hIdx = Math.min(1, Math.max(0, BANNER.length - 1));
+}
+/* How a product's name and photo look, chosen in the dashboard (font, size, colour, photo size).
+   Only known fonts, real colours and sane sizes get through; a font is downloaded only if used. */
+const FONTS = { bernoru: ['Bernoru', null], spartan: ['League Spartan', 'League+Spartan:wght@600'], dm: ['DM Sans', 'DM+Sans:wght@600'], bebas: ['Bebas Neue', 'Bebas+Neue'], playfair: ['Playfair Display', 'Playfair+Display:wght@600'], caveat: ['Caveat', 'Caveat:wght@700'] };
+function readLook(s){
+  if (!s || typeof s !== 'object') return { name: '', photo: '' };
+  const pct = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi && v !== 100 ? v / 100 : null, out = [];
+  const f = Object.hasOwnProperty.call(FONTS, s.font) ? FONTS[s.font] : null, size = pct(s.size, 70, 160), ph = pct(s.photo, 60, 125);
+  if (f){
+    out.push(`font-family:'${f[0]}',Inter,sans-serif`);
+    if (f[1] && !document.querySelector(`link[data-f="${s.font}"]`)) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" data-f="${s.font}" href="https://fonts.googleapis.com/css2?family=${f[1]}&display=swap">`);
+  }
+  if (typeof s.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.color)) out.push('color:' + s.color);
+  if (size) out.push('--ns:' + size);
+  return { name: out.length ? ` style="${out.join(';')}"` : '', photo: ph ? ` style="--ps:${ph}"` : '' };
 }
 /* stock: undefined = not tracked (unlimited), number = pieces left */
 const stockOf = (pid, colour, size) => { const m = STOCK[pid]; if (!m) return undefined; const v = m[colour + '|' + size]; return typeof v === 'number' ? v : undefined; };
@@ -582,8 +598,8 @@ function applyChrome(){
 /* ---------- card markup ---------- */
 const card = p => `
   <a class="card" href="#/product/${p.id}">
-    <span class="pic">${p.soldOut ? '<span class="badge out">Sold out</span>' : p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}${main(p).img ? `<img src="${esc(main(p).img)}" alt="${esc(p.name)} in ${esc(main(p).name)}" loading="lazy">` : noImg()}</span>
-    <span class="row"><b>${esc(p.name)}</b><span class="pr">${priceHTML(p)}</span></span>
+    <span class="pic"${p.look.photo}>${p.soldOut ? '<span class="badge out">Sold out</span>' : p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}${main(p).img ? `<img src="${esc(main(p).img)}" alt="${esc(p.name)} in ${esc(main(p).name)}" loading="lazy">` : noImg()}</span>
+    <span class="row"><b${p.look.name}>${esc(p.name)}</b><span class="pr">${priceHTML(p)}</span></span>
     <span class="c">${p.colours.map(c => esc(c.name)).join(' · ')}</span>
   </a>`;
 
@@ -1185,7 +1201,7 @@ function productView(p){
         <div class="info">
           <div>
             ${p.cat ? `<a class="pcat" href="#/shop/${p.cat}">${esc(catName(p.cat))}</a>` : ''}
-            <h1 tabindex="-1">${esc(p.name)}</h1>
+            <h1 tabindex="-1"${p.look.name}>${esc(p.name)}</h1>
             <div class="price">${priceHTML(p)}</div>
           </div>
           <p class="desc">${esc(p.desc)}</p>
