@@ -111,11 +111,20 @@ async function getCatalog(env, origin) {
   const r = await env.ASSETS.fetch(new Request(origin + '/catalog.json'));
   return r.ok ? r.json() : { settings: {}, categories: [], labels: [], products: [] };
 }
-async function stockMap(env) {
-  const rows = await env.DB.prepare('SELECT pid, colour, size, qty FROM stock').all();
-  const m = {};
-  for (const r of rows.results) (m[r.pid] = m[r.pid] || {})[r.colour + '|' + r.size] = r.qty;
-  return m;
+const stockRows = rows => { const m = {}; for (const r of rows) (m[r.pid] = m[r.pid] || {})[r.colour + '|' + r.size] = r.qty; return m; };
+async function stockMap(env) { return stockRows((await env.DB.prepare('SELECT pid, colour, size, qty FROM stock').all()).results); }
+/* What a visitor gets: catalog and stock in one trip to the database, without anything hidden */
+async function publicCatalog(env, origin) {
+  const ask = () => env.DB.batch([env.DB.prepare("SELECT value FROM kv WHERE key = 'catalog'"), env.DB.prepare('SELECT pid, colour, size, qty FROM stock')]);
+  let r;
+  try { r = await ask(); } catch (e) { await ensureSchema(env); r = await ask(); } // first run: tables not there yet
+  let c = null;
+  try { c = JSON.parse(r[0].results[0].value); } catch {}
+  if (!c) c = await getCatalog(env, origin);
+  const seen = l => (l || []).filter(x => x && !x.hidden);
+  const products = seen(c.products), ids = new Set(products.map(p => p.id)), stock = stockRows(r[1].results);
+  for (const k of Object.keys(stock)) if (!ids.has(k)) delete stock[k];
+  return { ...c, products, labels: seen(c.labels), categories: seen(c.categories).map(k => k.subs ? { ...k, subs: seen(k.subs) } : k), stock };
 }
 function validCatalog(c) {
   if (!c || typeof c !== 'object' || !Array.isArray(c.products) || !c.settings || typeof c.settings !== 'object') return false;
@@ -125,9 +134,30 @@ function validCatalog(c) {
     && typeof k.name === 'string' && k.name.trim() && (k.image == null || typeof k.image === 'string') && (k.items === undefined || Array.isArray(k.items))
     && (k.subs === undefined || (top && Array.isArray(k.subs) && k.subs.every(s => okCat(s, false))));
   if (!c.categories.every(k => okCat(k, true))) return false;
+  const t = c.theme;
+  if (t !== undefined && (!t || typeof t !== 'object' || Array.isArray(t) || Object.keys(t).length > 400
+    || !Object.entries(t).every(([k, v]) => /^[a-z]{1,8}\.[a-z0-9]{1,12}(@m)?$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 200))))) return false;
   const ids = new Set();
   return c.products.every(p => p && typeof p.id === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(p.id) && !ids.has(p.id) && ids.add(p.id)
     && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.colours) && p.colours.length && Array.isArray(p.sizes) && p.sizes.length);
+}
+
+/* ---------- the shop page ----------
+   index.html with the catalog already inside it, so the shop draws at once, in the owner's
+   design, without a second request. Any trouble here and the plain page is served instead
+   (it then fetches the catalog by itself). */
+async function shopPage(req, env, url) {
+  const [page, cat] = await Promise.all([
+    env.ASSETS.fetch(new Request(url.origin + '/')),
+    publicCatalog(env, url.origin).catch(e => { console.error('page', e); return null; })
+  ]);
+  if (!page.ok || !cat) return page;
+  const json = JSON.stringify(cat).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const sum = hex(await crypto.subtle.digest('SHA-1', enc.encode((page.headers.get('etag') || '') + json))).slice(0, 20), etag = `W/"${sum}"`;
+  const headers = new Headers(page.headers);
+  headers.set('etag', etag); headers.set('cache-control', 'no-cache'); headers.delete('content-length');
+  if (req.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
+  return new HTMLRewriter().on('style#theme', { element(e) { e.after(`<script>window.__CAT=${json}</script>`, { html: true }); } }).transform(new Response(page.body, { status: 200, headers }));
 }
 
 /* ---------- stock ---------- */
@@ -246,12 +276,17 @@ async function beacon(req, env) {
 }
 
 /* ---------- images ---------- */
-async function serveImage(env, id) {
+async function serveImage(req, env, id, ctx) {
   if (!/^[a-f0-9]{24}$/.test(id)) return fail(404, 'not_found');
+  /* photos never change under the same address, so Cloudflare's edge keeps them */
+  const cache = caches.default, key = new Request(new URL('/api/img/' + id, req.url)), hit = await cache.match(key).catch(() => null);
+  if (hit) return hit;
   const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?').bind(id).first();
   if (!r) return fail(404, 'not_found');
   const bin = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
-  return new Response(bin, { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=31536000, immutable' } });
+  const res = new Response(bin, { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=31536000, immutable' } });
+  ctx.waitUntil(cache.put(key, res.clone()).catch(() => {}));
+  return res;
 }
 
 async function cutout(env, stream) {
@@ -355,6 +390,16 @@ async function updateOrder(env, no, body, user) {
   await env.DB.prepare('UPDATE orders SET status = ?, admin_note = ?, history = ?, updated_at = ?, stock_applied = ? WHERE no = ?').bind(status, note, JSON.stringify(hist), now(), applied, o.no).run();
   return json(orderRow(await env.DB.prepare('SELECT * FROM orders WHERE no = ?').bind(o.no).first()));
 }
+
+/* ---------- admin: design history ---------- */
+/* only how things look, never names, prices or stock */
+function designOf(c) {
+  const pick = (l, f) => { const o = {}; for (const x of l || []) { const v = f(x); if (v) o[x.id] = v; if (x.subs) Object.assign(o, pick(x.subs, f)); } return o; };
+  const style = x => x.style && Object.keys(x.style).length ? x.style : null;
+  return { theme: c.theme || {}, products: pick(c.products, style), categories: pick(c.categories, style),
+    labels: pick(c.labels, l => { const o = {}; for (const k of ['bg', 'color', 'shape', 'size', 'hidden']) if (l[k] != null && l[k] !== false) o[k] = l[k]; return Object.keys(o).length ? o : null; }) };
+}
+async function designHistory(env) { try { const h = JSON.parse(await kvGet(env, 'design_history')); return Array.isArray(h) ? h : []; } catch { return []; } }
 
 /* ---------- admin: numbers ---------- */
 async function stats(env, url) {
@@ -499,6 +544,15 @@ async function admin(req, env, url, path) {
     const cur = await getCatalog(env, url.origin);
     if (b.base && cur.updatedAt && b.base !== cur.updatedAt) return fail(409, 'changed_elsewhere');
     c.updatedAt = now();
+    /* published from the design editor: keep the previous look, to go back to */
+    if (b.design) {
+      const was = JSON.stringify(designOf(cur));
+      if (was !== JSON.stringify(designOf(c))) {
+        const h = await designHistory(env);
+        h.unshift({ at: cur.updatedAt || c.updatedAt, until: c.updatedAt, by: user.name, d: JSON.parse(was) });
+        await kvSet(env, 'design_history', JSON.stringify(h.slice(0, 15)));
+      }
+    }
     await kvSet(env, 'catalog', JSON.stringify(c));
     // forget stock rows for products, colours or sizes that no longer exist
     const keep = new Set(); c.products.forEach(p => p.colours.forEach(x => p.sizes.forEach(s => keep.add(p.id + '|' + x.name + '|' + s))));
@@ -507,6 +561,7 @@ async function admin(req, env, url, path) {
     if (gone.length) await env.DB.batch(gone.map(r => env.DB.prepare('DELETE FROM stock WHERE pid = ? AND colour = ? AND size = ?').bind(r.pid, r.colour, r.size)));
     return json({ ok: true, updatedAt: c.updatedAt });
   }
+  if (path === 'designs' && m === 'GET') return can('catalog') ? json({ designs: await designHistory(env) }) : deny();
   const sm = path.match(/^stock\/([a-z0-9][a-z0-9-]{0,60})$/);
   if (sm && m === 'PUT') {
     if (!can('catalog')) return deny();
@@ -583,21 +638,18 @@ async function admin(req, env, url, path) {
 
 /* ---------- router ---------- */
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname === '/' && req.method === 'GET') { try { return await shopPage(req, env, url); } catch (e) { console.error(e); return env.ASSETS.fetch(req); } }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
-      await ensureSchema(env);
       const path = url.pathname.slice(5);
-      if (path === 'catalog' && req.method === 'GET') {
-        const c = await getCatalog(env, url.origin);
-        return json({ ...c, stock: await stockMap(env) }, 200, { 'cache-control': 'public, max-age=20' });
-      }
+      if (path === 'catalog' && req.method === 'GET') return json(await publicCatalog(env, url.origin), 200, { 'cache-control': 'public, max-age=20' });
+      if (path.startsWith('img/') && req.method === 'GET') return await serveImage(req, env, path.slice(4), ctx);
+      await ensureSchema(env);
       if (path === 'orders' && req.method === 'POST') return await placeOrder(req, env, url);
       if (path === 'track' && req.method === 'GET') return await trackOrder(env, url);
       if (path === 't' && req.method === 'POST') return await beacon(req, env);
-      if (path === 'cut-check' && req.method === 'GET') return await cutout(env, (await env.ASSETS.fetch(new Request(url.origin + '/assets/cat-sets.webp'))).body).catch(e => fail(502, String(e))); // temporary: proves the binding works live
-      if (path.startsWith('img/') && req.method === 'GET') return await serveImage(env, path.slice(4));
       if (path.startsWith('admin/')) return await admin(req, env, url, path.slice(6));
       return fail(404, 'not_found');
     } catch (e) {

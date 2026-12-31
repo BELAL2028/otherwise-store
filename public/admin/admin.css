@@ -274,7 +274,7 @@ body:has(.drawer) .toast{bottom:92px}
 .photo.mini img{max-width:100%;max-height:100%;object-fit:contain}
 
 /* product look */
-@font-face{font-family:Bernoru;src:url(/assets/bernoru.otf) format("opentype");font-weight:400 900;font-display:swap}
+@font-face{font-family:Bernoru;src:url(/assets/bernoru.woff2) format("woff2");font-weight:400 900;font-display:swap}
 .look{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
 .lookprev{position:sticky;top:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--white)}
 .lp{zoom:.62;direction:ltr;text-align:left;display:flex;flex-direction:column;gap:8px;font-family:Inter,sans-serif}

@@ -36,6 +36,7 @@ const NAV = [
   ['orders', 'الطلبات', 'orders', '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
   ['customers', 'العملاء', 'customers', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>'],
   ['products', 'المنتجات', 'catalog', '<path d="M8 3l4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4z"/>'],
+  ['design', 'التصميم', 'catalog', '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/>'],
   ['site', 'الموقع', 'catalog', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h10"/>'],
   ['team', 'الفريق', 'team', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.8 3.7-5.8 7-5.8s6 2 7 5.8"/>'],
   ['account', 'حسابي', null, '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.2 3.2-3.3 5.5-3.3s4.2 1.1 5.5 3.3"/>']
@@ -43,6 +44,7 @@ const NAV = [
 const TITLES = {
   home: ['الأرقام', 'المبيعات والزوار وأكتر المنتجات طلبًا'], orders: ['الطلبات', 'كل الطلبات اللي جت من الموقع'],
   customers: ['العملاء', 'كل اللي طلبوا من المتجر'], products: ['المنتجات', 'كل تعديل بيتحفظ ويظهر في المتجر على طول'],
+  design: ['التصميم', 'شكل كل جزء في الموقع'],
   site: ['الموقع', 'الشحن، والتواصل، ونصوص الصفحات'], team: ['الفريق', 'مين يقدر يدخل اللوحة، وصلاحياته'], account: ['حسابي', 'بياناتك وكلمة السر']
 };
 const S = { me: null, view: null, catalog: null, stock: {}, period: 30, metric: 'visitors', orders: { status: '', q: '', list: [], total: 0 }, seenNew: null, prodTab: 'list' };
@@ -92,12 +94,17 @@ const allowedView = v => { const n = NAV.find(x => x[0] === v); return n && can(
 function render(){
   let v = (location.hash.replace('#/', '') || '').split('/')[0];
   if (!allowedView(v)) v = can('stats') ? 'home' : 'orders';
+  if (S.design){
+    if (v === 'design') return;
+    if (!S.design.leave()){ history.replaceState(null, '', '#/design'); return; }
+    S.design.close();
+  }
   S.view = v; $('#layer').innerHTML = '';
   $$('#nav [data-v]').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('#title').textContent = TITLES[v][0]; $('#sub').textContent = TITLES[v][1]; $('#topact').innerHTML = '';
   document.title = TITLES[v][0] + ' — otherwise';
   const view = $('#view'); view.innerHTML = '<div class="loading"><span class="spin"></span>بيحمّل…</div>';
-  ({ home: vHome, orders: vOrders, customers: vCustomers, products: vProducts, site: vSite, team: vTeam, account: vAccount })[v](view).catch(err => {
+  ({ home: vHome, orders: vOrders, customers: vCustomers, products: vProducts, design: vDesign, site: vSite, team: vTeam, account: vAccount })[v](view).catch(err => {
     if (err && err.status === 401) return;
     console.error(err);
     view.innerHTML = `<div class="card empty"><b>حصلت مشكلة في التحميل</b>${esc(errText(err))}<br><br><button class="btn ghost" type="button" onclick="render()">جرّب تاني</button></div>`;
@@ -404,6 +411,8 @@ function syncMain(c, p){
 let saving = Promise.resolve();
 /* Saves the whole catalog. Queued so two quick edits never overwrite each other. */
 function saveCatalog(msg){
+  /* in the design editor every edit goes to the draft; it is saved by publishing */
+  if (S.design){ S.design.touch(); S.design.refresh(); return Promise.resolve(true); }
   saving = saving.then(async () => {
     try {
       const r = await api('catalog', { method: 'PUT', body: JSON.stringify({ catalog: S.catalog, base: S.catalog.updatedAt || null }) });
@@ -539,7 +548,7 @@ function editCategory(id){
   const photoHTML = () => `<div class="catphoto">
       <button class="cprev${k.image ? ' has' : ''}${k.plain ? ' plain' : ''}" type="button" data-c="pick" aria-label="${k.image ? 'غيّر' : 'ارفع'} صورة ${esc(k.name)}">${k.image ? `<b>${esc(k.name.toLowerCase())}</b><img src="${esc(imgUrl(k.image))}" alt="">` : '<span>اضغط أو اسحب<br>صورة هنا</span>'}</button>
       <div class="cfields"><p class="note" style="margin:0">${k.image ? `كده هتظهر في نص كارت ${word} في الموقع.` : `من غير صورة، الموقع بيعرض صورة أول منتج في ${word}.`} الخلفية بتتشال لوحدها والصورة بتيجي في النص. أحسن نتيجة بصورة خلفيتها سادة.</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">${k.image ? 'غيّر الصورة' : 'ارفع صورة'}</button>${k.image ? '<button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button>' : ''}</div></div></div>`;
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">${k.image ? 'غيّر الصورة' : 'ارفع صورة'}</button>${k.image ? '<button class="btn small ghost" type="button" data-c="cut">شيل الخلفية</button><button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button>' : ''}</div></div></div>`;
   const subsHTML = () => `${k.subs.map((s, i) => `<div class="pick" data-id="${esc(s.id)}">
       <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(s.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(s.name)} لتحت"${i === k.subs.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
       <span class="thumb">${catThumb(s)}</span><span class="pinfo"><b>${esc(s.name)}</b><span class="meta"><span>${plural(s.items.length)}</span>${s.hidden ? '<span class="tag">مخفي</span>' : ''}</span></span>
@@ -606,6 +615,8 @@ function editCategory(id){
   box.addEventListener('click', e => {
     const b = e.target.closest('button[data-c]'); if (!b) return;
     if (b.dataset.c === 'clear'){ k.image = null; delete k.pos; delete k.plain; box.innerHTML = photoHTML(); return save(); }
+    /* the photo already on the card, without its background */
+    if (b.dataset.c === 'cut') return fetch(imgUrl(k.image)).then(x => x.blob()).then(upload).catch(() => toast('مقدرناش نفتح الصورة. جرّب تاني.', true));
     const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(inp.files[0]); }; inp.click();
   });
   box.addEventListener('dragover', e => { const p = e.target.closest('.cprev'); if (p){ e.preventDefault(); p.classList.add('drag'); } });
@@ -821,14 +832,14 @@ function labelEditor(box){
 
 /* ---------- product editor ---------- */
 /* fonts the store knows (same keys as FONTS in the store page) */
-const PFONTS = [['', 'Inter', 'Inter'], ['bernoru', 'Bernoru', 'Bernoru'], ['spartan', 'League Spartan', 'League Spartan'], ['dm', 'DM Sans', 'DM Sans'], ['bebas', 'Bebas Neue', 'Bebas Neue'], ['playfair', 'Playfair', 'Playfair Display'], ['caveat', 'Caveat', 'Caveat']];
+const PFONTS = [['', 'زي الباقي', 'IBM Plex Sans Arabic'], ...DZ_FONTS.map(([id, l]) => [id, l, l])];
 const NAME_COLOURS = [['كحلي', '#1B2951'], ['أسود', '#111111'], ['رمادي', '#5A6485'], ['عنابي', '#7B1E2A'], ['وردي', '#C2607E']];
 /* how easy a colour is to read on the store's white page (WCAG contrast) */
 const onWhite = h => { const l = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return 1.05 / (.2126 * l[0] + .7152 * l[1] + .0722 * l[2] + .05); };
 
 /* backTo: the category this was opened from; closing or saving returns there */
 function editProduct(i, backTo){
-  if (!$('#pfonts')) document.head.insertAdjacentHTML('beforeend', '<link id="pfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600&family=DM+Sans:wght@600&family=Bebas+Neue&family=Playfair+Display:wght@600&family=Caveat:wght@700&display=swap">');
+  if (!$('#pfonts')) document.head.insertAdjacentHTML('beforeend', '<link id="pfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600&family=DM+Sans:wght@600&family=Poppins:wght@600&family=Montserrat:wght@600&family=Oswald:wght@600&family=Bebas+Neue&family=Anton&family=Playfair+Display:wght@600&family=Caveat:wght@700&display=swap">');
   const c = S.catalog, isNew = i == null;
   const p = isNew ? { id: '', name: '', categoryId: c.categories[0]?.id || null, labelId: null, price: null, oldPrice: null, sizes: ['S–M', 'L–XL'], length: 1.1,
     colours: [{ name: 'Navy Blue', hex: '#1B2951', img: null }], desc: '', fabric: '', care: '', hidden: false, inBanner: true, soldOut: false } : clone(c.products[i]);
@@ -896,7 +907,7 @@ function editProduct(i, backTo){
     if (backTo) setTimeout(() => editCategory(backTo));
   } });
   /* after saving or deleting: fresh list, then back to the category it was opened from */
-  const leave = async () => { dirty = false; d.close(true); if (!backTo) return render(); await vProducts($('#view')); editCategory(backTo); };
+  const leave = async () => { dirty = false; d.close(true); if (S.design){ S.design.refresh(); return backTo && editCategory(backTo); } if (!backTo) return render(); await vProducts($('#view')); editCategory(backTo); };
   const el = d.el, f = $('#pf', el);
   $('[name="name"]', el).focus();
   const mark = () => { dirty = true; };
@@ -909,7 +920,7 @@ function editProduct(i, backTo){
   const preview = () => {
     const x = p.colours.find(y => y.img), b = $('.lp b', el), fam = PFONTS.find(f => f[0] === st.font) || PFONTS[0], price = toNum(f.elements.price.value);
     $('.lpic', el).innerHTML = x ? `<img src="${esc(imgUrl(x.img))}" alt="" style="max-width:${78 * st.photo / 100}%;max-height:${270 * st.photo / 100}px">` : '<span>من غير صورة</span>';
-    b.textContent = f.elements.name.value.trim() || 'Product name'; b.style.cssText = `font-family:'${fam[2]}',Inter,sans-serif;font-size:${15 * st.size / 100}px;color:${st.color}`;
+    b.textContent = f.elements.name.value.trim() || 'Product name'; b.style.cssText = `font-family:'${st.font ? fam[2] : 'Inter'}',Inter,sans-serif;font-size:${15 * st.size / 100}px;color:${st.color}`;
     $('.lp small', el).textContent = price ? money(price) : 'Price coming soon';
     $$('[data-out]', el).forEach(o => { o.textContent = st[o.dataset.out] + '%'; });
     $('#lkw', el).textContent = onWhite(st.color) < 3 ? 'اللون ده فاتح على خلفية الموقع البيضا، والاسم ممكن مايبانش.' : '';
@@ -978,7 +989,7 @@ function editProduct(i, backTo){
     Object.assign(p, { name, price, oldPrice: old, categoryId: g('categoryId') || null, labelId: g('labelId') || null, desc: g('desc'), fabric: g('fabric'), care: g('care'),
       hidden: !flag('show'), inBanner: flag('inBanner'), soldOut: flag('soldOut') });
     /* keep only what differs from the store's own look */
-    const look = {}; if (st.font) look.font = st.font; if (st.size !== 100) look.size = st.size; if (st.color.toLowerCase() !== '#1b2951') look.color = st.color; if (st.photo !== 100) look.photo = st.photo;
+    const look = {}; ['bg', 'r'].forEach(k => { if (st[k] != null) look[k] = st[k]; }); if (st.font) look.font = st.font; if (st.size !== 100) look.size = st.size; if (st.color.toLowerCase() !== '#1b2951') look.color = st.color; if (st.photo !== 100) look.photo = st.photo;
     if (Object.keys(look).length) p.style = look; else delete p.style;
     if (isNew){ let id = slugify(name), k = 2; while (c.products.some(x => x.id === id)) id = slugify(name) + '-' + k++; p.id = id; c.products.unshift(p); }
     else c.products[i] = p;
@@ -997,7 +1008,7 @@ function editProduct(i, backTo){
         const r = await api('stock/' + p.id, { method: 'PUT', body: JSON.stringify({ entries }) });
         if (tracked) S.stock[p.id] = r.stock; else delete S.stock[p.id];
       } catch (e) { toast('المنتج اتحفظ بس المخزون لأ. افتحه وجرّب تاني.', true); }
-      toast(isNew ? `اتضاف ${p.name}` : `اتحفظ ${p.name}`);
+      toast(S.design ? 'التعديل في المعاينة. انشر علشان يظهر في الموقع' : isNew ? `اتضاف ${p.name}` : `اتحفظ ${p.name}`);
       leave();
     } else { if (isNew) c.products.shift(); c.categories = catsBefore; p.categoryId = wasIn; $('#psave', el).disabled = false; }
   };
