@@ -18,13 +18,8 @@
       "hidden": false
     },
     {
-      "id": "fitted-hoodie",
-      "name": "Fitted Hoodie",
-      "hidden": false
-    },
-    {
-      "id": "crewneck",
-      "name": "Crewneck",
+      "id": "hoodies",
+      "name": "Hoodies",
       "hidden": false
     },
     {
@@ -56,7 +51,7 @@
     {
       "id": "oversized-hoodie",
       "name": "Oversized Hoodie",
-      "categoryId": "fitted-hoodie",
+      "categoryId": "hoodies",
       "labelId": "sale-20",
       "price": null,
       "oldPrice": null,
@@ -82,8 +77,8 @@
     },
     {
       "id": "zip-hoodie",
-      "name": "Zip Hoodie",
-      "categoryId": "fitted-hoodie",
+      "name": "Fitted Hoodie",
+      "categoryId": "hoodies",
       "labelId": "new",
       "price": null,
       "oldPrice": null,

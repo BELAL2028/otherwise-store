@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>otherwise — Hoodies, crewnecks, sweatpants and scarves</title>
-<meta name="description" content="otherwise: fitted hoodies, crewnecks, sweatpants and scarves. Wear your difference.">
+<title>otherwise — Hoodies, sweatpants and scarves</title>
+<meta name="description" content="otherwise: hoodies, sweatpants and scarves. Wear your difference.">
 <meta name="theme-color" content="#1B2951">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -382,7 +382,7 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"fitted-hoodie","name":"Fitted Hoodie","hidden":false},{"id":"crewneck","name":"Crewneck","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"fitted-hoodie","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Zip Hoodie","categoryId":"fitted-hoodie","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Fitted Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
 let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
 
@@ -561,7 +561,7 @@ function homeView(filter){
   const list = filter ? PRODUCTS.filter(p => p.cat === filter) : PRODUCTS;
   const title = filter ? catName(filter) : 'New in';
   return `
-  <h1 class="sr">otherwise — wear your difference. Hoodies, crewnecks, sweatpants and scarves</h1>
+  <h1 class="sr">otherwise — wear your difference. Hoodies, sweatpants and scarves</h1>
   <section class="hero" aria-label="New collection">
     <p class="kick">New collection${kickText() ? `<i aria-hidden="true"></i>${esc(kickText())}` : ''}</p>
     ${BANNER.length ? `<div class="vp" id="vp">
@@ -1591,7 +1591,7 @@ function render(){
   } else {
     const filter = r === 'shop' && CATS.some(c => c[0] === arg) ? arg : null;
     app.innerHTML = homeView(filter);
-    document.title = 'otherwise — Hoodies, crewnecks, sweatpants and scarves';
+    document.title = 'otherwise — Hoodies, sweatpants and scarves';
     mountBanner(); fitCats();
     if (r === 'shop') scrollToEl(filter ? '#list' : '#shop');
     else if (r === 'about') scrollToEl('#about');
