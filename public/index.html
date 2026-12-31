@@ -1202,6 +1202,18 @@ function stepTurns(now){
   });
   turnRaf = turns.size ? requestAnimationFrame(stepTurns) : 0;
 }
+/* the photo leaves its place and hovers over the page, which fades out; mountProduct() lands it */
+function liftOff(ph, src, href){
+  const r = ph.getBoundingClientRect(); let el = null;
+  if (!reduce && r.width){
+    el = document.createElement('img'); el.src = src; el.className = 'fly'; el.alt = '';
+    Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.appendChild(el); ph.style.visibility = 'hidden';
+    app.classList.add('leaving');
+  }
+  flyFrom = { rect: r, src, el };
+  setTimeout(() => { location.hash = href; }, reduce ? 0 : 220);
+}
 function mountBanner(){
   const vp = $('#vp'); if (!vp) return;
   const items = $$('.it', vp), n = items.length;
@@ -1253,16 +1265,7 @@ function mountBanner(){
     if (opening) return; opening = true;
     setOn(i);
     const go = () => {
-      const ph = $('.fr .ph', items[i]), r = ph.getBoundingClientRect(), src = main(BANNER[i]).img;
-      let el = null;
-      if (!reduce && r.width){
-        el = document.createElement('img'); el.src = src; el.className = 'fly'; el.alt = '';
-        Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-        document.body.appendChild(el); ph.style.visibility = 'hidden';
-        app.classList.add('leaving');
-      }
-      flyFrom = { rect: r, src, el };
-      setTimeout(() => { location.hash = '#/product/' + BANNER[i].id; }, reduce ? 0 : 220);
+      liftOff($('.fr .ph', items[i]), main(BANNER[i]).img, '#/product/' + BANNER[i].id);
     };
     setTimeout(go, reduce ? 0 : (turn[i].phi < 5 ? 80 : 520));
   }
@@ -1792,13 +1795,18 @@ function legalView(r){
    ROUTER
    ================================================================ */
 let first = true;
-function scrollToEl(sel){
-  requestAnimationFrame(() => {
+function scrollToEl(sel, now){
+  const go = () => {
     const el = $(sel); if (!el) return;
     const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 8);
-    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-  });
+    window.scrollTo({ top: y, behavior: reduce || now ? 'instant' : 'smooth' });
+  };
+  if (now) go(); else requestAnimationFrame(go);
 }
+/* a new page starts at its top at once; the smooth scrolling is only for moving inside a page */
+const pageTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+let fadeT = 0, again = false;
+function fadeIn(){ app.classList.remove('entering'); void app.offsetWidth; app.classList.add('entering'); clearTimeout(fadeT); fadeT = setTimeout(() => app.classList.remove('entering'), 500); }
 function focusHeading(){
   if (first) return;
   const h = $('h1', app) || app;
@@ -1811,8 +1819,7 @@ function render(){
   const [r, arg] = h.split('/');
   /* coming from a piece opened on the rail: the old page faded out, the new one fades in */
   if (app.classList.contains('leaving')){
-    app.classList.remove('leaving'); app.classList.add('entering');
-    setTimeout(() => app.classList.remove('entering'), 500);
+    app.classList.remove('leaving'); fadeIn();
   }
   if (flyFrom && flyFrom.el && !(r === 'product' && byId(arg))){ flyFrom.el.remove(); flyFrom = null; }
   TRK.send('view', { path: '/' + (r || '') + (r === 'shop' && arg ? '/' + arg : '') });
@@ -1822,31 +1829,33 @@ function render(){
     const p = byId(arg);
     app.innerHTML = productView(p);
     document.title = p.name + ' — otherwise';
-    window.scrollTo(0, 0); mountProduct(p);
+    pageTop(); mountProduct(p);
   } else if (r === 'checkout'){
     app.innerHTML = checkoutView(); document.title = 'Your order — otherwise';
-    window.scrollTo(0, 0); mountCheckout();
+    pageTop(); mountCheckout();
   } else if (r === 'done'){
     const o = lastOrder || store.get('ow-last', null, 'session');
     if (!o || !o.no){ location.replace('#/'); return; }
-    app.innerHTML = doneView(o); document.title = 'Thank you — otherwise'; window.scrollTo(0, 0);
+    app.innerHTML = doneView(o); document.title = 'Thank you — otherwise'; pageTop();
   } else if (r === 'track'){
     app.innerHTML = trackView(arg ? decodeURIComponent(arg).toUpperCase() : ''); document.title = 'Track your order — otherwise';
-    window.scrollTo(0, 0); mountTrack();
+    pageTop(); mountTrack();
   } else if (r === 'privacy' || r === 'terms'){
-    app.innerHTML = legalView(r); document.title = (r === 'privacy' ? 'Privacy' : 'Terms') + ' — otherwise'; window.scrollTo(0, 0);
+    app.innerHTML = legalView(r); document.title = (r === 'privacy' ? 'Privacy' : 'Terms') + ' — otherwise'; pageTop();
   } else if (r === 'help'){
     app.innerHTML = helpView(); document.title = 'Help — otherwise';
-    if (arg && $('#' + CSS.escape(arg))) scrollToEl('#' + CSS.escape(arg)); else window.scrollTo(0, 0);
+    if (arg && $('#' + CSS.escape(arg))) scrollToEl('#' + CSS.escape(arg)); else pageTop();
   } else {
     const filter = r === 'shop' && NODES[arg] ? arg : null;
     const parts = homeParts(filter);
     app.innerHTML = homeHTML(parts); app._parts = parts; app._filter = filter;
     document.title = 'otherwise — Hoodies, sweatpants and scarves';
     mountBanner(); fitCats();
-    if (r === 'shop') scrollToEl(filter || !$('#shop') ? '#list' : '#shop');
+    /* opening a category: its pieces are simply there, faded in, instead of the page sliding to them */
+    if (filter && !first && !again){ scrollToEl('#list', true); fadeIn(); }
+    else if (r === 'shop') scrollToEl(filter || !$('#shop') ? '#list' : '#shop');
     else if (r === 'about') scrollToEl('#about');
-    else window.scrollTo(0, 0);
+    else if (again) window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' }); else pageTop();
   }
   focusHeading(); first = false;
 }
@@ -1854,7 +1863,16 @@ function render(){
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#/"]'); if (!a) return;
   const href = a.getAttribute('href'), cur = location.hash || '#/';
-  if (href === cur){ e.preventDefault(); render(); }
+  if (href === cur){ e.preventDefault(); again = true; render(); again = false; }
+});
+/* Opening a piece from any product card works like taking it off the rail: the photo lifts off
+   the card and flies to its place on the product page while the page changes around it. */
+document.addEventListener('click', e => {
+  const c = e.target.closest('a.card'), im = c && $('.pic img', c);
+  if (!im || reduce || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !im.naturalWidth) return;
+  e.preventDefault();
+  if (app.classList.contains('leaving')) return;
+  liftOff(im, im.getAttribute('src'), c.getAttribute('href'));
 });
 /* Footer columns stay open on bigger screens and fold away on phones */
 const footMQ = matchMedia('(max-width:640px)');
