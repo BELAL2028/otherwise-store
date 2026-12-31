@@ -122,10 +122,18 @@ section.s{padding:96px var(--pad)}
 /* one size for every category name, set by fitCats() so the longest name fits on one line */
 .cat .display,.soon-card .display{font-size:clamp(18px,5.4vw,24px);line-height:1.15;overflow-wrap:break-word}
 .cats .display.fit{white-space:nowrap;overflow-wrap:normal}
-.cat .pic{height:300px;display:grid;place-items:center}
+.cat .pic{flex:1 0 auto;min-height:300px;display:grid;place-items:center}
 .cat .pic img{max-height:270px;max-width:80%;transition:transform .6s var(--ease)}
 .cat:hover .pic img{transform:scale(1.05)}
 .cat .go{font-size:15px;font-weight:600}
+/* a category with its own photo: the photo fills the card, names stay where they are on the others */
+.cat.photo{position:relative;overflow:hidden;color:var(--white);text-shadow:0 1px 10px #0006;justify-content:space-between;min-height:min(560px,125vw);isolation:isolate}
+.cat.photo .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
+.cat.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000008c,#0000 30%,#0000 80%,#00000080)}
+a.cat.photo:hover .cover{transform:scale(1.04)}
+.cat.photo.soon:hover{transform:none}
+.cats.subs{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:48px}
+.cats.subs:last-child{margin-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px 24px}
 .card{min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left}
 .card .pic{position:relative;background:var(--grey);border-radius:20px;height:340px;display:grid;place-items:center;overflow:hidden}
@@ -318,7 +326,7 @@ html,body{overflow-x:clip}
 @media (min-width:861px){.mpanel.open{display:none}}
 .soon-card{min-width:0;background:var(--grey);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:24px}
 @media (max-width:640px){.cat,.soon-card{padding:24px;border-radius:20px}}
-.soon-card .pic{height:300px;display:grid;place-items:center;border:1.5px dashed #b4b7c2;border-radius:18px}
+.soon-card .pic{flex:1 0 auto;min-height:300px;display:grid;place-items:center;border:1.5px dashed #b4b7c2;border-radius:18px}
 .soon-card .pic span{font-size:15px;font-weight:600;color:var(--mute)}
 .card .soon,.lab .soon{font-weight:500;color:var(--mute)}
 .lab .soon{color:inherit}
@@ -397,9 +405,9 @@ html,body{overflow-x:clip}
    Edit them from the otherwise dashboard — not here.
    The copy below is only used if catalog.json cannot be loaded.
    ================================================================ */
-const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Whole Set","hidden":false},{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Fitted Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
+const FALLBACK_CATALOG = /*CATALOG_START*/{"version":1,"updatedAt":"2026-12-04T22:00:00Z","settings":{"currency":"EGP","deliveryFee":null,"announcement":null,"email":"info@otherwisewears.store","whatsapp":null,"instagram":"https://www.instagram.com/otherwise_eg","tiktok":null,"otherPayment":null},"categories":[{"id":"whole-set","name":"Sets","hidden":false,"image":"assets/cat-sets.webp","pos":80,"items":[],"subs":[{"id":"oversized-set","name":"Oversized Set","hidden":false,"image":null,"items":[]},{"id":"fitted-set","name":"Fitted Set","hidden":false,"image":null,"items":[]}]},{"id":"hoodies","name":"Hoodies","hidden":false},{"id":"sweatpants","name":"Sweatpants","hidden":false},{"id":"scarves","name":"Scarves","hidden":false}],"labels":[{"id":"sale-20","text":"-20%"},{"id":"new","text":"NEW"},{"id":"only-3-left","text":"ONLY 3 LEFT"}],"products":[{"id":"oversized-hoodie","name":"Oversized Hoodie","categoryId":"hoodies","labelId":"sale-20","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Navy Blue","hex":"#1B2951","img":"assets/hoodie-navy-front.webp","img2":"assets/hoodie-navy-side.webp"}],"desc":"Heavyweight fleece, relaxed fit. Cut for comfort and made to last.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"zip-hoodie","name":"Fitted Hoodie","categoryId":"hoodies","labelId":"new","price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.3,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/zip-grey-front.webp","img2":"assets/zip-grey-side.webp"}],"desc":"Full zip, deep pockets and the same heavy fleece. Easy to layer.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"wool-scarf","name":"Wool Scarf","categoryId":"scarves","labelId":"only-3-left","price":null,"oldPrice":null,"sizes":["One size"],"length":1.3,"colours":[{"name":"Burgundy","hex":"#7B1E2A","img":"assets/scarf-red-front.webp","img2":"assets/scarf-red-side.webp"}],"desc":"Soft, warm and long enough to wrap twice. Fringed ends.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false},{"id":"fleece-sweatpants","name":"Fleece Sweatpants","categoryId":"sweatpants","labelId":null,"price":null,"oldPrice":null,"sizes":["S–M","L–XL"],"length":1.4,"colours":[{"name":"Heather Grey","hex":"#B9BABD","img":"assets/pants-grey-front.webp","img2":"assets/pants-grey-side.webp"}],"desc":"Brushed fleece, relaxed leg and cuffed ankles. Made to match.","fabric":"","care":"","hidden":false,"inBanner":true,"soldOut":false}]}/*CATALOG_END*/;
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
-let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], BANNER = [], STOCK = {};
+let STORE = { currency: 'EGP', content: {} }, PRODUCTS = [], CATS = [], NODES = {}, BANNER = [], STOCK = {};
 
 /* Reads a catalog defensively: anything malformed is skipped, never shown raw */
 function applyCatalog(c){
@@ -422,20 +430,26 @@ function applyCatalog(c){
     content: s.content && typeof s.content === 'object' ? s.content : {}
   };
   STOCK = c.stock && typeof c.stock === 'object' ? c.stock : {};
-  const cats = (Array.isArray(c.categories) ? c.categories : []).filter(x => x && slug(x.id) && str(x.name) && !x.hidden);
-  CATS = cats.map(x => [x.id, x.name.trim()]);
-  const catIds = new Set(CATS.map(x => x[0]));
   const labels = {};
   (Array.isArray(c.labels) ? c.labels : []).forEach(l => { if (l && str(l.id) && str(l.text)) labels[l.id] = l.text.trim(); });
   const img = v => { v = str(v); return v && (/^(assets|images)\/[\w.\-]+$/.test(v) || /^\/api\/img\/[a-f0-9]{24}$/.test(v) || /^\/_blob\/[\w-]+$/.test(v) || /^blob:/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)) ? v : null; };
   const hex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '#C9CCD6';
+  /* Categories, each with its own photo and hand-picked, ordered pieces. A category can hold
+     inner sections ("subs") of the same shape. NODES has all of them by id; CATS is the menu. */
+  NODES = Object.create(null);
+  const readNodes = (list, parent) => (Array.isArray(list) ? list : []).filter(x => x && slug(x.id) && str(x.name) && !x.hidden && !NODES[x.id]).map(x => {
+    const n = NODES[x.id] = { id: x.id, name: x.name.trim(), parent, image: img(x.image), pos: Math.min(100, num(x.pos) ?? 50), pick: Array.isArray(x.items) ? x.items : null, items: [], subs: [] };
+    if (!parent) n.subs = readNodes(x.subs, n);
+    return n;
+  });
+  CATS = readNodes(c.categories, null).map(n => [n.id, n.name]);
   const seen = new Set();
   PRODUCTS = (Array.isArray(c.products) ? c.products : []).filter(p => p && slug(p.id) && str(p.name) && !p.hidden && !seen.has(p.id) && seen.add(p.id)).map(p => {
     const colours = (Array.isArray(p.colours) ? p.colours : []).filter(x => x && str(x.name)).map(x => ({ name: x.name.trim(), hex: hex(x.hex), img: img(x.img), img2: img(x.img2) }));
     const sizes = [...new Set((Array.isArray(p.sizes) ? p.sizes : []).map(str).filter(Boolean))];
     const price = num(p.price), old = num(p.oldPrice);
     return {
-      id: p.id, name: p.name.trim(), cat: catIds.has(p.categoryId) ? p.categoryId : null, tag: labels[p.labelId] || '',
+      id: p.id, name: p.name.trim(), cat: NODES[p.categoryId] ? p.categoryId : null, tag: labels[p.labelId] || '',
       price, oldPrice: price != null && old != null && old > price ? old : null,
       h: Math.min(2, Math.max(.8, num(p.length) || 1.3)),
       colours: colours.length ? colours : [{ name: 'One colour', hex: '#C9CCD6', img: null }],
@@ -444,6 +458,11 @@ function applyCatalog(c){
       soldOut: p.soldOut === true || allGone(p.id, colours, sizes), inBanner: p.inBanner !== false
     };
   });
+  Object.values(NODES).forEach(n => {
+    const own = PRODUCTS.filter(p => p.cat === n.id);
+    n.items = n.pick ? [...new Set(n.pick.map(byId).filter(Boolean).concat(own))] : own;
+  });
+  PRODUCTS.forEach(p => { if (!p.cat){ const n = Object.values(NODES).find(x => x.items.includes(p)); if (n) p.cat = n.id; } });
   BANNER = PRODUCTS.filter(p => p.inBanner && main(p).img);
   hIdx = Math.min(1, Math.max(0, BANNER.length - 1));
 }
@@ -482,7 +501,9 @@ const TRK = (() => {
   return { send, vid, sid, src };
 })();
 
-const catName = id => (CATS.find(c => c[0] === id) || [id, id])[1];
+const catName = id => NODES[id] ? NODES[id].name : id;
+/* everything on a category's page: its own pieces, then those of its inner sections */
+const piecesOf = n => [...new Set(n.items.concat(...n.subs.map(s => s.items)))];
 
 /* ---------- helpers ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -568,12 +589,27 @@ const card = p => `
     <span class="c">${p.colours.map(c => esc(c.name)).join(' · ')}</span>
   </a>`;
 
+/* ---------- category card ----------
+   With a photo of its own the photo fills the card; otherwise the first piece stands in. */
+function catCard(n){
+  const list = piecesOf(n), open = list.length || n.subs.length, l = esc(n.name.toLowerCase());
+  const p = list.find(x => main(x).img), go = open ? `Shop ${l} →` : 'Coming soon';
+  if (n.image){
+    const inner = `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy" style="object-position:50% ${n.pos}%"><span class="display">${l}</span><span class="go">${go}</span>`;
+    return open ? `<a class="cat photo" href="#/shop/${n.id}">${inner}</a>` : `<div class="cat photo soon">${inner}</div>`;
+  }
+  return open
+    ? `<a class="cat" href="#/shop/${n.id}"><span class="display">${l}</span><span class="pic">${p ? `<img src="${esc(main(p).img)}" alt="" loading="lazy">` : noImg()}</span><span class="go">${go}</span></a>`
+    : `<div class="soon-card"><span class="display">${l}</span><span class="pic"><span>Coming soon</span></span><span class="go" style="font-size:15px;font-weight:600;color:var(--mute)">New pieces on the way</span></div>`;
+}
+
 /* ================================================================
    HOME — hanger banner
    ================================================================ */
 let hIdx = 1, flyFrom = null;
 function homeView(filter){
-  const list = filter ? PRODUCTS.filter(p => p.cat === filter) : PRODUCTS;
+  const node = filter ? NODES[filter] : null, subs = node ? node.subs : [];
+  const list = node ? piecesOf(node) : PRODUCTS;
   const title = filter ? catName(filter) : 'New in';
   return `
   <h1 class="sr">otherwise — wear your difference. Hoodies, sweatpants and scarves</h1>
@@ -617,18 +653,16 @@ function homeView(filter){
     <div class="wrap">
       <div class="sh"><h2 class="display" id="cat-h">shop by piece</h2></div>
       <div class="cats">${CATS.length ? '' : '<p>New pieces coming soon.</p>'}
-        ${CATS.map(([k, l]) => { const has = PRODUCTS.some(x => x.cat === k), p = PRODUCTS.find(x => x.cat === k && main(x).img);
-          return has
-            ? `<a class="cat" href="#/shop/${k}"><span class="display">${esc(l.toLowerCase())}</span><span class="pic">${p ? `<img src="${esc(main(p).img)}" alt="" loading="lazy">` : noImg()}</span><span class="go">Shop ${esc(l.toLowerCase())} →</span></a>`
-            : `<div class="soon-card"><span class="display">${esc(l.toLowerCase())}</span><span class="pic"><span>Coming soon</span></span><span class="go" style="font-size:15px;font-weight:600;color:var(--mute)">New pieces on the way</span></div>`; }).join('')}
+        ${CATS.map(([k]) => catCard(NODES[k])).join('')}
       </div>
     </div>
   </section>
 
   <section class="s" id="list" aria-labelledby="new-h" style="padding-top:0">
     <div class="wrap">
-      <div class="sh"><h2 class="display" id="new-h">${esc(title.toLowerCase())}</h2>${filter ? '<a class="link-back" href="#/shop">View all →</a>' : ''}</div>
-      <div class="grid">${list.length ? list.map(card).join('') : '<p>New pieces coming soon.</p>'}</div>
+      <div class="sh"><h2 class="display" id="new-h">${esc(title.toLowerCase())}</h2>${node ? (node.parent ? `<a class="link-back" href="#/shop/${node.parent.id}">← ${esc(node.parent.name)}</a>` : '<a class="link-back" href="#/shop">View all →</a>') : ''}</div>
+      ${subs.length ? `<div class="cats subs">${subs.map(catCard).join('')}</div>` : ''}
+      ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : subs.length ? '' : '<p>New pieces coming soon.</p>'}
     </div>
   </section>
 
@@ -913,7 +947,10 @@ addEventListener('resize', () => { cancelAnimationFrame(rzId); rzId = requestAni
 /* Category names are set in Bernoru, which is very wide. All of them share one size: the
    largest (up to 28px) at which the longest name still fits on one line of its card. */
 function fitCats(){
-  const els = $$('.cats .display'); if (!els.length) return;
+  $$('.cats').forEach(box => fitNames($$('.display', box)));
+}
+function fitNames(els){
+  if (!els.length) return;
   els.forEach(e => { e.classList.add('fit'); e.style.fontSize = '100px'; });
   let k = Infinity;
   els.forEach(e => { if (e.scrollWidth) k = Math.min(k, e.clientWidth / e.scrollWidth); });
@@ -1612,7 +1649,7 @@ function render(){
     app.innerHTML = helpView(); document.title = 'Help — otherwise';
     if (arg && $('#' + CSS.escape(arg))) scrollToEl('#' + CSS.escape(arg)); else window.scrollTo(0, 0);
   } else {
-    const filter = r === 'shop' && CATS.some(c => c[0] === arg) ? arg : null;
+    const filter = r === 'shop' && NODES[arg] ? arg : null;
     app.innerHTML = homeView(filter);
     document.title = 'otherwise — Hoodies, sweatpants and scarves';
     mountBanner(); fitCats();

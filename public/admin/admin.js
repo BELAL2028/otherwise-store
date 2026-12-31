@@ -384,6 +384,22 @@ async function loadCatalog(force){
 function normalizeCatalog(c){
   c.settings = c.settings || {}; c.settings.content = c.settings.content || {};
   c.categories = c.categories || []; c.labels = c.labels || []; c.products = c.products || [];
+  /* every category (and inner section) keeps its own ordered list of product ids */
+  const ids = new Set(c.products.map(p => p.id));
+  catNodes(c).forEach(({ k, parent }) => {
+    k.image = k.image || null; if (!parent) k.subs = k.subs || [];
+    k.items = [...new Set((k.items || []).filter(id => ids.has(id)).concat(c.products.filter(p => p.categoryId === k.id).map(p => p.id)))];
+  });
+  c.products.forEach(p => syncMain(c, p));
+}
+/* flat list of categories and their inner sections */
+function catNodes(c){ return c.categories.flatMap(k => [{ k, parent: null }, ...(k.subs || []).map(s => ({ k: s, parent: k }))]); }
+const nodeOf = (c, id) => catNodes(c).find(n => n.k.id === id);
+const nodeLabel = n => (n.parent ? n.parent.name + ' › ' : '') + n.k.name;
+/* a product's main category (shown on its page) is always one that lists it */
+function syncMain(c, p){
+  const inn = catNodes(c).filter(n => (n.k.items || []).includes(p.id));
+  if (!inn.some(n => n.k.id === p.categoryId)) p.categoryId = inn.length ? inn[0].k.id : null;
 }
 let saving = Promise.resolve();
 /* Saves the whole catalog. Queued so two quick edits never overwrite each other. */
@@ -417,18 +433,18 @@ async function vProducts(v){
       <button type="button" role="tab" data-t="categories" aria-selected="${S.prodTab === 'categories'}">الفئات</button>
       <button type="button" role="tab" data-t="labels" aria-selected="${S.prodTab === 'labels'}">الشارات</button></div><div id="pt"></div>`;
   $$('.tabs [data-t]', v).forEach(b => b.onclick = () => { S.prodTab = b.dataset.t; $$('.tabs [data-t]', v).forEach(x => x.setAttribute('aria-selected', x === b)); drawTab(); });
-  function drawTab(){ const box = $('#pt', v); if (S.prodTab === 'list') productList(box); else listEditor(box, S.prodTab); }
+  function drawTab(){ const box = $('#pt', v); if (S.prodTab === 'list') productList(box); else if (S.prodTab === 'categories') categoryList(box); else labelEditor(box); }
   drawTab();
 }
 function productList(box){
   const c = S.catalog, n = c.products.length;
-  const catName = id => (c.categories.find(k => k.id === id) || {}).name;
+  const inCats = id => catNodes(c).filter(n => n.k.items.includes(id)).map(nodeLabel);
   const label = id => (c.labels.find(l => l.id === id) || {}).text;
   box.innerHTML = n ? `<div class="olist" id="plist">${c.products.map((p, i) => { const img = (p.colours || []).find(x => x.img); return `
     <div class="card prow${p.hidden ? ' off' : ''}" data-id="${esc(p.id)}">
       <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(p.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(p.name)} لتحت"${i === n - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
       <button class="thumb" type="button" data-a="edit" aria-label="عدّل ${esc(p.name)}">${img ? `<img src="${esc(imgUrl(img.img))}" alt="">` : '<span class="no">من غير صورة</span>'}</button>
-      <span class="pinfo"><b>${esc(p.name)}</b><span class="meta">${catName(p.categoryId) ? `<span class="ltr">${esc(catName(p.categoryId))}</span>` : '<span>من غير فئة</span>'}${label(p.labelId) ? `<span class="tag brand">${esc(label(p.labelId))}</span>` : ''}${stockTag(p)}${p.soldOut ? '<span class="tag bad">Sold out</span>' : ''}${p.hidden ? '<span class="tag">مخفي</span>' : ''}${p.price == null ? '<span class="tag warn">من غير سعر</span>' : ''}</span></span>
+      <span class="pinfo"><b>${esc(p.name)}</b><span class="meta">${inCats(p.id).length ? `<span class="ltr">${inCats(p.id).map(esc).join(', ')}</span>` : '<span>من غير فئة</span>'}${label(p.labelId) ? `<span class="tag brand">${esc(label(p.labelId))}</span>` : ''}${stockTag(p)}${p.soldOut ? '<span class="tag bad">Sold out</span>' : ''}${p.hidden ? '<span class="tag">مخفي</span>' : ''}${p.price == null ? '<span class="tag warn">من غير سعر</span>' : ''}</span></span>
       <label class="priceedit"><span class="sr">سعر ${esc(p.name)}</span><input class="in" data-a="price" inputmode="decimal" value="${p.price ?? ''}" placeholder="السعر"><i>EGP</i></label>
       <span class="toggles">
         <button class="switch" type="button" role="switch" data-a="hidden" aria-checked="${!p.hidden}"><span>ظاهر</span><span class="sw"></span></button>
@@ -443,7 +459,9 @@ function productList(box){
     if (a === 'edit') return editProduct(i);
     if (a === 'dup'){
       const copy = clone(p); copy.name = p.name + ' copy'; copy.hidden = true; let s = slugify(copy.name), k = 2; while (c.products.some(x => x.id === s)) s = slugify(copy.name) + '-' + k++; copy.id = s;
-      c.products.splice(i + 1, 0, copy); await saveCatalog('اتعملت نسخة مخفية. عدّلها وبعدين اظهرها.'); return productList(box);
+      c.products.splice(i + 1, 0, copy);
+      const home = nodeOf(c, p.categoryId); if (home) home.k.items.splice(home.k.items.indexOf(p.id) + 1, 0, copy.id);
+      await saveCatalog('اتعملت نسخة مخفية. عدّلها وبعدين اظهرها.'); return productList(box);
     }
     if (a === 'up' || a === 'down'){
       const j = i + (a === 'up' ? -1 : 1); if (j < 0 || j >= c.products.length) return;
@@ -469,45 +487,248 @@ function productList(box){
   list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-a="price"]')) e.target.blur(); });
 }
 
-function listEditor(box, kind){
-  const c = S.catalog, isCat = kind === 'categories', items = c[kind], field = isCat ? 'name' : 'text', ref = isCat ? 'categoryId' : 'labelId';
-  const count = id => c.products.filter(p => p[ref] === id).length;
-  box.innerHTML = `<p class="note">${isCat ? 'الفئات بتظهر في قائمة الموقع وفي "shop by piece". اكتبها بالإنجليزي.' : 'الشارة الصغيرة اللي بتظهر على صورة المنتج، زي NEW أو ‎-20%‎. تختارها من صفحة تعديل المنتج.'}</p>
+/* ---------- categories: photo, ordered pieces, inner sections ---------- */
+const plural = n => n === 0 ? 'من غير منتجات' : n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : n <= 10 ? `${fmt(n)} منتجات` : `${fmt(n)} منتج`;
+const allItems = k => [...new Set(k.items.concat(...(k.subs || []).map(s => s.items)))];
+const nameProblem = (val, others) => !val ? 'الاسم مينفعش يبقى فاضي' : !/[a-z0-9]/i.test(val) ? 'اكتب الاسم بالإنجليزي' : others.some(o => o.name.toLowerCase() === val.toLowerCase()) ? 'الاسم ده موجود قبل كده' : '';
+function newNode(c, name, sub){
+  const used = new Set(catNodes(c).map(n => n.k.id)); let id = slugify(name), k = 2; while (used.has(id)) id = slugify(name) + '-' + k++;
+  return { id, name, hidden: false, image: null, items: [], ...(sub ? {} : { subs: [] }) };
+}
+const catThumb = k => k.image ? `<img class="cov" src="${esc(imgUrl(k.image))}" alt="" style="object-position:50% ${k.pos ?? 50}%">` : '<span class="no">من غير صورة</span>';
+
+function categoryList(box){
+  const c = S.catalog, items = c.categories;
+  box.innerHTML = `<p class="note">الفئات بتظهر في قائمة الموقع وفي "shop by piece" بنفس الترتيب. افتح أي فئة علشان تحط صورتها، وتختار منتجاتها وترتبهم، وتضيف أقسام جواها.</p>
+  <div class="olist" id="rows">${items.map((k, i) => `<div class="card catrow${k.hidden ? ' off' : ''}" data-id="${esc(k.id)}">
+      <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(k.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(k.name)} لتحت"${i === items.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
+      <button class="thumb" type="button" data-a="edit" aria-label="افتح ${esc(k.name)}">${catThumb(k)}</button>
+      <div class="pinfo"><b>${esc(k.name)}</b><span class="meta"><span>${plural(allItems(k).length)}</span>${k.subs.map(s => `<button class="tag subtag" type="button" data-a="sub" data-sub="${esc(s.id)}">${esc(s.name)}${s.hidden ? ' (مخفي)' : ''}</button>`).join('')}</span></div>
+      <button class="switch" type="button" role="switch" data-a="vis" aria-checked="${!k.hidden}" aria-label="${esc(k.name)} ظاهرة في الموقع"><span class="muted">ظاهرة</span><span class="sw"></span></button>
+      <button class="btn small ghost" type="button" data-a="edit">تعديل</button></div>`).join('') || '<div class="card empty"><b>لسه مفيش فئات</b>ضيف أول فئة من تحت.</div>'}</div>
+  <form class="card addrow" id="addf" novalidate style="margin-top:8px"><label class="sr" for="addn">اسم الفئة الجديدة</label><input class="in" id="addn" maxlength="30" placeholder="مثلاً T-shirts"><button class="btn primary" type="submit">+ فئة جديدة</button><p class="err" id="adderr" role="alert" style="flex-basis:100%"></p></form>`;
+  $('#rows', box).onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const id = b.closest('[data-id]').dataset.id, i = items.findIndex(x => x.id === id), k = items[i], a = b.dataset.a;
+    if (a === 'edit') return editCategory(id);
+    if (a === 'sub') return editCategory(b.dataset.sub);
+    if (a === 'vis'){ k.hidden = !k.hidden; b.setAttribute('aria-checked', !k.hidden); b.closest('.catrow').classList.toggle('off', k.hidden); return saveCatalog(k.hidden ? `${k.name} اتخفت من الموقع` : `${k.name} ظاهرة في الموقع`); }
+    const j = i + (a === 'up' ? -1 : 1); [items[i], items[j]] = [items[j], items[i]];
+    categoryList(box); refocus(box, id, a); saveCatalog('اتغيّر الترتيب');
+  };
+  $('#addf', box).onsubmit = async e => {
+    e.preventDefault();
+    const inp = $('#addn', box), val = inp.value.trim(), bad = nameProblem(val, items);
+    if (bad){ $('#adderr', box).textContent = bad; inp.focus(); return; }
+    const k = newNode(c, val, false); items.push(k);
+    if (await saveCatalog(`اتضافت ${val}`)){ categoryList(box); editCategory(k.id); }
+  };
+}
+/* after a move, keep the keyboard on the same arrow (or the other one at the ends) */
+function refocus(box, id, a){ const r = $(`[data-id="${CSS.escape(id)}"]`, box); if (!r) return; const w = $(`[data-a="${a}"]`, r); (w && !w.disabled ? w : $(`[data-a="${a === 'up' ? 'down' : 'up'}"]`, r))?.focus(); }
+
+/* One category or inner section. Every change here saves by itself. */
+function editCategory(id){
+  const c = S.catalog, node = nodeOf(c, id); if (!node) return;
+  const { k, parent } = node, siblings = parent ? parent.subs : c.categories, word = parent ? 'القسم' : 'الفئة';
+  const prod = pid => c.products.find(p => p.id === pid);
+  const pThumb = p => { const x = (p.colours || []).find(y => y.img); return `<span class="thumb">${x ? `<img src="${esc(imgUrl(x.img))}" alt="">` : '<span class="no">من غير صورة</span>'}</span>`; };
+  const pTags = p => (p.hidden ? '<span class="tag">مخفي</span>' : '') + (p.soldOut ? '<span class="tag bad">Sold out</span>' : '');
+  let q = '';
+
+  const photoHTML = () => `<div class="catphoto">
+      <button class="cprev${k.image ? ' has' : ''}" type="button" data-c="pick" aria-label="${k.image ? 'غيّر' : 'ارفع'} صورة ${esc(k.name)}">${k.image ? `<img src="${esc(imgUrl(k.image))}" alt="" style="object-position:50% ${k.pos ?? 50}%"><b>${esc(k.name.toLowerCase())}</b>` : '<span>اضغط أو اسحب<br>صورة هنا</span>'}</button>
+      <div class="cfields"><p class="note" style="margin:0">${k.image ? 'كده هتظهر على كارت ' + word + ' في الموقع.' : `من غير صورة، الموقع بيعرض صورة أول منتج في ${word}.`} الأفضل صورة بالطول.</p>
+        ${k.image ? `<label class="field"><span>مكان الصورة جوه الكارت <small>لفوق أو لتحت</small></span><input type="range" min="0" max="100" value="${k.pos ?? 50}" data-c="pos"></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small ghost" type="button" data-c="pick">غيّر الصورة</button><button class="btn small ghost" type="button" data-c="clear">شيل الصورة</button></div>` : '<button class="btn small ghost" type="button" data-c="pick" style="align-self:flex-start">ارفع صورة</button>'}</div></div>`;
+  const subsHTML = () => `${k.subs.map((s, i) => `<div class="pick" data-id="${esc(s.id)}">
+      <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(s.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(s.name)} لتحت"${i === k.subs.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
+      <span class="thumb">${catThumb(s)}</span><span class="pinfo"><b>${esc(s.name)}</b><span class="meta"><span>${plural(s.items.length)}</span>${s.hidden ? '<span class="tag">مخفي</span>' : ''}</span></span>
+      <button class="btn small ghost" type="button" data-a="open">افتح</button></div>`).join('')}
+      <form class="subadd" id="subf" novalidate><label class="sr" for="subn">اسم القسم الجديد</label><input class="in ltr" id="subn" maxlength="30" placeholder="مثلاً Oversized Set"><button class="btn small primary" type="submit">+ قسم جوه ${esc(k.name)}</button><p class="err" id="suberr" role="alert"></p></form>`;
+  const pickedHTML = () => k.items.length ? k.items.map((pid, i) => { const p = prod(pid); return `<div class="pick" data-id="${esc(pid)}">
+      <span class="drag" title="اسحب علشان ترتب" aria-hidden="true">⠿</span><span class="num nth">${i + 1}</span>${pThumb(p)}
+      <span class="pinfo"><b>${esc(p.name)}</b><span class="meta">${pTags(p)}</span></span>
+      <span class="ord"><button class="icon-btn" type="button" data-a="up" aria-label="حرّك ${esc(p.name)} لفوق"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="حرّك ${esc(p.name)} لتحت"${i === k.items.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
+      <button class="icon-btn bad" type="button" data-a="out" aria-label="شيل ${esc(p.name)} من ${esc(k.name)}">${ICON.close}</button></div>`; }).join('')
+    : `<p class="note pickempty">لسه مفيش منتجات هنا. اختار من القايمة اللي تحت.</p>`;
+  const restHTML = () => {
+    const rest = c.products.filter(p => !k.items.includes(p.id)), list = rest.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+    if (!c.products.length) return '<p class="note pickempty">ضيف منتجات الأول من تبويب "المنتجات".</p>';
+    if (!rest.length) return `<p class="note pickempty">كل المنتجات موجودة في ${word}.</p>`;
+    return list.map(p => { const inn = catNodes(c).filter(n => n.k.items.includes(p.id)).map(nodeLabel); return `<button class="pick add" type="button" data-id="${esc(p.id)}" aria-label="ضيف ${esc(p.name)}">
+      ${pThumb(p)}<span class="pinfo"><b>${esc(p.name)}</b><span class="meta">${inn.length ? `<span class="ltr">${inn.map(esc).join(', ')}</span>` : '<span>من غير فئة</span>'}${pTags(p)}</span></span><span class="plus" aria-hidden="true">+</span></button>`; }).join('') || '<p class="note pickempty">مفيش منتج بالاسم ده.</p>';
+  };
+
+  const body = `<section class="sec">${parent ? `<button class="btn small ghost" type="button" id="cback" style="align-self:flex-start">→ رجوع لـ <span class="ltr">${esc(parent.name)}</span></button>` : ''}
+      <label class="field"><span>الاسم <small>بالإنجليزي، زي ما هيظهر في الموقع</small></span><input class="in ltr" id="cname" maxlength="30" value="${esc(k.name)}"></label></section>
+    <section class="sec"><h3>صورة ${word}</h3><div id="cphoto">${photoHTML()}</div></section>
+    ${parent ? '' : `<section class="sec"><h3>أقسام جوه ${esc(k.name)} <small>اختياري، كل قسم ليه صورته ومنتجاته</small></h3><div class="picks" id="csubs">${subsHTML()}</div></section>`}
+    <section class="sec"><h3>المنتجات <small>بتظهر في الموقع بالترتيب ده</small></h3>${!parent && k.subs.length ? '<p class="note" style="margin:0">منتجات الأقسام الداخلية بتظهر هنا لوحدها بعد المنتجات دي، فمش محتاج تكررها.</p>' : ''}
+      <div class="picks" id="cin">${pickedHTML()}</div>
+      <h4 class="pickh">ضيف من قائمة المنتجات</h4>
+      ${c.products.length > 6 ? '<label class="sr" for="cq">دوّر على منتج</label><input class="in" id="cq" type="search" placeholder="دوّر على منتج">' : ''}
+      <div class="picks" id="cout">${restHTML()}</div></section>
+    <section class="sec"><button class="switch" type="button" role="switch" id="cvis" aria-checked="${!k.hidden}"><span class="t"><b>ظاهر في الموقع</b><small>لو قفلته ${word} يستخبى من غير ما يتحذف</small></span><span class="sw"></span></button></section>`;
+  const foot = `<button class="btn primary" type="button" data-close>تم</button><span class="savestate" id="cst" role="status">كل تعديل بيتحفظ لوحده</span><span class="sp"></span><button class="btn danger" type="button" id="cdel">حذف</button>`;
+
+  const redrawList = () => { const box = $('#pt'); if (box && S.prodTab === 'categories') categoryList(box); };
+  const d = drawer(`<span class="ltr">${esc(k.name)}</span>`, body, foot, { onClose: () => { flush(); redrawList(); } });
+  const el = d.el, state = m => { const s = $('#cst', el); if (s) s.textContent = m; };
+  let timer = null;
+  async function send(){
+    timer = null; state('بيحفظ…');
+    const ok = await saveCatalog();
+    if (S.catalog !== c) return d.close(true); // somebody else saved first: the fresh copy is already on screen
+    state(ok ? 'اتحفظ ✓' : 'مااتحفظش. جرّب تاني.');
+  }
+  const save = () => { clearTimeout(timer); state('بيحفظ…'); timer = setTimeout(send, 300); };
+  const flush = () => { if (timer){ clearTimeout(timer); send(); } };
+  const go = to => { flush(); d.close(true); redrawList(); editCategory(to); };
+  const drawItems = () => { $('#cin', el).innerHTML = pickedHTML(); $('#cout', el).innerHTML = restHTML(); };
+
+  if (parent) $('#cback', el).onclick = () => go(parent.id);
+  $('#cname', el).onchange = e => {
+    const val = e.target.value.trim(), bad = nameProblem(val, siblings.filter(x => x !== k));
+    if (bad){ e.target.value = k.name; toast(bad, true); return; }
+    k.name = val; $('#dtitle', el).innerHTML = `<span class="ltr">${esc(val)}</span>`; $('#cphoto', el).innerHTML = photoHTML(); save();
+  };
+  $('#cvis', el).onclick = e => { k.hidden = !k.hidden; e.currentTarget.setAttribute('aria-checked', !k.hidden); save(); };
+
+  /* photo */
+  const box = $('#cphoto', el);
+  async function upload(file){
+    const pv = $('.cprev', box); pv.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
+    const url = await sendPhoto(file);
+    if (url){ k.image = url; k.pos = 50; save(); }
+    box.innerHTML = photoHTML();
+  }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    if (b.dataset.c === 'clear'){ k.image = null; delete k.pos; box.innerHTML = photoHTML(); return save(); }
+    const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(inp.files[0]); }; inp.click();
+  });
+  box.addEventListener('input', e => { if (e.target.dataset.c === 'pos'){ k.pos = +e.target.value; $('.cprev img', box).style.objectPosition = `50% ${k.pos}%`; save(); } });
+  box.addEventListener('dragover', e => { const p = e.target.closest('.cprev'); if (p){ e.preventDefault(); p.classList.add('drag'); } });
+  box.addEventListener('dragleave', e => e.target.closest('.cprev')?.classList.remove('drag'));
+  box.addEventListener('drop', e => { if (!e.target.closest('.cprev')) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) upload(f); });
+
+  /* inner sections */
+  const subs = $('#csubs', el);
+  if (subs){
+    subs.addEventListener('click', e => {
+      const b = e.target.closest('button[data-a]'); if (!b) return;
+      const sid = b.closest('[data-id]').dataset.id, i = k.subs.findIndex(s => s.id === sid);
+      if (b.dataset.a === 'open') return go(sid);
+      const j = i + (b.dataset.a === 'up' ? -1 : 1); [k.subs[i], k.subs[j]] = [k.subs[j], k.subs[i]];
+      subs.innerHTML = subsHTML(); refocus(subs, sid, b.dataset.a); save();
+    });
+    subs.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = $('#subn', el), val = inp.value.trim(), bad = nameProblem(val, k.subs);
+      if (bad){ $('#suberr', el).textContent = bad; inp.focus(); return; }
+      k.subs.push(newNode(c, val, true)); subs.innerHTML = subsHTML(); $('#subn', el).focus(); save();
+    });
+  }
+
+  /* pieces */
+  const cin = $('#cin', el);
+  cin.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const pid = b.closest('[data-id]').dataset.id, i = k.items.indexOf(pid), a = b.dataset.a;
+    if (a === 'out'){ k.items.splice(i, 1); syncMain(c, prod(pid)); drawItems(); ($$('[data-a="out"]', cin)[Math.min(i, k.items.length - 1)] || $('.add', el))?.focus(); return save(); }
+    const j = i + (a === 'up' ? -1 : 1); [k.items[i], k.items[j]] = [k.items[j], k.items[i]]; drawItems(); refocus(cin, pid, a); save();
+  });
+  cin.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.drag') || e.button) return;
+    e.preventDefault();
+    const row = e.target.closest('.pick'); row.classList.add('moving');
+    const move = ev => {
+      const next = $$('.pick', cin).filter(x => x !== row).find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }) || null;
+      if (next !== row.nextElementSibling) cin.insertBefore(row, next);
+    };
+    const up = () => {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+      const order = $$('.pick', cin).map(x => x.dataset.id), moved = order.join() !== k.items.join();
+      k.items = order; drawItems(); if (moved) save();
+    };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  });
+  $('#cout', el).addEventListener('click', e => {
+    const b = e.target.closest('.add'); if (!b) return;
+    const p = prod(b.dataset.id); k.items.push(p.id); syncMain(c, p); drawItems(); $('.add', el)?.focus(); save();
+  });
+  const cq = $('#cq', el); if (cq) cq.oninput = () => { q = cq.value.trim(); $('#cout', el).innerHTML = restHTML(); };
+
+  $('#cdel', el).onclick = async () => {
+    const ns = k.subs ? k.subs.length : 0;
+    if (!confirm(`تحذف "${k.name}"؟${ns ? ' الأقسام اللي جواها هتتحذف معاها.' : ''} المنتجات نفسها مش هتتحذف.`)) return;
+    clearTimeout(timer); timer = null;
+    siblings.splice(siblings.indexOf(k), 1); c.products.forEach(p => syncMain(c, p));
+    await saveCatalog(`اتحذف ${k.name}`); d.close(true); redrawList();
+    if (parent && S.catalog === c) editCategory(parent.id);
+  };
+}
+/* checks, shrinks and uploads one photo; returns its address, or null after telling the user why */
+async function sendPhoto(file, max = 1800){
+  if (!/^image\//.test(file.type) && file.type !== 'application/pdf'){ toast('ده مش ملف صورة. استخدم JPG أو PNG أو WEBP أو PDF فيه صورة.', true); return null; }
+  if (file.size > 30 * 1024 * 1024){ toast('الصورة أكبر من 30 ميجا. صغّرها الأول.', true); return null; }
+  try {
+    const blob = await compress(file.type === 'application/pdf' ? await pdfPhoto(file) : file, max);
+    return (await api('images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).url;
+  } catch (e) { toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : e.error === 'no_photo' ? 'ملقيناش صورة جوه الـ PDF ده. احفظها JPG وجرّب تاني.' : 'رفع الصورة فشل. ' + errText(e), true); return null; }
+}
+/* photos exported as PDF: take the biggest JPEG stored inside the file, as it is */
+async function pdfPhoto(file){
+  const buf = new Uint8Array(await file.arrayBuffer()), txt = new TextDecoder('latin1').decode(buf);
+  let best = null;
+  for (const m of txt.matchAll(/stream\r?\n(?=\xFF\xD8\xFF)/g)){
+    const from = m.index + m[0].length, to = txt.indexOf('endstream', from);
+    if (to > from && (!best || to - from > best[1] - best[0])) best = [from, to];
+  }
+  if (!best) throw { error: 'no_photo' };
+  return new Blob([buf.subarray(best[0], best[1])], { type: 'image/jpeg' });
+}
+
+/* ---------- labels ---------- */
+function labelEditor(box){
+  const c = S.catalog, items = c.labels;
+  const count = id => c.products.filter(p => p.labelId === id).length;
+  box.innerHTML = `<p class="note">الشارة الصغيرة اللي بتظهر على صورة المنتج، زي NEW أو ‎-20%‎. تختارها من صفحة تعديل المنتج.</p>
   <div class="card"><div id="rows">${items.length ? items.map((x, i) => `<div class="crow" data-id="${esc(x.id)}">
       <span class="ordc" style="display:flex;flex-direction:column"><button class="icon-btn" type="button" data-a="up" aria-label="لفوق" style="height:22px"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button class="icon-btn" type="button" data-a="down" aria-label="لتحت" style="height:22px"${i === items.length - 1 ? ' disabled' : ''}>${ICON.down}</button></span>
-      <label><span class="sr">الاسم</span><input class="in" data-a="rename" maxlength="${isCat ? 30 : 16}" value="${esc(x[field])}"></label>
+      <label><span class="sr">الاسم</span><input class="in" data-a="rename" maxlength="16" value="${esc(x.text)}"></label>
       <span class="n muted" style="font-size:13px;white-space:nowrap">${count(x.id)} منتج</span>
-      ${isCat ? `<button class="switch" type="button" role="switch" data-a="vis" aria-checked="${!x.hidden}" style="width:auto"><span class="muted" style="font-size:13px">ظاهرة</span><span class="sw"></span></button>` : '<span></span>'}
-      <button class="icon-btn bad" type="button" data-a="del" aria-label="احذف ${esc(x[field])}">${ICON.trash}</button></div>`).join('') : `<div class="empty"><b>لسه مفيش ${isCat ? 'فئات' : 'شارات'}</b>ضيف من تحت.</div>`}</div>
-    <form class="addrow" id="addf" novalidate><label class="sr" for="addn">جديد</label><input class="in" id="addn" maxlength="${isCat ? 30 : 16}" placeholder="${isCat ? 'مثلاً T-shirts' : 'مثلاً BEST SELLER'}"><button class="btn primary" type="submit">+ إضافة</button><p class="err" id="adderr" style="flex-basis:100%"></p></form></div>`;
+      <span></span>
+      <button class="icon-btn bad" type="button" data-a="del" aria-label="احذف ${esc(x.text)}">${ICON.trash}</button></div>`).join('') : `<div class="empty"><b>لسه مفيش شارات</b>ضيف من تحت.</div>`}</div>
+    <form class="addrow" id="addf" novalidate><label class="sr" for="addn">جديد</label><input class="in" id="addn" maxlength="16" placeholder="مثلاً BEST SELLER"><button class="btn primary" type="submit">+ إضافة</button><p class="err" id="adderr" style="flex-basis:100%"></p></form></div>`;
   $('#rows', box).onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, i = items.findIndex(x => x.id === id), x = items[i];
-    if (b.dataset.a === 'up' || b.dataset.a === 'down'){ const j = i + (b.dataset.a === 'up' ? -1 : 1); [items[i], items[j]] = [items[j], items[i]]; listEditor(box, kind); await saveCatalog('اتغيّر الترتيب'); }
-    else if (b.dataset.a === 'vis'){ x.hidden = !x.hidden; b.setAttribute('aria-checked', !x.hidden); await saveCatalog(x.hidden ? `${x.name} اتخفت` : `${x.name} ظاهرة`); }
+    if (b.dataset.a === 'up' || b.dataset.a === 'down'){ const j = i + (b.dataset.a === 'up' ? -1 : 1); [items[i], items[j]] = [items[j], items[i]]; labelEditor(box); await saveCatalog('اتغيّر الترتيب'); }
     else if (b.dataset.a === 'del'){
       const n = count(id);
-      if (!confirm(`تحذف "${x[field]}"؟${n ? ` ${n} منتج ${isCat ? 'هيبقى من غير فئة' : 'هيتشال منه الشارة'}، والمنتجات نفسها مش هتتحذف.` : ''}`)) return;
-      items.splice(i, 1); c.products.forEach(p => { if (p[ref] === id) p[ref] = null; });
-      listEditor(box, kind); await saveCatalog(`اتحذف ${x[field]}`);
+      if (!confirm(`تحذف "${x.text}"؟${n ? ` ${n} منتج هيتشال منه الشارة، والمنتجات نفسها مش هتتحذف.` : ''}`)) return;
+      items.splice(i, 1); c.products.forEach(p => { if (p.labelId === id) p.labelId = null; });
+      labelEditor(box); await saveCatalog(`اتحذف ${x.text}`);
     }
   };
   $('#rows', box).addEventListener('change', async e => {
     const inp = e.target.closest('[data-a="rename"]'); if (!inp) return;
     const x = items.find(y => y.id === inp.closest('[data-id]').dataset.id), val = inp.value.trim();
-    const dup = items.some(y => y !== x && y[field].toLowerCase() === val.toLowerCase());
-    if (!val || dup || !/[a-z0-9]/i.test(val)){ inp.value = x[field]; toast(!val ? 'الاسم مينفعش يبقى فاضي' : dup ? 'الاسم ده موجود قبل كده' : 'اكتبه بالإنجليزي', true); return; }
-    x[field] = isCat ? val : val.toUpperCase(); if (!isCat) inp.value = x[field];
+    const dup = items.some(y => y !== x && y.text.toLowerCase() === val.toLowerCase());
+    if (!val || dup || !/[a-z0-9]/i.test(val)){ inp.value = x.text; toast(!val ? 'الاسم مينفعش يبقى فاضي' : dup ? 'الاسم ده موجود قبل كده' : 'اكتبه بالإنجليزي', true); return; }
+    x.text = val.toUpperCase(); inp.value = x.text;
     await saveCatalog('اتحفظ');
   });
   $('#addf', box).onsubmit = async e => {
     e.preventDefault();
     const inp = $('#addn', box), val = inp.value.trim(), err = $('#adderr', box);
     if (!val || !/[a-z0-9]/i.test(val)){ err.textContent = 'اكتب الاسم بالإنجليزي'; inp.focus(); return; }
-    if (items.some(y => y[field].toLowerCase() === val.toLowerCase())){ err.textContent = 'الاسم ده موجود قبل كده'; inp.focus(); return; }
+    if (items.some(y => y.text.toLowerCase() === val.toLowerCase())){ err.textContent = 'الاسم ده موجود قبل كده'; inp.focus(); return; }
     let id = slugify(val), k = 2; while (items.some(y => y.id === id)) id = slugify(val) + '-' + k++;
-    items.push(isCat ? { id, name: val, hidden: false } : { id, text: val.toUpperCase() });
-    listEditor(box, kind); $('#addn', box).focus();
+    items.push({ id, text: val.toUpperCase() });
+    labelEditor(box); $('#addn', box).focus();
     await saveCatalog(`اتضاف ${val}`);
   };
 }
@@ -537,7 +758,7 @@ function editProduct(i){
     <section class="sec"><h3>الأساسيات</h3>
       <label class="field"><span>اسم المنتج <small>بالإنجليزي، زي ما هيظهر في الموقع</small></span><input class="in ltr" name="name" maxlength="60" value="${esc(p.name)}" placeholder="Oversized Hoodie"></label>
       <div class="grid2">
-        <label class="field"><span>الفئة</span><select class="in" name="categoryId"><option value="">من غير فئة</option>${c.categories.map(k => `<option value="${esc(k.id)}"${p.categoryId === k.id ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>الفئة</span><select class="in" name="categoryId"><option value="">من غير فئة</option>${catNodes(c).map(n => `<option value="${esc(n.k.id)}"${p.categoryId === n.k.id ? ' selected' : ''}>${esc(nodeLabel(n))}</option>`).join('')}</select></label>
         <label class="field"><span>الشارة</span><select class="in" name="labelId"><option value="">من غير شارة</option>${c.labels.map(l => `<option value="${esc(l.id)}"${p.labelId === l.id ? ' selected' : ''}>${esc(l.text)}</option>`).join('')}</select></label>
         <label class="field"><span>السعر <small>بالجنيه</small></span><input class="in num" name="price" inputmode="decimal" value="${p.price ?? ''}" placeholder="1200"></label>
         <label class="field"><span>السعر قبل الخصم <small>اختياري</small></span><input class="in num" name="oldPrice" inputmode="decimal" value="${p.oldPrice ?? ''}" placeholder="1500"></label>
@@ -593,15 +814,11 @@ function editProduct(i){
   $('#cols', el).addEventListener('drop', e => { const ph = e.target.closest('.photo'); if (!ph) return; e.preventDefault(); ph.classList.remove('drag'); const fl = e.dataTransfer.files[0]; if (fl) upload(+ph.closest('[data-k]').dataset.k, fl, ph.dataset.f || 'img'); });
   function pickPhoto(k, field = 'img'){ const inp = $('#file'); inp.value = ''; inp.onchange = () => { if (inp.files[0]) upload(k, inp.files[0], field); }; inp.click(); }
   async function upload(k, file, field = 'img'){
-    if (!/^image\//.test(file.type)){ toast('ده مش ملف صورة. استخدم JPG أو PNG أو WEBP.', true); return; }
-    if (file.size > 30 * 1024 * 1024){ toast('الصورة أكبر من 30 ميجا. صغّرها الأول.', true); return; }
     readCols();
     const ph = $(`#cols [data-k="${k}"] .photo${field === 'img2' ? '.mini' : ':not(.mini)'}`, el); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="busy">بيرفع…</span>');
-    try {
-      const blob = await compress(file, 1400);
-      const r = await api('images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } });
-      p.colours[k][field] = r.url; mark(); redrawCols(); toast('الصورة اترفعت. اضغط حفظ.');
-    } catch (e) { $(`#cols [data-k="${k}"] .busy`, el)?.remove(); toast(e.error === 'too_large' ? 'الصورة كبيرة أوي حتى بعد الضغط. جرّب صورة أصغر.' : 'رفع الصورة فشل. ' + errText(e), true); }
+    const url = await sendPhoto(file, 1400);
+    if (!url){ $(`#cols [data-k="${k}"] .busy`, el)?.remove(); return; }
+    p.colours[k][field] = url; mark(); redrawCols(); toast('الصورة اترفعت. اضغط حفظ.');
   }
   $('#sizes', el).addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); mark(); redrawStock(); });
   const addSize = () => { const i = $('#zin', el), z = i.value.trim(); if (!z) return; const ex = $(`#sizes [data-z="${CSS.escape(z)}"]`, el); if (ex) ex.setAttribute('aria-pressed', 'true'); else i.parentElement.insertAdjacentHTML('beforebegin', `<button class="sz" type="button" data-z="${esc(z)}" aria-pressed="true">${esc(z)}</button>`); i.value = ''; mark(); redrawStock(); };
@@ -609,7 +826,7 @@ function editProduct(i){
   $('#trk', el).onclick = e => { readStock(); tracked = !tracked; e.currentTarget.setAttribute('aria-checked', tracked); mark(); redrawStock(); };
   $$('[data-flag]', el).forEach(b => b.onclick = () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); mark(); });
   const del = $('#pdel', el);
-  if (del) del.onclick = async () => { if (!confirm(`تحذف "${p.name}" من المتجر نهائيًا؟ الطلبات القديمة مش هتتأثر.`)) return; c.products.splice(i, 1); if (await saveCatalog(`اتحذف ${p.name}`)){ dirty = false; d.close(true); render(); } };
+  if (del) del.onclick = async () => { if (!confirm(`تحذف "${p.name}" من المتجر نهائيًا؟ الطلبات القديمة مش هتتأثر.`)) return; c.products.splice(i, 1); catNodes(c).forEach(({ k }) => { k.items = k.items.filter(x => x !== p.id); }); if (await saveCatalog(`اتحذف ${p.name}`)){ dirty = false; d.close(true); render(); } };
   $('#psave', el).onclick = async () => {
     readCols(); readSizes(); readStock();
     const g = n => f.elements[n].value.trim(), err = $('#perr', el);
@@ -624,11 +841,19 @@ function editProduct(i){
       : $$('#sgrid [data-st]', el).some(i => Number.isNaN(toNum(i.value))) ? 'المخزون لازم يبقى أرقام' : '';
     if (problem){ err.textContent = problem; return; }
     err.textContent = '';
+    const wasIn = p.categoryId, catsBefore = clone(c.categories);
     const flag = k => $(`[data-flag="${k}"]`, el).getAttribute('aria-checked') === 'true';
     Object.assign(p, { name, price, oldPrice: old, categoryId: g('categoryId') || null, labelId: g('labelId') || null, desc: g('desc'), fabric: g('fabric'), care: g('care'),
       hidden: !flag('show'), inBanner: flag('inBanner'), soldOut: flag('soldOut') });
     if (isNew){ let id = slugify(name), k = 2; while (c.products.some(x => x.id === id)) id = slugify(name) + '-' + k++; p.id = id; c.products.unshift(p); }
     else c.products[i] = p;
+    /* moving a product to another category also moves it in the categories' own lists */
+    if (isNew || wasIn !== p.categoryId){
+      const from = !isNew && nodeOf(c, wasIn), to = nodeOf(c, p.categoryId);
+      if (from) from.k.items = from.k.items.filter(x => x !== p.id);
+      if (to && !to.k.items.includes(p.id)) isNew ? to.k.items.unshift(p.id) : to.k.items.push(p.id);
+      syncMain(c, p);
+    }
     $('#psave', el).disabled = true;
     const ok = await saveCatalog();
     if (ok){
@@ -639,7 +864,7 @@ function editProduct(i){
       } catch (e) { toast('المنتج اتحفظ بس المخزون لأ. افتحه وجرّب تاني.', true); }
       toast(isNew ? `اتضاف ${p.name}` : `اتحفظ ${p.name}`);
       dirty = false; d.close(true); render();
-    } else { if (isNew) c.products.shift(); $('#psave', el).disabled = false; }
+    } else { if (isNew) c.products.shift(); c.categories = catsBefore; p.categoryId = wasIn; $('#psave', el).disabled = false; }
   };
 }
 /* shrink phone photos and convert to WebP (keeps transparency) */

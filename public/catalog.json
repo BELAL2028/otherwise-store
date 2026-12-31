@@ -14,8 +14,27 @@
   "categories": [
     {
       "id": "whole-set",
-      "name": "Whole Set",
-      "hidden": false
+      "name": "Sets",
+      "hidden": false,
+      "image": "assets/cat-sets.webp",
+      "pos": 80,
+      "items": [],
+      "subs": [
+        {
+          "id": "oversized-set",
+          "name": "Oversized Set",
+          "hidden": false,
+          "image": null,
+          "items": []
+        },
+        {
+          "id": "fitted-set",
+          "name": "Fitted Set",
+          "hidden": false,
+          "image": null,
+          "items": []
+        }
+      ]
     },
     {
       "id": "hoodies",

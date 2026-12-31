@@ -120,6 +120,11 @@ async function stockMap(env) {
 function validCatalog(c) {
   if (!c || typeof c !== 'object' || !Array.isArray(c.products) || !c.settings || typeof c.settings !== 'object') return false;
   if (!Array.isArray(c.categories) || !Array.isArray(c.labels)) return false;
+  const cids = new Set();
+  const okCat = (k, top) => k && typeof k.id === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(k.id) && !cids.has(k.id) && cids.add(k.id)
+    && typeof k.name === 'string' && k.name.trim() && (k.image == null || typeof k.image === 'string') && (k.items === undefined || Array.isArray(k.items))
+    && (k.subs === undefined || (top && Array.isArray(k.subs) && k.subs.every(s => okCat(s, false))));
+  if (!c.categories.every(k => okCat(k, true))) return false;
   const ids = new Set();
   return c.products.every(p => p && typeof p.id === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(p.id) && !ids.has(p.id) && ids.add(p.id)
     && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.colours) && p.colours.length && Array.isArray(p.sizes) && p.sizes.length);
