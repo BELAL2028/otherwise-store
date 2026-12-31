@@ -58,6 +58,20 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .bagbtn .n.bump{transform:scale(1.35)}
 @media (max-width:860px){.menu{display:none}.top .logo img{width:140px}.top .wrap{height:80px}}
 
+/* Photo banner under the header */
+.shot{position:relative;background:#77767a;height:clamp(380px,calc(100svh - 120px),56.25vw);overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.shot-txt{position:absolute;left:clamp(16px,6vw,120px);top:50%;transform:translateY(-50%);color:var(--white);text-align:center}
+.shot-txt p{margin:0 0 22px;font-size:13px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;line-height:2;max-width:13ch;text-indent:.42em}
+.shot-btn{display:inline-block;border:1px solid var(--white);padding:17px 40px;font-weight:600;font-size:14px;letter-spacing:.14em;text-transform:uppercase;transition:background .25s,color .25s}
+.shot-btn:hover,.shot-btn:focus-visible{background:var(--white);color:var(--navy)}
+@media (max-width:700px){
+  .shot{height:auto;aspect-ratio:1100/1473}
+  .shot-txt{left:0;right:0;top:20px;transform:none}
+  .shot-txt p{max-width:none;margin-bottom:12px;font-size:11px}
+  .shot-btn{padding:13px 32px;font-size:12px}
+}
+
 /* Hanger banner */
 .hero{background:var(--navy);color:var(--yellow);text-align:center;padding:40px var(--pad) 60px;overflow:hidden}
 .kick{margin:0 0 30px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
@@ -562,6 +576,14 @@ function homeView(filter){
   const title = filter ? catName(filter) : 'New in';
   return `
   <h1 class="sr">otherwise — wear your difference. Hoodies, sweatpants and scarves</h1>
+  ${filter ? '' : `<section class="shot" aria-label="Wear your difference">
+    <picture>
+      <source media="(max-width:700px)" srcset="assets/banner-tall.webp" width="1100" height="1473">
+      <img src="assets/banner-wide.webp" width="2400" height="1350" alt="Two models sitting back to back in navy and black otherwise hoodies" fetchpriority="high">
+    </picture>
+    <div class="shot-txt"><p>wear your difference</p><a class="shot-btn" href="#/shop">Shop now</a></div>
+  </section>`}
+
   <section class="hero" aria-label="New collection">
     <p class="kick">New collection${kickText() ? `<i aria-hidden="true"></i>${esc(kickText())}` : ''}</p>
     ${BANNER.length ? `<div class="vp" id="vp">
