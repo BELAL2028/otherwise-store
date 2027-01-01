@@ -139,8 +139,12 @@ function validCatalog(c) {
     && (k.subs === undefined || (top && Array.isArray(k.subs) && k.subs.every(s => okCat(s, false))));
   if (!c.categories.every(k => okCat(k, true))) return false;
   const t = c.theme;
-  if (t !== undefined && (!t || typeof t !== 'object' || Array.isArray(t) || Object.keys(t).length > 400
-    || !Object.entries(t).every(([k, v]) => /^[a-z]{1,8}\.[a-z0-9]{1,12}(@m)?$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 200))))) return false;
+  if (t !== undefined && (!t || typeof t !== 'object' || Array.isArray(t) || Object.keys(t).length > 1500
+    || !Object.entries(t).every(([k, v]) => /^[a-z]{1,8}\d{0,2}\.[a-z0-9]{1,12}(@m)?$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 1500))))) return false;
+  /* pieces hung on each rail: { hero: [{ id, … }], hero2: … } */
+  const r = c.rails;
+  if (r !== undefined && (!r || typeof r !== 'object' || Array.isArray(r) || !Object.entries(r).every(([k, l]) => /^hero\d{0,2}$/.test(k) && Array.isArray(l) && l.length <= 200
+    && l.every(o => o && typeof o === 'object' && typeof o.id === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(o.id) && Object.entries(o).every(([, v]) => typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 120)))))) return false;
   const ids = new Set();
   return c.products.every(p => p && typeof p.id === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(p.id) && !ids.has(p.id) && ids.add(p.id)
     && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.colours) && p.colours.length && Array.isArray(p.sizes) && p.sizes.length);
@@ -400,7 +404,7 @@ async function updateOrder(env, no, body, user) {
 function designOf(c) {
   const pick = (l, f) => { const o = {}; for (const x of l || []) { const v = f(x); if (v) o[x.id] = v; if (x.subs) Object.assign(o, pick(x.subs, f)); } return o; };
   const style = x => x.style && Object.keys(x.style).length ? x.style : null;
-  return { theme: c.theme || {}, products: pick(c.products, style), categories: pick(c.categories, style),
+  return { theme: c.theme || {}, rails: c.rails || {}, products: pick(c.products, style), categories: pick(c.categories, style),
     labels: pick(c.labels, l => { const o = {}; for (const k of ['bg', 'color', 'shape', 'size', 'hidden']) if (l[k] != null && l[k] !== false) o[k] = l[k]; return Object.keys(o).length ? o : null; }) };
 }
 async function designHistory(env) { try { const h = JSON.parse(await kvGet(env, 'design_history')); return Array.isArray(h) ? h : []; } catch { return []; } }

@@ -81,8 +81,13 @@ export function describe(a, b) {
   const known = ['closed', 'deliveryFee', 'freeDeliveryOver', 'announcement', 'email', 'whatsapp', 'instagram', 'tiktok', 'content'];
   if ([...new Set([...Object.keys(s), ...Object.keys(t)])].some(k => !known.includes(k) && ch(k))) add('إعدادات الموقع');
   const th = a.theme || {}, ti = b.theme || {};
-  const secs = new Set([...Object.keys(th), ...Object.keys(ti)].filter(k => !same(th[k], ti[k])).map(k => k.split('.')[0]));
-  if (secs.size) add('تصميم: ' + [...secs].map(k => SECTIONS[k] || k).join('، '));
+  const keys = [...new Set([...Object.keys(th), ...Object.keys(ti)])].filter(k => !same(th[k], ti[k]));
+  const name = id => { const m = /^([a-z]+)(\d*)$/.exec(id); return m ? (SECTIONS[m[1]] || m[1]) + (m[2] ? ' ' + m[2] : '') : id; };
+  const secs = new Set(keys.filter(k => !k.endsWith('.order')).map(k => k.split('.')[0]));
+  if (secs.size) add('تصميم: ' + [...secs].map(name).join('، '));
+  if (keys.some(k => k.endsWith('.order'))) add('أقسام الصفحات: إضافة أو نقل أو شيل');
+  const ra = a.rails || {}, rb = b.rails || {};
+  for (const k of new Set([...Object.keys(ra), ...Object.keys(rb)])) if (!same(ra[k], rb[k])) add(`القطع المتعلقة في ${name(k)}`);
   if (!out.length) add('تعديل بسيط');
   return out.length > 30 ? [...out.slice(0, 30), `و${out.length - 30} تعديل كمان`] : out;
 }

@@ -22,6 +22,8 @@ const SHAPES = [['soft', 'ناعمة'], ['sharp', 'حادة'], ['pill', 'بيض�
 const DZ_FONTS = [['inter', 'Inter'], ['bernoru', 'Bernoru'], ['spartan', 'League Spartan'], ['dm', 'DM Sans'], ['poppins', 'Poppins'], ['montserrat', 'Montserrat'], ['oswald', 'Oswald'], ['bebas', 'Bebas Neue'], ['anton', 'Anton'], ['playfair', 'Playfair Display'], ['caveat', 'Caveat']];
 const DZ_COLOURS = ['#1B2951', '#F5F2AC', '#E2E2E3', '#FFFFFF', '#111111', '#F4C2D0', '#7B1E2A'];
 
+const HKINDS = [['photo', 'زي الصورة'], ['wood', 'خشب بخطاف'], ['ring', 'حلقة'], ['rope', 'حبل'], ['clip', 'مشابك'], ['none', 'من غير']];
+const CUTS = [['', 'مستطيل'], ['arch', 'قوس فوق'], ['bowl', 'قوس تحت'], ['pill', 'كبسولة'], ['oval', 'بيضاوي'], ['slant', 'مايل'], ['slant2', 'مايل عكسي'], ['hex', 'سداسي'], ['cut', 'زوايا مقصوصة']];
 /* every section: title and groups of controls */
 const DZ = {
   g: { t: 'الشكل العام', s: 'الألوان والخطوط والحواف للموقع كله', g: [
@@ -42,10 +44,13 @@ const DZ = {
     ['الزرار', [dzB('shot.bshow', 'إظهار الزرار', true), dzT('shot.btn', 'كلام الزرار', 'Shop now'), { t: 'link', k: 'shot.link', l: 'بيودّي على فين', d: '#/shop' }, dzS('shot.look', 'الشكل', [['line', 'إطار'], ['solid', 'مليان']], 'line'), dzC('shot.bcolor', 'لون كلام الزرار المليان', '@g.brand'), dzR('shot.bsize', 'الحجم', 9, 32, 14, { m: { d: 12 } }), dzR('shot.r', 'الحواف', 0, 60, 0)]]
   ] },
   hero: { t: 'بانر العلاقات', s: 'القطع المتعلقة على الشماعات', show: 1, g: [
-    ['الشكل', [dzC('hero.bg', 'الخلفية', '@g.brand'), dzC('hero.color', 'لون الكلام والأزرار', '@g.accent'), dzR('hero.size', 'حجم القطع', 50, 170, 100, { ...PCT, m: { d: 100 } }), dzR('hero.space', 'المسافة فوق وتحت', 0, 250, 100, PCT)]],
-    ['الكلام', [dzB('hero.kshow', 'السطر اللي فوق', true), dzT('hero.kick', 'كلام السطر', '', { ph: 'New collection + أسماء الفئات' }), dzB('hero.names', 'اسم القطعة وسعرها', true), dzB('hero.hint', 'سطر الإرشاد', true)]],
-    ['الأزرار', [dzB('hero.btns', 'إظهار الأزرار', true), dzT('hero.btn1', 'الزرار الأول', 'View this piece'), dzT('hero.btn2', 'الزرار التاني', 'Shop the collection')]]
-  ], more: [['products', 'المنتجات اللي بتتعلق هنا']] },
+    ['الشماعة', [dzS('hero.hkind', 'الشكل', HKINDS, 'photo'), dzR('hero.hsize', 'الحجم', 40, 200, 100, PCT), dzC('hero.hcolor', 'اللون', null, { ph: 'لونها الأصلي', note: 'من غير لون = لون الشماعة الأصلي.' })]],
+    ['القضيب', [dzB('hero.rshow', 'إظهار القضيب', true), dzS('hero.rlook', 'الشكل', [['metal', 'معدن'], ['flat', 'سادة'], ['wood', 'خشب'], ['rope', 'حبل']], 'metal'), dzC('hero.rcolor', 'اللون', null, { ph: 'لونه الأصلي' }), dzR('hero.rh', 'السُمك', 1, 60, null, { start: 9 }), dzR('hero.rw', 'الطول', 10, 100, 100, PCT), dzR('hero.rr', 'الحواف', 0, 30, null, { start: 30 }), dzB('hero.rends', 'كورة في كل طرف', false)]],
+    ['شكل القطع', [dzR('hero.size', 'حجم كل القطع', 50, 170, 100, { ...PCT, m: { d: 100 } }), dzR('hero.gap', 'المسافة بين القطع', -150, 200, 0), dzS('hero.face', 'واقفة إزاي', [['side', 'بالجنب وتلف'], ['front', 'بوشها']], 'side'), dzR('hero.pop', 'تكبير القطعة المختارة', 100, 140, 110, PCT), dzR('hero.psh', 'الظل', 0, 250, 100, PCT), dzB('hero.swing', 'القطع بتتهز', true)]],
+    ['الخلفية', [dzB('hero.bgshow', 'إظهار الخلفية', true), dzC('hero.bg', 'اللون', '@g.brand'), dzI('hero.bgi', 'صورة خلفية', '', { none: 1 }), dzS('hero.bgs', 'الشكل', CUTS, '', { any: 1 }), dzR('hero.bgr', 'الحواف', 0, 300, 0, { note: 'مع الشكل المستطيل.' }), dzR('hero.bgw', 'العرض', 10, 100, 100, PCT), dzR('hero.bgh', 'الارتفاع', 10, 100, 100, PCT), dzR('hero.bgy', 'مكانها فوق وتحت', 0, 100, 50, { ...PCT, hint: ['فوق', 'تحت'], note: 'بيبان لما ارتفاعها يبقى أقل من 100%.' }), dzR('hero.space', 'المسافة فوق وتحت القطع', 0, 250, 100, PCT)]],
+    ['الكلام', [dzC('hero.color', 'لون الكلام والأزرار', '@g.accent'), dzB('hero.kshow', 'السطر اللي فوق', true), dzT('hero.kick', 'كلام السطر', '', { ph: 'New collection + أسماء الفئات' }), dzB('hero.names', 'اسم القطعة وسعرها', true), dzB('hero.hint', 'سطر الإرشاد', true)]],
+    ['الأزرار', [dzB('hero.btns', 'إظهار الأزرار', true), dzT('hero.btn1', 'الزرار الأول', 'View this piece'), dzT('hero.btn2', 'الزرار التاني', 'Shop the collection'), dzC('hero.btc', 'لون كلام الزرار المليان', '@hero.bg')]]
+  ], more: [['rail', 'القطع المتعلقة: اختارها ورتبها وعدّل كل واحدة']] },
   cats: { t: 'كروت الفئات', s: 'قسم shop by piece', show: 1, g: [
     ['الكارت', [dzR('cats.cols', 'عدد الكروت في الصف', 1, 6, 3, { u: '', m: { b: 3, d: 1 } }), dzR('cats.r', 'الحواف', 0, 120, 24, { corner: 1 }), dzC('cats.bg', 'لون الكارت', '@g.surface'), dzR('cats.gap', 'المسافة بين الكروت', 0, 80, 24, { m: { d: 24 } }), dzR('cats.pad', 'المسافة جوه الكارت', 0, 80, 32, { m: { d: 24 } }), dzR('cats.border', 'سُمك الإطار', 0, 12, 0), dzC('cats.bcolor', 'لون الإطار', '@g.brand'), dzS('cats.shadow', 'الظل', SHADOW, 'none'), dzB('cats.hover', 'حركة عند المرور بالماوس', true)]],
     ['الصورة', [dzR('cats.h', 'ارتفاع مساحة الصورة', 80, 700, 300, { step: 5, m: { d: 300 } }), dzR('cats.photo', 'حجم الصورة', 40, 170, 100, PCT)]],
@@ -80,20 +85,122 @@ const DZ = {
   foot: { t: 'الفوتر', s: 'آخر الموقع', g: [['الفوتر', [dzC('foot.bg', 'الخلفية', '@g.brand'), dzC('foot.color', 'لون الكلام', '#E2E2E3'), dzC('foot.head', 'لون العناوين', '@g.accent'), dzR('foot.logo', 'حجم اللوجو', 80, 460, 220), dzT('tagline', 'جملة البراند', '', { h: 'content', ph: 'Simple pieces you reach for every day. Wear your difference.', max: 140 }), dzT('foot.copy', 'سطر الحقوق', 'otherwise. All rights reserved.')]]] }
 };
 const DZ_HOME = ['shot', 'hero', 'cats', 'grid', 'about'];
+/* size and place: the same for every one of these sections */
+DZ_HOME.forEach(id => DZ[id].g.push(['حجم السكشن ومكانه', [
+  dzR(id + '.sz', 'حجم السكشن كله', 40, 160, 100, { ...PCT, m: { d: 100 } }), dzR(id + '.sw', 'العرض', 20, 100, 100, { ...PCT, m: { d: 100 } }), dzS(id + '.sx', 'لو أضيق من الصفحة', ALIGN, 'center'),
+  ...(id === 'shot' ? [] : [dzR(id + '.sh', 'أقل ارتفاع', 0, 1600, 0, { step: 10, m: { d: 0 } })]), dzR(id + '.st', 'مسافة قبله', 0, 400, 0, { m: { d: 0 } }), dzR(id + '.sb', 'مسافة بعده', 0, 400, 0, { m: { d: 0 } }),
+  ...(id === 'hero' ? [] : [...(id === 'cats' || id === 'grid' ? [dzC(id + '.bgc', 'لون الخلفية', '@g.page')] : []), dzS(id + '.ss', 'شكل السكشن', CUTS, '', { any: 1 }), dzR(id + '.sr', 'حواف السكشن', 0, 300, 0)])
+]]));
+
+/* ---------- sections on pages ----------
+   theme['home.order'] = "shot,hero,hero2,…". A copied section is called hero2, hero3… and keeps its
+   choices under that name. Same rules as orderOf() in the shop page. */
+const DZ_PAGES = { home: 'الصفحة الرئيسية', shop: 'صفحات الفئات', pp: 'صفحات المنتجات', bag: 'السلة والطلب', track: 'متابعة الطلب', help: 'المساعدة' };
+const dzBase = id => id.replace(/\d+$/, '');
+const dzIsSec = id => DZ_HOME.includes(dzBase(id));
+const dzName = id => (DZ[dzBase(id)] || {}).t + (id === dzBase(id) ? '' : ' ' + id.slice(dzBase(id).length));
+const dzPage = () => { const [r, a] = dz.hash.replace(/^#\/?/, '').split('/'); return r === 'product' ? 'pp' : r === 'checkout' || r === 'done' ? 'bag' : r === 'track' ? 'track' : ['help', 'privacy', 'terms'].includes(r) ? 'help' : r === 'shop' && a ? 'shop' : 'home'; };
+const dzFixed = page => page === 'home' ? '' : page === 'shop' ? 'grid' : 'main';
+function dzOrder(page){
+  const v = (S.catalog.theme || {})[page + '.order'], own = dzFixed(page);
+  if (!v){
+    if (page === 'home') return [...DZ_HOME];
+    if (page !== 'shop') return ['main'];
+    const l = dzOrder('home').filter(x => x === 'grid' || !['shot', 'grid'].includes(dzBase(x))); return l.includes('grid') ? l : ['grid', ...l];
+  }
+  const l = v.split(',').filter(x => x && x !== 'none'); return own && !l.includes(own) ? [own, ...l] : l;
+}
+function dzPutOrder(page, l){ const th = S.catalog.theme = S.catalog.theme || {}, k = page + '.order'; if (page !== 'shop' && l.join() === (page === 'home' ? DZ_HOME.join() : 'main')) delete th[k]; else th[k] = l.join() || 'none'; }
+const dzUsed = () => new Set(Object.keys(DZ_PAGES).filter(p => p === 'home' || (S.catalog.theme || {})[p + '.order']).flatMap(dzOrder));
+function dzFree(base, want){ const u = dzUsed(); if (want && !u.has(want)) return want; if (!u.has(base)) return base; for (let n = 2; n < 100; n++) if (!u.has(base + n)) return base + n; return null; }
+
+/* the pieces on a rail. The first rail goes with each product's own "hang in the banner" switch */
+function dzRail(sec){
+  const ps = S.catalog.products, raw = ((S.catalog.rails || {})[sec] || []).filter(o => ps.some(p => p.id === o.id)), on = id => ps.find(p => p.id === id).inBanner !== false;
+  return sec !== 'hero' ? raw : raw.filter(o => on(o.id)).concat(ps.filter(p => p.inBanner !== false && !raw.some(o => o.id === p.id)).map(p => ({ id: p.id })));
+}
+function dzPutRail(sec, l){ (S.catalog.rails = S.catalog.rails || {})[sec] = l; if (sec === 'hero') S.catalog.products.forEach(p => { const on = l.some(o => o.id === p.id); if (on !== (p.inBanner !== false)) p.inBanner = on; }); }
+/* one piece on one rail */
+const railCtl = (sec, id) => {
+  const h = `r:${sec}:${id}`, p = S.catalog.products.find(x => x.id === id), o = dzRail(sec).find(x => x.id === id) || {}, c = p.colours.find(x => x.name === o.col) || p.colours[0];
+  return [...(p.colours.length > 1 ? [dzS('col', 'اللون المعروض', p.colours.map(x => [x.name, esc(x.name)]), p.colours[0].name, { h })] : []),
+    dzR('s', 'حجم القطعة', 40, 200, 100, { ...PCT, h }), dzR('g', 'مسافة زيادة حواليها', -150, 300, 0, { h }),
+    dzS('h', 'شكل شماعتها', [['', 'زي الباقي'], ...HKINDS], '', { h, any: 1 }), dzR('hs', 'حجم شماعتها', 40, 200, 100, { ...PCT, h }), dzB('tag', 'إظهار الشارة عليها', true, { h }),
+    dzI('img', 'صورة الوش هنا بس', c.img || '', { h, cut: 1 }), dzI('img2', 'صورة الجنب هنا بس', o.img || c.img2 || c.img || '', { h, cut: 1 })];
+};
+
+/* ---------- copy, cut, paste ---------- */
+const dzClip = { get(){ try { return JSON.parse(localStorage.getItem('ow-clip')) || this.v; } catch (e) { return this.v; } }, set(v){ this.v = v; try { localStorage.setItem('ow-clip', JSON.stringify(v)); } catch (e) {} }, v: null };
+const dzOwn = id => Object.fromEntries(Object.entries(S.catalog.theme || {}).filter(([k]) => k.startsWith(id + '.') && !k.endsWith('.order')).map(([k, v]) => [k.slice(id.length + 1), v]));
+function dzTake(id){
+  const base = dzBase(id), t = dzOwn(id), x = S.catalog.settings.content || {};
+  if (id === 'about'){ if (x.aboutTitle && !t.title) t.title = x.aboutTitle; if (x.aboutText && !t.text) t.text = x.aboutText; }
+  return { id, base, t, rail: base === 'hero' ? clone(dzRail(id)) : null };
+}
+/* puts a taken section on a page, after another one (or last), and returns its name */
+function dzPlace(clip, page, after){
+  const c = S.catalog, th = c.theme = c.theme || {}, l = dzOrder(page);
+  if (l.length >= 20){ toast('الصفحة فيها 20 قسم، وده أقصى عدد.', true); return null; }
+  /* on other pages "grid" stands for the page's own products */
+  const want = clip.id === 'grid' && page !== 'home' ? null : clip.id;
+  let id = dzFree(clip.base, want); if (id === 'grid' && page !== 'home'){ for (let n = 2; n < 100 && id === 'grid'; n++) if (!dzUsed().has('grid' + n)) id = 'grid' + n; }
+  if (!id) return null;
+  Object.keys(th).forEach(k => { if (k.startsWith(id + '.') && !k.endsWith('.order')) delete th[k]; });
+  const t = { ...clip.t }; delete t.show;
+  if (id === 'about'){ const x = c.settings.content = c.settings.content || {}; for (const [a, b] of [['title', 'aboutTitle'], ['text', 'aboutText']]){ if (t[a]) x[b] = t[a]; else delete x[b]; delete t[a]; } }
+  Object.entries(t).forEach(([k, v]) => { th[id + '.' + k] = v; });
+  if (clip.rail) dzPutRail(id, clone(clip.rail).filter(o => c.products.some(p => p.id === o.id)));
+  const i = after == null ? -1 : l.indexOf(after); i < 0 ? l.push(id) : l.splice(i + 1, 0, id);
+  dzPutOrder(page, l); return id;
+}
+function dzDrop(id, page){
+  dzPutOrder(page, dzOrder(page).filter(x => x !== id));
+  /* the first section of each kind also styles the cards on other pages, so its look stays */
+  if (!dzUsed().has(id) && id !== dzBase(id)){ const th = S.catalog.theme; Object.keys(th).forEach(k => { if (k.startsWith(id + '.')) delete th[k]; }); if (S.catalog.rails) delete S.catalog.rails[id]; }
+}
+function dzAct(act, id, to){
+  const page = dzPage(), l = dzOrder(page), i = l.indexOf(id), done = (sel, msg) => { dz.touch(); dz.refresh(); if (sel) dzGo({ t: 'sec', id: sel }); else dzGo({ t: 'root' }); if (msg) toast(msg); };
+  if (act === 'paste'){
+    const clip = dzClip.get(); if (!clip || !DZ_HOME.includes(clip.base)) return toast('انسخ أو قص سكشن الأول', true);
+    const n = dzPlace(clip, page, i < 0 ? null : id); return n && done(n, `${dzName(n)} اتلصق`);
+  }
+  if (act === 'add'){ const b = id === 'grid' && page !== 'home' ? 'grid' : id, n = dzPlace({ id: null, base: b, t: {}, rail: b === 'hero' ? clone(dzRail('hero')) : null }, page, null); return n && done(n, 'القسم اتضاف في آخر الصفحة'); }
+  if (!id || !dzIsSec(id) || i < 0) return toast('القسم ده مش في الصفحة المفتوحة', true);
+  if (act === 'copy'){ dzClip.set(dzTake(id)); dzPanel(); return toast(`${dzName(id)} اتنسخ. افتح أي صفحة والصقه.`); }
+  if (act === 'up' || act === 'down' || act === 'move'){
+    l.splice(i, 1);
+    const j = act === 'move' ? (to ? l.indexOf(to) : l.length) : i + (act === 'up' ? -1 : 1); if (j < 0 || j > l.length){ if (act === 'move') return dz.refresh(); return; }
+    if (j === i) return; l.splice(j, 0, id); dzPutOrder(page, l); return done(id);
+  }
+  if (act === 'dup'){ const n = dzPlace({ ...dzTake(id), id: null }, page, id); return n && done(n, 'اتعملت نسخة تحته'); }
+  if (id === dzFixed(page)) return toast('ده المحتوى الأساسي للصفحة، بيتنقل بس مش بيتشال.', true);
+  if (act === 'cut'){ dzClip.set(dzTake(id)); dzDrop(id, page); return done(null, `${dzName(id)} اتقص. الصقه في أي مكان.`); }
+  if (act === 'del'){ dzDrop(id, page); return done(null, 'القسم اتشال. Ctrl+Z يرجّعه.'); }
+  if (act === 'send'){ const clip = dzTake(id); dzDrop(id, page); dz.hash = { home: '#/', shop: '#/shop/' + ((S.catalog.categories.find(k => !k.hidden) || {}).id || ''), pp: '#/product/' + ((S.catalog.products.find(p => !p.hidden) || {}).id || ''), bag: '#/checkout', track: '#/track', help: '#/help' }[to]; const n = dzPlace(clip, to, null); dz.goto(dz.hash); return n && done(n, `اتنقل لـ ${DZ_PAGES[to]}`); }
+}
 /* the look of one card; same keys for products and categories */
 const lookCtl = (sec, h) => [dzR('r', 'الحواف', 0, 120, null, { h, corner: 1, start: () => dzDef(dzFind(sec + '.r')) }), dzC('bg', 'لون الكارت', '@' + sec + '.bg', { h }), dzR('photo', 'حجم الصورة', 40, 170, 100, { ...PCT, h }), dzF('font', 'خط الاسم', '@' + sec + '.font', { h }), dzR('size', 'حجم الاسم', 50, 200, 100, { ...PCT, h }), dzC('color', 'لون الاسم', '@' + sec + '.color', { h })];
 
 let dz = null; // the open editor
 
 /* ---------- values ---------- */
-const dzFind = k => { for (const s of Object.values(DZ)) for (const [, l] of s.g) { const c = l.find(x => x.k === k); if (c) return c; } return null; };
+/* a copied section has the controls of the first one, under its own name */
+const DZC = {};
+function dzSec(id){
+  if (DZ[id]) return DZ[id];
+  const b = dzBase(id), d = DZ[b]; if (!d || !dzIsSec(id)) return null;
+  const re = v => typeof v === 'string' && v.startsWith('@' + b + '.') ? '@' + id + v.slice(b.length + 1) : v;
+  return DZC[id] = DZC[id] || { ...d, t: dzName(id), g: d.g.map(([t, l]) => [t, l.map(c => c.h === 'content' ? { ...c, h: undefined, k: id + (c.k === 'aboutTitle' ? '.title' : '.text') } : c.k ? { ...c, k: id + c.k.slice(b.length), d: re(c.d) } : c)]) };
+}
+const dzFind = k => { const m = /^([a-z]+\d+)\./.exec(k), d = m && dzSec(m[1]); if (d) for (const [, l] of d.g){ const c = l.find(x => x.k === k); if (c) return c; } for (const s of Object.values(DZ)) for (const [, l] of s.g) { const c = l.find(x => x.k === k); if (c) return c; } return null; };
 /* the object a control writes to: theme, settings, texts, one card's style or a label */
 function dzHolder(h, make){
   const c = S.catalog; let o;
   if (!h || h === 'theme') return c.theme = c.theme || {};
   if (h === 'set') return c.settings;
   if (h === 'content') return c.settings.content;
-  const [kind, id] = h.split(':');
+  const [kind, id, pid] = h.split(':');
+  if (kind === 'r'){ const l = dzRail(id), x = l.find(y => y.id === pid); if (make && x) dzPutRail(id, l); return x || {}; }
   o = kind === 'p' ? c.products.find(x => x.id === id) : kind === 'c' ? (nodeOf(c, id) || {}).k : c.labels.find(x => x.id === id);
   if (!o) return {};
   if (kind === 'l') return o;
@@ -148,9 +255,9 @@ async function vDesign(v){
   function show(sel, scroll = true){
     let hash = null; const k = sel && sel.kind;
     if (k === 'sec' && sel.id === 'pp'){ if (!dz.hash.startsWith('#/product/')) hash = '#/product/' + ((S.catalog.products.find(p => !p.hidden) || {}).id || ''); }
-    else if (k === 'sec' && sel.id === 'shot'){ if (dz.hash !== '#/') hash = '#/'; }
+    else if (k === 'rail' || (k === 'sec' && dzIsSec(sel.id))){ if (!dzOrder(dzPage()).includes(k === 'rail' ? sel.sec : sel.id)) hash = '#/'; }
     else if (k === 'product'){ if (!HOMEISH(dz.hash) && dz.hash !== '#/product/' + sel.id) hash = '#/'; }
-    else if (k === 'category' || k === 'label' || (k === 'sec' && DZ_HOME.includes(sel.id))){ if (!HOMEISH(dz.hash)) hash = '#/'; }
+    else if (k === 'category' || k === 'label'){ if (!HOMEISH(dz.hash)) hash = '#/'; }
     post({ type: 'ow-goto', sel, hash, scroll });
   }
   function fit(){
@@ -203,18 +310,28 @@ async function vDesign(v){
   dz.leave = () => !dirty() || confirm('فيه تعديلات متنشرتش. تخرج؟ هتلاقيها محفوظة على الجهاز ده لما ترجع.');
   dz.close = () => { removeEventListener('message', onMsg); removeEventListener('beforeunload', onUnload); document.removeEventListener('keydown', onKey); ro.disconnect(); dz = S.design = null; S.catalog = null; };
   dz.refresh = () => { send(); bar(); dzPanel(); pages(); };
-  dz.show = show; dz.send = send;
+  dz.show = show; dz.send = send; dz.goto = hash => post({ type: 'ow-goto', hash });
 
   /* ---------- from the preview ---------- */
   function onMsg(e){
     if (!dz || e.source !== f.contentWindow || e.origin !== location.origin) return;
     const d = e.data || {};
     if (d.type === 'ow-ready'){ dz.ready = true; f.contentWindow.addEventListener('keydown', onKey); send(); post({ type: 'ow-mode', edit: dz.edit }); if (dz.hash !== '#/') post({ type: 'ow-goto', hash: dz.hash }); }
-    if (d.type === 'ow-hash'){ dz.hash = d.hash || '#/'; pages(); }
-    if (d.type === 'ow-pick') dzGo(d.kind === 'product' ? { t: 'product', id: d.id } : d.kind === 'category' ? { t: 'category', id: d.id } : d.kind === 'label' && d.id ? { t: 'label', id: d.id } : { t: 'sec', id: d.kind === 'label' ? 'bd' : d.id }, true);
+    if (d.type === 'ow-hash'){ const was = dzPage(); dz.hash = d.hash || '#/'; pages(); if (dzPage() !== was && dz.scr.t === 'root') dzPanel(); }
+    if (d.type === 'ow-act') dzAct(d.act, d.id);
+    if (d.type === 'ow-move') dzAct('move', d.id, d.before);
+    if (d.type === 'ow-size' && dzIsSec(d.id)){ const c = dzFind(d.id + '.' + d.k) || (d.k === 'sh' && dzFind(d.id + '.h')); if (c && isFinite(d.n)){ const m = dzPhone(c) ? c.m : {}; dzSet(c, Math.max(m.a ?? c.a, Math.min(m.b ?? c.b, Math.round(d.n)))); dz.touch('size|' + c.k); const row = $(`#dzp .dc[data-k="${c.k}"]`); if (row){ const v = dzVal(c); $('[data-in]', row).value = v; $('[data-num]', row).value = v; } } }
+    if (d.type === 'ow-pick') dzGo(d.kind === 'product' ? { t: 'product', id: d.id } : d.kind === 'category' ? { t: 'category', id: d.id } : d.kind === 'label' && d.id ? { t: 'label', id: d.id } : d.kind === 'rail' ? { t: 'ritem', id: d.sec + ':' + d.id } : { t: 'sec', id: d.kind === 'label' ? 'bd' : d.id }, true);
   }
   const onUnload = e => { if (dz && dirty()) e.preventDefault(); };
   const onKey = e => {
+    /* copy, cut, paste and duplicate the chosen section */
+    const ed = { KeyC: 'copy', KeyX: 'cut', KeyV: 'paste', KeyD: 'dup' }[e.code];
+    if (dz && ed && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && !$('#layer').innerHTML && !typing(e.target) && !String(getSelection())){
+      const id = dz.scr.t === 'sec' && dzIsSec(dz.scr.id) ? dz.scr.id : null;
+      if (id || (ed === 'paste' && dzClip.get())){ e.preventDefault(); if (!e.repeat) dzAct(ed, id); }
+      return;
+    }
     const n = undoKey(e);
     if (!dz || !n || $('#layer').innerHTML || typing(e.target)) return;
     e.preventDefault();
@@ -226,7 +343,7 @@ async function vDesign(v){
 
   /* ---------- top bar ---------- */
   function pages(){
-    const c = S.catalog, o = [['#/', 'الصفحة الرئيسية'], ...catNodes(c).filter(n => !n.k.hidden).map(n => ['#/shop/' + n.k.id, 'فئة: ' + n.k.name]), ...c.products.filter(p => !p.hidden).map(p => ['#/product/' + p.id, 'منتج: ' + p.name]), ['#/checkout', 'السلة والطلب'], ['#/help', 'المساعدة']];
+    const c = S.catalog, o = [['#/', 'الصفحة الرئيسية'], ...catNodes(c).filter(n => !n.k.hidden).map(n => ['#/shop/' + n.k.id, 'فئة: ' + n.k.name]), ...c.products.filter(p => !p.hidden).map(p => ['#/product/' + p.id, 'منتج: ' + p.name]), ['#/checkout', 'السلة والطلب'], ['#/track', 'متابعة الطلب'], ['#/help', 'المساعدة']];
     const cur = o.some(x => x[0] === dz.hash) ? dz.hash : '#/';
     $('#dzpage').innerHTML = o.map(([h, l]) => `<option value="${esc(h)}"${h === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
   }
@@ -247,10 +364,9 @@ async function vDesign(v){
 }
 
 /* ---------- the panel ---------- */
-const DZ_PARENT = { product: 'products', category: 'categories', label: 'sec:bd' };
 function dzGo(scr, fromPreview){
   dz.scr = scr; dzPanel(); $('#dzp').scrollTop = 0;
-  const sel = scr.t === 'sec' ? { kind: 'sec', id: scr.id } : ['product', 'category', 'label'].includes(scr.t) ? { kind: scr.t, id: scr.id } : scr.t === 'products' ? { kind: 'sec', id: 'grid' } : scr.t === 'categories' ? { kind: 'sec', id: 'cats' } : null;
+  const sel = scr.t === 'ritem' ? { kind: 'rail', sec: scr.id.split(':')[0], id: scr.id.split(':')[1] } : scr.t === 'sec' || scr.t === 'rail' ? { kind: 'sec', id: scr.id } : ['product', 'category', 'label'].includes(scr.t) ? { kind: scr.t, id: scr.id } : scr.t === 'products' ? { kind: 'sec', id: 'grid' } : scr.t === 'categories' ? { kind: 'sec', id: 'cats' } : null;
   if (!fromPreview) dz.show(sel);
 }
 const dzRow = (go, t, s, extra = '', cls = '') => `<div class="dzrow ${cls}"><button type="button" class="dzgo" data-go="${go}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</button>${extra}</div>`;
@@ -263,18 +379,19 @@ function dzPanel(){
   const c = S.catalog, s = dz.scr, back = (to, l) => `<div class="dzh"><button class="btn small ghost" type="button" data-go="${to}">→ ${l}</button></div>`;
   const th = c.theme = c.theme || {};
   if (s.t === 'root'){
-    const order = (th['home.order'] || DZ_HOME.join(',')).split(',');
+    const page = dzPage(), order = dzOrder(page), clip = dzClip.get(), own = dzFixed(page);
     p.innerHTML = `${dz.draft ? `<div class="dznote"><b>عندك تعديلات متنشرتش</b><span>من ${dt(new Date(dz.draft.at).toISOString())}</span><span class="dzbtns"><button class="btn small primary" type="button" data-act="draft">كمّل عليها</button><button class="btn small ghost" type="button" data-act="nodraft">امسحها</button></span></div>` : ''}
       <p class="dztip">دوس على أي حاجة في الموقع قدامك علشان تعدّلها، أو اختار من هنا.</p>
       ${dzRow('sec:g', DZ.g.t, DZ.g.s, '', 'big')}
-      <h3 class="dzt">أقسام الموقع <small>اسحب علشان ترتب</small></h3>
+      <h3 class="dzt">أقسام ${DZ_PAGES[page]} <small>اسحب علشان ترتب. لصفحة تانية غيّرها من فوق</small></h3>
       ${dzRow('sec:ann', DZ.ann.t, c.settings.announcement ? esc(c.settings.announcement) : 'مخفي')}
       ${dzRow('sec:head', DZ.head.t, DZ.head.s)}
-      <div class="dzlist" data-sort="home">${order.map((id, i) => `<div class="dzrow${th[id + '.show'] === false ? ' off' : ''}" data-id="${id}">${DRAG}<button type="button" class="dzgo" data-go="sec:${id}"><b>${DZ[id].t}</b><small>${DZ[id].s}</small></button>${dzArrows(i, order.length, DZ[id].t)}${dzEye(id, th[id + '.show'] !== false, DZ[id].t)}</div>`).join('')}</div>
+      <div class="dzlist" data-sort="page">${order.map((id, i) => id === own ? `<div class="dzrow" data-id="${id}">${DRAG}${id === 'main' ? '<span class="dzgo"><b>محتوى الصفحة</b><small>ثابت، والأقسام بتتحط فوقه أو تحته</small></span>' : '<button type="button" class="dzgo" data-go="sec:grid"><b>منتجات الفئة</b><small>محتوى الصفحة الأساسي</small></button>'}${dzArrows(i, order.length, 'محتوى الصفحة')}</div>` : `<div class="dzrow${th[id + '.show'] === false ? ' off' : ''}" data-id="${id}">${DRAG}<button type="button" class="dzgo" data-go="sec:${id}"><b>${dzName(id)}</b><small>${DZ[dzBase(id)].s}</small></button>${dzArrows(i, order.length, dzName(id))}${dzEye(id, th[id + '.show'] !== false, dzName(id))}</div>`).join('') || '<p class="dztip">الصفحة فاضية. ضيف قسم من تحت.</p>'}</div>
+      <div class="dzadds">${clip ? `<button class="btn small primary" type="button" data-sec="paste">الصق ${dzName(clip.base)} هنا</button>` : ''}<label class="sr" for="dznew">ضيف قسم</label><select class="in" id="dznew"><option value="">+ ضيف قسم للصفحة</option>${DZ_HOME.map(x => `<option value="${x}">${DZ[x].t}</option>`).join('')}</select></div>
       ${dzRow('sec:perks', DZ.perks.t, DZ.perks.s, dzEye('perks', th['perks.show'] !== false, DZ.perks.t), th['perks.show'] === false ? 'off' : '')}
       ${dzRow('sec:foot', DZ.foot.t, DZ.foot.s)}
       <h3 class="dzt">المنتجات والتفاصيل</h3>
-      ${dzRow('products', 'المنتجات', 'مكان كل منتج وشكل الكارت بتاعه')}${dzRow('categories', 'الفئات', 'مكان كل فئة وشكل الكارت بتاعها')}
+      ${dzRow('rail', 'القطع المتعلقة على العلاقات', 'اختارها ورتبها وعدّل كل واحدة لوحدها')}${dzRow('products', 'المنتجات', 'مكان كل منتج وشكل الكارت بتاعه')}${dzRow('categories', 'الفئات', 'مكان كل فئة وشكل الكارت بتاعها')}
       ${dzRow('sec:bd', DZ.bd.t, DZ.bd.s)}${dzRow('sec:pp', DZ.pp.t, DZ.pp.s)}${dzRow('sec:btn', DZ.btn.t, DZ.btn.s)}
       <h3 class="dzt">أمان</h3>
       ${dzRow('history', 'النسخ السابقة', 'ارجع لأي شكل نشرته قبل كده')}
@@ -282,18 +399,37 @@ function dzPanel(){
     return;
   }
   if (s.t === 'sec'){
-    const d = DZ[s.id]; if (!d){ dz.scr = { t: 'root' }; return dzPanel(); }
+    const d = dzSec(s.id), here = dzIsSec(s.id) && dzOrder(dzPage()).includes(s.id); if (!d){ dz.scr = { t: 'root' }; return dzPanel(); }
     p.innerHTML = `${back('root', 'كل الأقسام')}<h2 class="dzn">${d.t}</h2>
+      ${here ? `<div class="dzacts" role="group" aria-label="القسم كله">${[['copy', 'نسخ', 'Ctrl+C'], ['cut', 'قص', 'Ctrl+X'], ['paste', 'لصق تحته', 'Ctrl+V'], ['dup', 'كرّره', 'Ctrl+D'], ['up', 'لفوق', ''], ['down', 'لتحت', ''], ['del', 'شيله', '']].map(([k, l, key]) => `<button class="btn small ${k === 'del' ? 'danger' : 'ghost'}" type="button" data-sec="${k}"${key ? ` title="${key}"` : ''}>${l}</button>`).join('')}
+        ${s.id === dzFixed(dzPage()) ? '' : `<label class="sr" for="dzsend">انقله لصفحة تانية</label><select class="in" id="dzsend"><option value="">انقله لصفحة تانية…</option>${Object.entries(DZ_PAGES).filter(([k]) => k !== dzPage()).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>`}</div>` : ''}
       ${d.show ? `<div class="dc dcb"><span>إظهار القسم في الموقع</span>${dzEye(s.id, th[s.id + '.show'] !== false, d.t)}</div>` : ''}
-      ${(d.more || []).map(([go, l]) => dzRow(DZ[go] ? 'sec:' + go : go, l, '')).join('')}
+      ${(d.more || []).map(([go, l]) => dzRow(go === 'rail' ? 'rail:' + s.id : DZ[go] ? 'sec:' + go : go, l, '', '', go === 'rail' ? 'big' : '')).join('')}
       ${s.id === 'bd' ? dzLabels() : ''}
       ${d.g.map(([t, l], i) => dzGroup(s.id + i, t, l, i < 2)).join('')}`;
+    return;
+  }
+  if (s.t === 'rail'){
+    const sec = s.id && dzSec(s.id) ? s.id : 'hero', list = dzRail(sec), rest = c.products.filter(x => !list.some(o => o.id === x.id)), P1 = id => c.products.find(x => x.id === id); s.id = sec;
+    p.innerHTML = `${back('sec:' + sec, dzName(sec))}<h2 class="dzn">القطع المتعلقة</h2>
+      <p class="dztip">القايمة دي للعلاقات بس. ترتيب المنتجات في باقي الموقع مش بيتغير.</p>
+      <div class="dzlist" data-sort="rail">${list.map((o, i) => { const x = P1(o.id); return `<div class="dzrow${x.hidden ? ' off' : ''}" data-id="${esc(x.id)}">${DRAG}<button type="button" class="dzgo th" data-go="ritem:${sec}:${esc(x.id)}">${o.img ? `<span class="thumb"><img src="${esc(imgUrl(o.img))}" alt=""></span>` : dzThumb(x, true)}<span><b class="ltr">${esc(x.name)}</b><small>${x.hidden ? 'المنتج مخفي من الموقع' : Object.keys(o).length > 1 ? 'شكل خاص هنا' : 'اضغط للتعديل'}</small></span></button>${dzArrows(i, list.length, x.name)}<button class="icon-btn bad" type="button" data-roff="${esc(x.id)}" aria-label="شيل ${esc(x.name)} من العلاقات">${ICON.close}</button></div>`; }).join('') || '<p class="dztip">مفيش قطع متعلقة. ضيف من تحت.</p>'}</div>
+      ${rest.length ? `<h3 class="dzt">ضيف على العلاقات</h3>${rest.map(x => `<div class="dzrow"><button type="button" class="dzgo th" data-ron="${esc(x.id)}">${dzThumb(x, true)}<span><b class="ltr">${esc(x.name)}</b><small>${x.hidden ? 'المنتج مخفي من الموقع' : (x.colours || []).some(y => y.img) ? '+ ضيفه' : 'محتاج صورة الأول'}</small></span></button></div>`).join('')}` : ''}`;
+    return;
+  }
+  if (s.t === 'ritem'){
+    const [sec, id] = s.id.split(':'), x = c.products.find(y => y.id === id), o = dzSec(sec) && dzRail(sec).find(y => y.id === id); if (!x || !o){ dz.scr = { t: 'rail', id: sec }; return dzPanel(); }
+    p.innerHTML = `${back('rail:' + sec, 'القطع المتعلقة')}<h2 class="dzn ltr">${esc(x.name)}</h2>
+      <p class="dztip">التعديلات دي على العلاقات بس، وكارت المنتج وصفحته زي ما هم.</p>
+      ${dzGroup('ri', 'القطعة على العلاقة', railCtl(sec, id), true, Object.keys(o).length > 1 ? '<button class="btn small ghost" type="button" data-rclear>رجّعها زي الباقي</button>' : '')}
+      ${dzRow('sec:' + sec, 'شكل الشماعات والقضيب كلهم', '')}${dzRow('product:' + esc(id), 'المنتج نفسه: اسمه وسعره وكارته', '')}
+      <button class="btn small danger" type="button" data-roff="${esc(id)}">شيلها من العلاقات</button>`;
     return;
   }
   if (s.t === 'products' || s.t === 'categories'){
     const isP = s.t === 'products', list = isP ? c.products : c.categories;
     p.innerHTML = `${back('root', 'كل الأقسام')}<h2 class="dzn">${isP ? 'المنتجات' : 'الفئات'}</h2>
-      <p class="dztip">${isP ? 'الترتيب هنا هو ترتيب قسم new in وبانر العلاقات. ترتيب المنتجات جوه كل فئة من صفحة الفئة.' : 'نفس الترتيب في القائمة وفي كروت الفئات.'}</p>
+      <p class="dztip">${isP ? 'الترتيب هنا هو ترتيب قسم new in. ترتيب المنتجات جوه كل فئة من صفحة الفئة.' : 'نفس الترتيب في القائمة وفي كروت الفئات.'}</p>
       ${dzRow(isP ? 'sec:grid' : 'sec:cats', isP ? 'شكل كل كروت المنتجات مع بعض' : 'شكل كل كروت الفئات مع بعض', '')}
       <div class="dzlist" data-sort="${s.t}">${list.map((x, i) => `<div class="dzrow${x.hidden ? ' off' : ''}" data-id="${esc(x.id)}">${DRAG}<button type="button" class="dzgo th" data-go="${isP ? 'product' : 'category'}:${esc(x.id)}">${dzThumb(x, isP)}<span><b class="ltr">${esc(x.name)}</b><small>${isP ? (x.price == null ? 'من غير سعر' : `<span class="num">${money(x.price)}</span>`) : plural(allItems(x).length)}${x.style && Object.keys(x.style).length ? ' · شكل خاص' : ''}</small></span></button>${dzArrows(i, list.length, x.name)}${dzEye((isP ? 'p:' : 'c:') + x.id, !x.hidden, x.name)}</div>`).join('')}</div>
       <button class="btn small primary" type="button" data-act="${isP ? 'newp' : 'newc'}" style="margin-top:10px">+ ${isP ? 'منتج جديد' : 'فئة جديدة'}</button>`;
@@ -345,18 +481,18 @@ const dzLabels = () => `<details class="dg" open><summary>كل شارة لوحد
 function dzCtl(c){
   const at = `data-k="${c.k || ''}" data-h="${c.h || 'theme'}"`;
   if (c.t === 'corners') return `<div class="dc"><span class="dcl">حواف كل الموقع مرة واحدة</span><div class="dseg big"><button type="button" data-corners="sharp"><i style="border-radius:0"></i>حادة</button><button type="button" data-corners="soft"><i style="border-radius:5px"></i>ناعمة</button><button type="button" data-corners="round"><i style="border-radius:13px"></i>دائرية</button></div></div>`;
-  const own = dzGet(c) != null && c.t !== 't', v = dzVal(c), dev = c.m ? `<em class="dev">${dz.device === 'mobile' ? 'للموبايل' : 'للكمبيوتر'}</em>` : '';
+  const own = dzGet(c) != null && c.t !== 't' && !c.any, v = dzVal(c), dev = c.m ? `<em class="dev">${dz.device === 'mobile' ? 'للموبايل' : 'للكمبيوتر'}</em>` : '';
   const head = (extra = '') => `<span class="dcl">${c.l}${dev}<button class="dcr" type="button" data-reset aria-label="رجّع ${esc(c.l)} للأصلي" title="رجّع الأصلي"${own ? '' : ' hidden'}>↺</button>${extra}</span>`, note = c.note ? `<small class="dcn">${c.note}</small>` : '';
   if (c.t === 'b') return `<div class="dc" ${at}><div class="dcb"><span>${c.l}</span><button class="switch" type="button" role="switch" data-tog aria-checked="${!!v}" aria-label="${esc(c.l)}"><span class="sw"></span></button></div>${note}</div>`;
-  if (c.t === 'c') return `<div class="dc" ${at}>${head()}<div class="dcc"><input type="color" data-in value="${esc(String(v || '#1B2951').toLowerCase())}" aria-label="${esc(c.l)}"><input class="in num" data-hex value="${esc(String(v || '').toUpperCase())}" maxlength="7" spellcheck="false" aria-label="كود اللون">${DZ_COLOURS.map(x => `<button type="button" class="dsw" data-sw="${x}" style="background:${x}" aria-label="${x}" aria-pressed="${String(v).toUpperCase() === x}"></button>`).join('')}</div>${note}</div>`;
+  if (c.t === 'c') return `<div class="dc" ${at}>${head()}<div class="dcc"><input type="color" data-in value="${esc(String(v || '#1B2951').toLowerCase())}" aria-label="${esc(c.l)}"><input class="in num" data-hex value="${esc(String(v || '').toUpperCase())}"${c.ph ? ` placeholder="${c.ph}"` : ''} maxlength="7" spellcheck="false" aria-label="كود اللون">${DZ_COLOURS.map(x => `<button type="button" class="dsw" data-sw="${x}" style="background:${x}" aria-label="${x}" aria-pressed="${String(v).toUpperCase() === x}"></button>`).join('')}</div>${note}</div>`;
   if (c.t === 'r'){
     const m = dzPhone(c) ? c.m : {}, a = m.a ?? c.a, b = m.b ?? c.b, st = m.start ?? (typeof c.start === 'function' ? c.start() : c.start), n = v == null ? st : v;
     return `<div class="dc" ${at}>${head(`<span class="dcv"><input class="num" data-num inputmode="numeric" value="${v == null ? '' : v}" placeholder="تلقائي" aria-label="${esc(c.l)} بالرقم">${c.u}</span>`)}<input type="range" data-in min="${a}" max="${b}" step="${c.step || 1}" value="${n}" aria-label="${esc(c.l)}">${c.hint ? `<span class="dch"><span>${c.hint[0]}</span><span>${c.hint[1]}</span></span>` : ''}${c.corner ? `<div class="dseg mini"><button type="button" data-v="0">حادة</button><button type="button" data-v="12">ناعمة</button><button type="button" data-v="28">دائرية</button><button type="button" data-v="60">دائرية جدًا</button></div>` : ''}${note}</div>`;
   }
   if (c.t === 't'){ const cur = dzGet(c) ?? '', ph = esc(c.ph || c.d || ''); return `<div class="dc" ${at}><label class="dcl"><span>${c.l}</span>${c.area ? `<textarea class="in ltr" data-in rows="3" maxlength="${c.max || 200}" placeholder="${ph}">${esc(cur)}</textarea>` : `<input class="in ltr" data-in maxlength="${c.max || 120}" value="${esc(cur)}" placeholder="${ph}">`}</label>${note}</div>`; }
-  if (c.t === 's') return `<div class="dc" ${at}>${head()}<div class="dseg">${c.opts.map(([x, l]) => `<button type="button" data-v="${x}" aria-pressed="${String(v) === x}">${l}</button>`).join('')}</div>${note}</div>`;
+  if (c.t === 's') return `<div class="dc" ${at}>${head()}<div class="dseg">${c.opts.map(([x, l]) => `<button type="button" data-v="${esc(x)}" aria-pressed="${String(v ?? '') === x}">${l}</button>`).join('')}</div>${note}</div>`;
   if (c.t === 'f') return `<div class="dc" ${at}>${head()}<div class="dseg fonts">${DZ_FONTS.map(([x, l]) => `<button type="button" data-v="${x}" aria-pressed="${v === x}" style="font-family:'${l}',Inter,sans-serif">${l}</button>`).join('')}</div></div>`;
-  if (c.t === 'i') return `<div class="dc" ${at}>${head()}<div class="dci"><img src="${esc(imgUrl(v))}" alt=""><button class="btn small ghost" type="button" data-pick>غيّر الصورة</button></div></div>`;
+  if (c.t === 'i') return `<div class="dc" ${at}>${head()}<div class="dci${c.cut ? ' cut' : ''}">${v ? `<img src="${esc(imgUrl(v))}" alt="">` : ''}<button class="btn small ghost" type="button" data-pick>${v ? 'غيّر الصورة' : 'ارفع صورة'}</button></div></div>`;
   if (c.t === 'link'){ const o = [['#/shop', 'كل الفئات'], ...catNodes(S.catalog).map(n => ['#/shop/' + n.k.id, 'فئة ' + n.k.name]), ...S.catalog.products.map(p => ['#/product/' + p.id, 'منتج ' + p.name]), ['#/about', 'About']]; return `<div class="dc" ${at}><label class="dcl"><span>${c.l}</span><select class="in" data-in>${o.map(([x, l]) => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>`; }
   return '';
 }
@@ -366,6 +502,8 @@ function dzEvents(P){
   /* the control behind a row: from the section list, or one card's / label's own list */
   const ctl = row => {
     const h = row.dataset.h, k = row.dataset.k;
+    if (h === 'theme'){ const c = dzFind(k); if (c) return c; }
+    if (h[0] === 'r'){ const [, sec, id] = h.split(':'); return railCtl(sec, id).find(x => x.k === k); }
     if (h === 'theme' || h === 'set' || h === 'content'){ for (const s of Object.values(DZ)) for (const [, l] of s.g){ const c = l.find(x => x.k === k && (x.h || 'theme') === h); if (c) return c; } return null; }
     if (h[0] === 'l') return { text: dzT('text', '', null, { h, max: 16, req: 1 }), shape: dzS('shape', 'الشكل', SHAPES, '@bd.shape', { h }), size: dzR('size', 'الحجم', 50, 300, 100, { ...PCT, h, step: 5 }), bg: dzC('bg', 'اللون', '@bd.bg', { h }), color: dzC('color', 'لون الكلام', '@bd.color', { h }) }[k];
     return lookCtl(h[0] === 'p' ? 'grid' : 'cats', h).find(x => x.k === k);
@@ -397,6 +535,7 @@ function dzEvents(P){
     }
     if (c.t === 'link') set(row, x.value);
   });
+  P.addEventListener('change', e => { const v = e.target.value; if (!v) return; if (e.target.id === 'dznew') dzAct('add', v); if (e.target.id === 'dzsend') dzAct('send', dz.scr.id, v); });
   /* a number out of range, or left empty, goes back to what is really used */
   P.addEventListener('change', e => { const row = e.target.closest('.dc[data-k]'); if (row && e.target.matches('[data-num],[data-hex]')) redraw(row); });
 
@@ -423,10 +562,17 @@ function dzEvents(P){
       if (D.sw){ set(row, D.sw); return redraw(row); }
       if ('pick' in D){
         const inp = $('#file'); inp.value = '';
-        inp.onchange = async () => { if (!inp.files[0]) return; b.disabled = true; b.textContent = 'بيرفع…'; const u = await sendWide(inp.files[0]); if (!dz) return; if (u) set(row, u); if (row.isConnected) redraw(row); };
+        inp.onchange = async () => { if (!inp.files[0]) return; b.disabled = true; b.textContent = 'بيرفع…'; const cut = k.cut ? await sendCutout(inp.files[0], [1100, 900, 700]) : null, u = k.cut ? cut && cut.url : await sendWide(inp.files[0]); if (!dz) return; if (u) set(row, u); if (row.isConnected) redraw(row); };
         return inp.click();
       }
     }
+    if (D.sec) return dzAct(D.sec, dz.scr.t === 'sec' ? dz.scr.id : null);
+    if (D.ron || D.roff){
+      const sec = dz.scr.id.split(':')[0], l = dzRail(sec);
+      dzPutRail(sec, D.ron ? [...l, { id: D.ron }] : l.filter(o => o.id !== D.roff)); dz.touch();
+      if (dz.scr.t === 'ritem') return dzGo({ t: 'rail', id: sec }); return dzPanel();
+    }
+    if ('rclear' in D){ const [sec, id] = dz.scr.id.split(':'); dzPutRail(sec, dzRail(sec).map(o => o.id === id ? { id } : o)); dz.touch(); return dzPanel(); }
     if (D.corners){
       const V = { sharp: { 'btn.r': 0, 'field.r': 0, 'box.r': 0, 'cats.r': 0, 'grid.r': 0, 'pp.r': 0, 'shot.r': 0, 'bd.shape': 'sharp' }, soft: { 'btn.r': 10, 'field.r': 8, 'box.r': 12, 'cats.r': 12, 'grid.r': 10, 'pp.r': 14, 'shot.r': 6, 'bd.shape': 'soft' }, round: { 'btn.r': 60, 'field.r': 20, 'box.r': 32, 'cats.r': 36, 'grid.r': 30, 'pp.r': 40, 'shot.r': 60, 'bd.shape': 'pill' } }[D.corners];
       Object.entries(V).forEach(([k, v]) => dzSet(dzFind(k), v)); dz.touch(); return dzPanel();
@@ -475,7 +621,8 @@ function dzEvents(P){
 /* write the order seen in the list back to the draft */
 function dzSorted(box){
   const ids = $$(':scope > [data-id]', box).map(x => x.dataset.id), c = S.catalog, by = l => ids.map(i => l.find(x => x.id === i)).filter(Boolean);
-  if (box.dataset.sort === 'home'){ if (ids.join() === DZ_HOME.join()) delete c.theme['home.order']; else c.theme['home.order'] = ids.join(','); }
+  if (box.dataset.sort === 'page') dzPutOrder(dzPage(), ids);
+  if (box.dataset.sort === 'rail'){ const l = dzRail(dz.scr.id); dzPutRail(dz.scr.id, ids.map(i => l.find(o => o.id === i))); }
   if (box.dataset.sort === 'products') c.products = by(c.products);
   if (box.dataset.sort === 'categories') c.categories = by(c.categories);
   if (box.dataset.sort === 'items') nodeOf(c, dz.scr.id).k.items = ids;
@@ -484,7 +631,7 @@ function dzSorted(box){
 /* put a saved look (or none) on the draft; names, prices and stock stay */
 function dzApply(d){
   const c = S.catalog, put = (x, m) => { if (m && m[x.id]) x.style = clone(m[x.id]); else delete x.style; };
-  c.theme = clone(d.theme || {});
+  c.theme = clone(d.theme || {}); if (d.rails && Object.keys(d.rails).length) c.rails = clone(d.rails); else delete c.rails;
   c.products.forEach(x => put(x, d.products)); catNodes(c).forEach(n => put(n.k, d.categories));
   c.labels.forEach(l => { ['bg', 'color', 'shape', 'size', 'hidden'].forEach(k => delete l[k]); Object.assign(l, (d.labels || {})[l.id] || {}); });
   dz.touch(); dz.refresh();

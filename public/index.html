@@ -77,11 +77,20 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 }
 
 /* Hanger banner */
-.hero{background:var(--hero-bg,var(--navy));color:var(--hero-color,var(--yellow));text-align:center;padding:calc(40px*var(--hero-space,1)) var(--pad) calc(60px*var(--hero-space,1));overflow:hidden}
+.hero{position:relative;isolation:isolate;color:var(--hero-color,var(--yellow));text-align:center;padding:calc(40px*var(--hero-space,1)) var(--pad) calc(60px*var(--hero-space,1));overflow:hidden}
+/* the background is its own layer, so it can be smaller than the section, moved and shaped */
+.hero::before{content:"";position:absolute;z-index:-1;left:calc((100% - var(--hero-bgw,1)*100%)/2);top:calc((1 - var(--hero-bgh,1))*100%*var(--hero-bgy,.5));width:calc(var(--hero-bgw,1)*100%);height:calc(var(--hero-bgh,1)*100%);background:var(--bgi,none) center/cover no-repeat var(--hero-bg,var(--navy));border-radius:var(--hero-bgr,0);clip-path:var(--hero-bgs,none)}
+.hero.nobg::before{display:none}
 .kick{margin:0 0 30px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 .kick i{display:inline-block;width:1px;height:12px;background:currentColor;margin:0 12px;vertical-align:-2px;opacity:.5}
 .vp{--gw:calc(clamp(140px,19vw,250px)*var(--hero-size,1));--sl:calc(clamp(64px,10vw,150px)*var(--hero-size,1));position:relative;height:calc(var(--gw)*1.84);cursor:pointer;touch-action:pan-y}
-.rl{position:absolute;left:0;right:0;top:0;height:clamp(5px,calc(var(--gw)*.045),9px);background:linear-gradient(to bottom,#fbfcfd 0%,#dfe2e7 30%,#a9afb8 62%,#737983 85%,#565b64 100%);border-radius:99px;box-shadow:0 6px 10px rgba(0,0,0,.35);z-index:1}
+.rl{position:absolute;left:calc((1 - var(--hero-rw,1))*50%);right:calc((1 - var(--hero-rw,1))*50%);top:0;height:var(--hero-rh,clamp(5px,calc(var(--gw)*.045),9px));background:var(--hero-rbg,linear-gradient(to bottom,#fbfcfd 0%,#dfe2e7 30%,#a9afb8 62%,#737983 85%,#565b64 100%));border-radius:var(--hero-rr,99px);box-shadow:0 6px 10px rgba(0,0,0,.35);z-index:1}
+.rl.flat{background:var(--hero-rcolor,#C9CDD4)}
+.rl.wood{background:linear-gradient(to bottom,#ffffff55,transparent 35%,#00000055),repeating-linear-gradient(91deg,#0000 0 17px,#00000018 18px 20px,#0000 21px 43px,#0000001f 44px 45px),var(--hero-rcolor,#B07A45)}
+.rl.rope{background:linear-gradient(to bottom,#ffffff44,transparent 40%,#00000050),repeating-linear-gradient(-58deg,#00000038 0 2px,#0000 2px 8px),var(--hero-rcolor,#C8AD7F)}
+.rl.off{visibility:hidden}
+.rl.ends::before,.rl.ends::after{content:"";position:absolute;top:50%;height:230%;aspect-ratio:1;translate:0 -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffa6,transparent 45%,#00000059),var(--hero-rcolor,#C9CDD4)}
+.rl.ends::before{left:0}.rl.ends::after{right:0}
 .track{display:flex;justify-content:center}
 /* each piece hangs side-on; the one under the pointer or finger comes forward and turns to the front */
 .vp,.vp *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -89,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* slots keep a fixed width; making room is done by moving pieces (transform), the same on every device */
 .it{position:relative;flex:none;width:var(--w,var(--sl));height:calc(var(--gw)*1.75);transform:translateX(var(--x,0px));transition:transform .9s cubic-bezier(.25,1,.5,1);outline-offset:4px}
 .sg{position:absolute;top:0;left:50%;width:var(--gw);height:100%;margin-left:calc(var(--gw)/-2);transform-origin:50% 0;transform:scale(.96);transition:transform .9s cubic-bezier(.25,1,.5,1);will-change:transform,rotate}
-.it.on .sg{transform:scale(1.1)}
+.it.on .sg{transform:scale(var(--pop,1.1))}
 .fc .ph{will-change:transform}
 .fc{position:absolute;inset:0;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity}
 .fc.fr{opacity:0;transform:perspective(900px) rotateY(90deg)}
@@ -98,7 +107,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 @keyframes swing{0%{rotate:-6deg}28%{rotate:4deg}58%{rotate:-2deg}100%{rotate:0deg}}
 /* the gold hanger: a photo behind each garment, placed by hangOn() */
 .hk{position:absolute;left:50%;top:0;height:auto;max-width:none;z-index:0;pointer-events:none;filter:drop-shadow(1px 3px 3px rgba(0,0,0,.4))}
-.ph{position:absolute;left:50%;transform:translateX(-50%) skewX(var(--sk,0deg));top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.3));z-index:1}
+/* drawn or separated hangers are boxes with a picture, so they can take any colour */
+i.hk{display:block;background:center/100% 100% no-repeat;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.ph{position:absolute;left:50%;transform:translateX(-50%) skewX(var(--sk,0deg));top:calc(var(--gw)*.11);height:calc(var(--gw)*var(--h,1.2)*var(--is,1));width:auto;max-width:none;filter:drop-shadow(10px 16px 12px rgba(0,0,0,calc(.3*var(--hero-psh,1))));z-index:1}
 .tg{position:absolute;left:50%;top:44px;margin-left:-8px;font:500 clamp(8px,calc(var(--gw)*.05),10px) Inter,sans-serif;font-style:normal;background:var(--lbg,var(--yellow));color:var(--ltx,var(--navy));padding:.2em .7em;border-radius:3px;transform:rotate(-5deg);white-space:nowrap;z-index:3}
 .lab{margin-top:18px;min-height:44px}
 .lab b{display:block;font-size:15px;font-weight:600}
@@ -109,8 +120,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .arr{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:20px;line-height:1}
 .arr:hover{border-color:currentColor}
 .cta{border:1px solid var(--hero-color,var(--yellow));border-radius:var(--btn-r,999px);padding:13px 26px;font-size:13px;font-weight:500}
-.cta:hover{background:var(--hero-color,var(--yellow));color:var(--hero-bg,var(--navy))}
-.cta.fill{background:var(--hero-color,var(--yellow));color:var(--hero-bg,var(--navy));font-weight:600}
+.cta:hover{background:var(--hero-color,var(--yellow));color:var(--hero-btc,var(--hero-bg,var(--navy)))}
+.cta.fill{background:var(--hero-color,var(--yellow));color:var(--hero-btc,var(--hero-bg,var(--navy)));font-weight:600}
 .hint{margin:14px 0 0;font-size:12px;opacity:.7}
 .hint .touch{display:none}
 @media (hover:none){.hint .mouse{display:none}.hint .touch{display:inline}}
@@ -119,10 +130,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 section.s{padding:var(--g-space,96px) var(--pad)}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:40px}
 .sh h2{margin:0;min-width:0;font-size:calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1));overflow-wrap:break-word}
-#shop .sh{justify-content:var(--cats-talign,space-between)}
-#shop .sh h2{color:var(--cats-tcolor,inherit);font-size:var(--cats-tsize,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
-#list .sh{justify-content:var(--grid-talign,space-between)}
-#list .sh h2{color:var(--grid-tcolor,inherit);font-size:var(--grid-tsize,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
+.s-cats .sh{justify-content:var(--cats-talign,space-between)}
+.s-cats .sh h2{color:var(--cats-tcolor,inherit);font-size:var(--cats-tsize,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
+.s-grid .sh{justify-content:var(--grid-talign,space-between)}
+.s-grid .sh h2{color:var(--grid-tcolor,inherit);font-size:var(--grid-tsize,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
 .cats{display:grid;grid-template-columns:var(--cats-cols,repeat(auto-fill,minmax(min(100%,320px),1fr)));gap:var(--cats-gap,24px)}
 .cat,.soon-card{min-width:0;background:var(--cb,var(--cats-bg,var(--grey)));color:var(--cats-color,inherit);border:var(--cats-border,0px) solid var(--cats-bcolor,var(--navy));border-radius:var(--cr,var(--cats-r,24px));box-shadow:var(--cats-shadow,none);padding:var(--cats-pad,32px);display:flex;flex-direction:column;gap:24px;text-align:var(--cats-align,left)}
 .cat{transition:transform .4s var(--ease)}
@@ -324,8 +335,8 @@ footer{background:var(--foot-bg,var(--navy));color:var(--foot-color,var(--white)
   .form{grid-template-columns:1fr}
   .sum{position:static}
   section.s{padding:var(--g-space-m,72px) var(--pad)}
-  #shop .sh h2{font-size:var(--cats-tsize-m,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
-  #list .sh h2{font-size:var(--grid-tsize-m,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
+  .s-cats .sh h2{font-size:var(--cats-tsize-m,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
+  .s-grid .sh h2{font-size:var(--grid-tsize-m,calc(clamp(22px,6.4vw,34px)*var(--g-hsize,1)))}
   .about h2{font-size:var(--about-tsize-m,calc(clamp(30px,4vw,46px)*var(--g-hsize,1)))}
   .grid{grid-template-columns:var(--grid-cols-m,repeat(auto-fill,minmax(min(100%,240px),1fr)));gap:calc(var(--grid-gap-m,24px) + 4px) var(--grid-gap-m,24px)}
   .card .pic{height:var(--grid-h-m,280px)}
@@ -388,9 +399,13 @@ html,body{overflow-x:clip}
   .vp{--gw:calc(clamp(96px,29vw,122px)*var(--hero-size-m,1));--sl:calc(clamp(40px,13vw,58px)*var(--hero-size-m,1))}
   .vp{height:calc(var(--gw)*1.87)}
   .ctr{display:grid;grid-template-columns:44px 1fr 44px;max-width:340px;margin:14px auto 0}
-  #prev{grid-area:1/1}#view{grid-area:1/2}#next{grid-area:1/3}
+  .ctr [data-b=prev]{grid-area:1/1}.ctr [data-b=view]{grid-area:1/2}.ctr [data-b=next]{grid-area:1/3}
   .ctr .cta.fill{grid-area:2/1/3/4;text-align:center}
 }
+/* size and place of a whole section (see GEO in the design engine) */
+.sec{zoom:var(--sz,1);width:calc(var(--sw,1)*100%);margin:var(--st,0px) var(--gmr,auto) var(--sb,0px) var(--gml,auto);min-height:var(--sh,0px);border-radius:var(--sr,0);clip-path:var(--ss,none)}
+.s-cats,.s-grid{background:var(--bgc,transparent)}
+@media (max-width:640px){.sec{zoom:var(--sz-m,1);width:calc(var(--sw-m,1)*100%);margin-top:var(--st-m,0px);margin-bottom:var(--sb-m,0px);min-height:var(--sh-m,0px)}}
 </style>
 <style id="theme"></style>
 <script>
@@ -402,47 +417,62 @@ html,body{overflow-x:clip}
      o a|b option · t text · b on/off · i photo · h shop link  (these five are read by the page)
    ================================================================ */
 const OW = (() => {
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const TH = {
     'g.brand': 'c', 'g.accent': 'c', 'g.surface': 'c', 'g.page': 'c', 'g.text': 'c', 'g.mute': 'c', 'g.font': 'f', 'g.hfont': 'f', 'g.hcase': 'k lowercase|none|uppercase', 'g.hsize': 'n 50:200', 'g.wrap': 'p 800:1800', 'g.space': 'p 0:240',
     'ann.bg': 'c', 'ann.color': 'c', 'ann.size': 'p 9:28',
     'head.bg': 'c', 'head.color': 'c', 'head.h': 'p 50:200', 'head.logo': 'p 60:360', 'head.size': 'p 10:28', 'head.gap': 'p 6:80', 'head.sticky': 'b', 'head.about': 'b',
     'shot.show': 'b', 'shot.img': 'i', 'shot.imgm': 'i', 'shot.dark': 'n 0:90', 'shot.h': 'p 200:1200', 'shot.focus': 'n 0:100', 'shot.fx': 'n 0:100', 'shot.y': 'n 5:95', 'shot.tshow': 'b', 'shot.text': 't', 'shot.size': 'p 8:96', 'shot.font': 'f', 'shot.color': 'c', 'shot.space': 'n 0:80', 'shot.case': 'k uppercase|none|lowercase', 'shot.align': 'k left|center|right', 'shot.bshow': 'b', 'shot.btn': 't', 'shot.link': 'h', 'shot.look': 'o line|solid', 'shot.bcolor': 'c', 'shot.bsize': 'p 9:32', 'shot.r': 'p 0:60',
     'hero.show': 'b', 'hero.bg': 'c', 'hero.color': 'c', 'hero.kshow': 'b', 'hero.kick': 't', 'hero.size': 'n 50:170', 'hero.space': 'n 0:250', 'hero.names': 'b', 'hero.btns': 'b', 'hero.btn1': 't', 'hero.btn2': 't', 'hero.hint': 'b',
+    'hero.bgshow': 'b', 'hero.bgi': 'i', 'hero.bgw': 'n 10:100', 'hero.bgh': 'n 10:100', 'hero.bgy': 'n 0:100', 'hero.bgr': 'p 0:300', 'hero.bgs': 'z',
+    'hero.rshow': 'b', 'hero.rlook': 'o metal|flat|wood|rope', 'hero.rcolor': 'c', 'hero.rh': 'p 1:60', 'hero.rw': 'n 10:100', 'hero.rr': 'p 0:30', 'hero.rends': 'b',
+    'hero.hkind': 'o photo|wood|ring|rope|clip|none', 'hero.hsize': 'n 40:200', 'hero.hcolor': 'c',
+    'hero.face': 'o side|front', 'hero.gap': 'p -150:200', 'hero.psh': 'n 0:250', 'hero.pop': 'n 100:140', 'hero.swing': 'b', 'hero.btc': 'c',
     'cats.show': 'b', 'cats.title': 't', 'cats.tshow': 'b', 'cats.tsize': 'p 12:110', 'cats.tcolor': 'c', 'cats.talign': 'k space-between|center|flex-end', 'cats.cols': 'x 1:6 200', 'cats.gap': 'p 0:80', 'cats.bg': 'c', 'cats.r': 'p 0:120', 'cats.pad': 'p 0:80', 'cats.border': 'p 0:12', 'cats.bcolor': 'c', 'cats.shadow': 's', 'cats.h': 'p 80:700', 'cats.photo': 'n 40:170', 'cats.color': 'c', 'cats.font': 'f', 'cats.size': 'p 10:80', 'cats.align': 'k left|center|right', 'cats.npos': 'k 0|1', 'cats.goshow': 'b', 'cats.go': 't', 'cats.gosize': 'p 9:28', 'cats.hover': 'b',
     'grid.show': 'b', 'grid.title': 't', 'grid.tshow': 'b', 'grid.tsize': 'p 12:110', 'grid.tcolor': 'c', 'grid.talign': 'k space-between|center|flex-end', 'grid.cols': 'x 1:6 150', 'grid.gap': 'p 0:80', 'grid.frame': 'b', 'grid.bg': 'c', 'grid.r': 'p 0:120', 'grid.border': 'p 0:12', 'grid.bcolor': 'c', 'grid.shadow': 's', 'grid.h': 'p 100:700', 'grid.photo': 'n 40:126', 'grid.font': 'f', 'grid.size': 'p 10:40', 'grid.weight': 'k 400|500|600|700', 'grid.color': 'c', 'grid.align': 'o left|center|right', 'grid.price': 'b', 'grid.soon': 't', 'grid.psize': 'p 9:32', 'grid.pcolor': 'c', 'grid.cnames': 'b', 'grid.hover': 'b',
     'bd.show': 'b', 'bd.shape': 'o soft|sharp|pill|circle|ribbon|bar', 'bd.pos': 'o tl|tr|bl|br', 'bd.look': 'o fill|line|soft', 'bd.size': 'n 50:300', 'bd.bg': 'c', 'bd.color': 'c', 'bd.sold': 't', 'bd.hang': 'b',
-    'about.show': 'b', 'about.bg': 'c', 'about.color': 'c', 'about.tsize': 'p 14:120', 'about.size': 'p 11:32', 'about.bshow': 'b', 'about.btn': 't',
+    'about.show': 'b', 'about.bg': 'c', 'about.color': 'c', 'about.tsize': 'p 14:120', 'about.size': 'p 11:32', 'about.bshow': 'b', 'about.btn': 't', 'about.title': 't', 'about.text': 't',
     'btn.bg': 'c', 'btn.color': 'c', 'btn.r': 'p 0:60', 'btn.h': 'p 32:90', 'btn.size': 'p 10:26', 'field.r': 'p 0:40', 'box.r': 'p 0:80',
     'pp.bg': 'c', 'pp.r': 'p 0:120', 'pp.h': 'p 260:1000', 'pp.hang': 'b', 'pp.font': 'f', 'pp.size': 'p 14:96', 'pp.color': 'c', 'pp.psize': 'p 12:48', 'pp.add': 't', 'pp.now': 't', 'pp.more': 'b', 'pp.moret': 't',
     'perks.show': 'b', 'perks.bg': 'c', 'perks.color': 'c', 'perks.1t': 't', 'perks.1s': 't', 'perks.2t': 't', 'perks.2s': 't', 'perks.3t': 't', 'perks.3s': 't', 'perks.4t': 't', 'perks.4s': 't',
     'foot.bg': 'c', 'foot.color': 'c', 'foot.head': 'c', 'foot.logo': 'p 80:460', 'foot.copy': 't',
-    'home.order': 'l shot|hero|cats|grid|about'
+    'home.order': 'l', 'shop.order': 'l', 'pp.order': 'l', 'help.order': 'l', 'bag.order': 'l', 'track.order': 'l'
+  };
+  /* Home sections can be copied: "hero2", "cats3"… hold their own choices under their own name.
+     Every one of them also takes the same size and place keys. */
+  const SECS = ['shot', 'hero', 'cats', 'grid', 'about'], COPY = /^(shot|hero|cats|grid|about)([2-9]|[1-9]\d)$/;
+  const GEO = { sz: 'n 40:160', sw: 'n 20:100', sx: 'g left|center|right', st: 'p 0:400', sb: 'p 0:400', sh: 'p 0:1600', sr: 'p 0:300', ss: 'z', bgc: 'c' };
+  SECS.forEach(s => Object.keys(GEO).forEach(k => { TH[s + '.' + k] = GEO[k]; }));
+  const spec = k => { if (own(TH, k)) return TH[k]; const i = k.indexOf('.'), m = COPY.exec(k.slice(0, i)), b = m && m[1] + k.slice(i); return b && own(TH, b) ? TH[b] : null; };
+  const CUT = {
+    arch: 'inset(0 round 50% 50% 0 0 / min(50%,260px) min(50%,260px) 0 0)', bowl: 'inset(0 round 0 0 50% 50% / 0 0 min(50%,220px) min(50%,220px))', pill: 'inset(0 round 999px)', oval: 'ellipse(50% 50%)',
+    slant: 'polygon(0 0,100% 70px,100% 100%,0 calc(100% - 70px))', slant2: 'polygon(0 70px,100% 0,100% calc(100% - 70px),0 100%)', hex: 'polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)', cut: 'polygon(36px 0,calc(100% - 36px) 0,100% 36px,100% calc(100% - 36px),calc(100% - 36px) 100%,36px 100%,0 calc(100% - 36px),0 36px)'
   };
   const NAMES = { 'g.brand': '--navy', 'g.accent': '--yellow', 'g.surface': '--grey', 'g.page': '--page', 'g.text': '--text', 'g.mute': '--mute', 'g.font': '--font', 'g.hfont': '--hfont', 'g.wrap': '--wrap' };
   const W = ':wght@400;500;600;700';
   const FONTS = { inter: ['Inter'], bernoru: ['Bernoru'], spartan: ['League Spartan', 'League+Spartan' + W], dm: ['DM Sans', 'DM+Sans' + W], poppins: ['Poppins', 'Poppins' + W], montserrat: ['Montserrat', 'Montserrat' + W], oswald: ['Oswald', 'Oswald' + W], bebas: ['Bebas Neue', 'Bebas+Neue'], anton: ['Anton', 'Anton'], playfair: ['Playfair Display', 'Playfair+Display' + W], caveat: ['Caveat', 'Caveat' + W] };
   const SHADOWS = { none: 'none', soft: '0 6px 22px rgba(20,28,55,.10)', strong: '0 14px 38px rgba(20,28,55,.24)' };
-  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const hex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
   const between = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b;
-  function ok(spec, v){
-    const [ty, arg] = spec.split(' ');
+  function ok(sp, v){
+    const [ty, arg] = sp.split(' ');
     if (ty === 'c') return hex(v);
     if (ty === 'n' || ty === 'p' || ty === 'x'){ const [a, b] = arg.split(':').map(Number); return between(v, a, b); }
     if (ty === 'f') return own(FONTS, v);
     if (ty === 's') return own(SHADOWS, v);
-    if (ty === 'k' || ty === 'o') return arg.split('|').includes(String(v));
+    if (ty === 'z') return own(CUT, v);
+    if (ty === 'k' || ty === 'o' || ty === 'g') return arg.split('|').includes(String(v));
     if (ty === 'b') return typeof v === 'boolean';
-    if (ty === 't') return typeof v === 'string' && v.trim() !== '' && v.length <= 200;
+    if (ty === 't') return typeof v === 'string' && v.trim() !== '' && v.length <= 1500;
     if (ty === 'i') return typeof v === 'string' && (/^assets\/[\w.\-]+$/.test(v) || /^\/api\/img\/[a-f0-9]{24}$/.test(v));
     if (ty === 'h') return typeof v === 'string' && /^#\/(shop|product|about|help|track)(\/[a-z0-9-]{1,61})?$/.test(v);
-    if (ty === 'l') return typeof v === 'string' && v.split(',').sort().join('|') === arg.split('|').sort().join('|');
+    if (ty === 'l') { const l = typeof v === 'string' ? v.split(',') : []; return l.length > 0 && l.length <= 24 && new Set(l).size === l.length && l.every(x => x === 'main' || x === 'none' || SECS.includes(x) || COPY.test(x)); }
     return false;
   }
   /* only the known, valid choices */
   function clean(t){
     const o = {};
-    if (t && typeof t === 'object') for (const k of Object.keys(t)){ const b = k.replace(/@m$/, ''); if (own(TH, b) && ok(TH[b], t[k])) o[k] = t[k]; }
+    if (t && typeof t === 'object') for (const k of Object.keys(t)){ const b = k.replace(/@m$/, ''); const sp = spec(b); if (sp && ok(sp, t[k])) o[k] = t[k]; }
     return o;
   }
   const slug = v => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,60}$/.test(v);
@@ -458,17 +488,33 @@ const OW = (() => {
     if (between(s.r, 0, 120)) o.push(r + ':' + s.r + 'px');
     return o.join(';');
   }
-  function css(c){
-    const t = clean(c.theme), v = [], fonts = new Set(), rules = [];
+  /* choices (named as in TH) as CSS variables: v for the page, geo per section */
+  function vars(t, fonts){
+    const v = [], geo = {};
     for (const k of Object.keys(t)){
-      const m = k.endsWith('@m'), b = m ? k.slice(0, -2) : k, [ty, , min] = TH[b].split(' '), x = t[k];
+      const m = k.endsWith('@m'), b = m ? k.slice(0, -2) : k, [ty, , min] = TH[b].split(' '), x = t[k], [sec, key] = b.split('.');
+      if (SECS.includes(sec) && own(GEO, key)){
+        const g = geo[sec] = geo[sec] || [], n = '--' + key + (m ? '-m' : '') + ':';
+        if (ty === 'n') g.push(n + x / 100); else if (ty === 'p') g.push(n + x + 'px'); else if (ty === 'c') g.push(n + x); else if (ty === 'z') g.push(n + CUT[x]);
+        else if (x === 'left') g.push('--gml:0px'); else if (x === 'right') g.push('--gmr:0px');
+        if (key === 'sh') g.push('align-content:center');
+        if (key === 'sr') g.push('overflow:hidden');
+        continue;
+      }
       const name = (NAMES[b] || '--' + b.replace('.', '-')) + (m ? '-m' : '');
       if (ty === 'c' || ty === 'k') v.push(name + ':' + x);
       else if (ty === 'n') v.push(name + ':' + x / 100);
       else if (ty === 'p') v.push(name + ':' + x + 'px');
       else if (ty === 's') v.push(name + ':' + SHADOWS[x]);
+      else if (ty === 'z') v.push(name + ':' + CUT[x]);
       else if (ty === 'f'){ fonts.add(x); v.push(name + `:'${FONTS[x][0]}'`); }
       else if (ty === 'x'){ const g = `var(--${b.split('.')[0]}-gap${m ? '-m' : ''},24px)`; v.push(name + ':' + (m ? `repeat(${x},minmax(0,1fr))` : `repeat(auto-fill,minmax(max(min(100%,${min}px),calc((100% - ${x - 1}*${g})/${x} - .1px)),1fr))`)); }
+    }
+    if (t['hero.rcolor']) v.push('--hero-rbg:linear-gradient(to bottom,color-mix(in srgb,var(--hero-rcolor) 25%,#fff),color-mix(in srgb,var(--hero-rcolor) 70%,#fff) 30%,var(--hero-rcolor) 62%,color-mix(in srgb,var(--hero-rcolor) 62%,#000))');
+    /* words on the filled button stay readable when it has the same colour as the background */
+    if ((t['hero.color'] || t['hero.bg']) && !t['hero.btc']){
+      const lu = x => [1, 3, 5].reduce((a, i, k) => a + [.2126, .7152, .0722][k] * Math.pow(parseInt(x.slice(i, i + 2), 16) / 255, 2.2), 0), a = lu(t['hero.color'] || '#F5F2AC'), b = lu(t['hero.bg'] || '#1B2951');
+      if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) < 2.5) v.push('--hero-btc:' + (a > .35 ? '#111111' : '#FFFFFF'));
     }
     if (t['shot.h@m']) v.push('--shot-ar-m:auto');
     if (t['shot.align'] && t['shot.align'] !== 'center') v.push('--shot-ind:0');
@@ -479,7 +525,25 @@ const OW = (() => {
     /* two or more columns on a phone: smaller cards unless a size was chosen */
     if (t['grid.cols@m'] > 1){ if (!t['grid.h@m']) v.push('--grid-h-m:' + (t['grid.cols@m'] > 2 ? 130 : 200) + 'px'); if (!own(t, 'grid.gap@m')) v.push('--grid-gap-m:14px'); }
     if (t['cats.cols@m'] > 1){ if (!t['cats.h@m']) v.push('--cats-h-m:150px'); if (!own(t, 'cats.gap@m')) v.push('--cats-gap-m:12px'); if (!own(t, 'cats.pad@m')) v.push('--cats-pad-m:14px'); }
-    if (v.length) rules.push(':root{' + v.join(';') + '}');
+    return { v, geo };
+  }
+  function css(c){
+    const t = clean(c.theme), fonts = new Set(), rules = [], parts = { '': {} };
+    for (const k of Object.keys(t)){ const i = k.indexOf('.'), m = COPY.exec(k.slice(0, i)); if (m) (parts[m[0]] = parts[m[0]] || {})[m[1] + k.slice(i)] = t[k]; else parts[''][k] = t[k]; }
+    String(Object.keys(t).filter(k => /\.order$/.test(k)).map(k => t[k])).split(',').forEach(x => { if (COPY.test(x)) parts[x] = parts[x] || {}; });
+    const main = vars(parts[''], fonts);
+    if (main.v.length) rules.push(':root{' + main.v.join(';') + '}');
+    SECS.forEach(x => { if (main.geo[x]) rules.push(`[data-ed="${x}"]{${main.geo[x].join(';')}}`); });
+    /* a copy starts from the defaults, not from the section it was copied from */
+    for (const id of Object.keys(parts)) if (id){
+      const b = COPY.exec(id)[1], r = vars(parts[id], fonts), has = new Set(r.v.map(x => x.slice(0, x.indexOf(':'))));
+      const off = main.v.map(x => x.slice(0, x.indexOf(':'))).filter(n => n.startsWith('--' + b + '-') && !has.has(n)).map(n => n + ':initial');
+      const all = off.concat(r.v, r.geo[b] || []); if (all.length) rules.push(`[data-ed="${id}"]{${all.join(';')}}`);
+    }
+    Object.keys(c.rails && typeof c.rails === 'object' ? c.rails : {}).forEach(id => { if (/^hero\d{0,2}$/.test(id) && Array.isArray(c.rails[id])) c.rails[id].forEach(o => {
+      if (!o || !slug(o.id)) return;
+      if (between(o.s, 40, 200) && o.s !== 100) rules.push(`[data-ed="${id}"] .it[data-prod="${o.id}"]{--is:${o.s / 100}}`);
+    }); });
     const each = (list, attr, bg, r) => (Array.isArray(list) ? list : []).forEach(x => {
       if (!x || !slug(x.id)) return;
       const s = look(x.style, bg, r); if (s) rules.push(`[data-${attr}="${x.id}"]{${s}}`);
@@ -494,12 +558,12 @@ const OW = (() => {
     });
     return { css: rules.join('\n'), fonts, theme: t };
   }
-  const api = { TH, FONTS, clean, css, theme: {} };
+  const api = { TH, FONTS, clean, css, spec, slug, SECS, base: id => id.replace(/\d+$/, ''), theme: {}, rails: {} };
   /* value of a choice, or the page's own default; m = on phones look for the phone value first */
   api.v = (k, d) => own(api.theme, k) ? api.theme[k] : d;
   api.apply = c => {
     const r = css(c || {}), el = document.getElementById('theme');
-    api.theme = r.theme;
+    api.theme = r.theme; api.rails = c && c.rails && typeof c.rails === 'object' ? c.rails : {};
     if (el.textContent !== r.css) el.textContent = r.css;
     r.fonts.forEach(f => {
       const u = FONTS[f][1]; if (!u || document.querySelector(`link[data-f="${f}"]`)) return;
@@ -627,8 +691,6 @@ function applyCatalog(c){
     n.items = n.pick ? [...new Set(n.pick.map(byId).filter(Boolean).concat(own))] : own;
   });
   PRODUCTS.forEach(p => { if (!p.cat){ const n = Object.values(NODES).find(x => x.items.includes(p)); if (n) p.cat = n.id; } });
-  BANNER = PRODUCTS.filter(p => p.inBanner && main(p).img);
-  hIdx = Math.min(1, Math.max(0, BANNER.length - 1));
 }
 /* stock: undefined = not tracked (unlimited), number = pieces left */
 const stockOf = (pid, colour, size) => { const m = STOCK[pid]; if (!m) return undefined; const v = m[colour + '|' + size]; return typeof v === 'number' ? v : undefined; };
@@ -638,6 +700,16 @@ function allGone(pid, colours, sizes){
 }
 /* a choice made in the design editor, or the page's own default (see the engine in <head>) */
 const V = (k, d) => OW.v(k, d);
+/* the same, for one section: W('hero2')('hero.size') reads hero2's own choice */
+const W = id => (k, d) => OW.v(id + k.slice(k.indexOf('.')), d);
+/* The pieces on a rail, with what was chosen for each there. The first rail follows the products'
+   "hang it in the banner" switch; a copied rail has a list of its own. */
+function railOf(id){
+  const raw = (Array.isArray(OW.rails[id]) ? OW.rails[id] : []).filter(o => o && byId(o.id)), seen = new Set(raw.map(o => o.id));
+  const all = id === 'hero' ? raw.filter(o => byId(o.id).inBanner).concat(PRODUCTS.filter(p => p.inBanner && !seen.has(p.id)).map(p => ({ id: p.id }))) : raw;
+  const pic = v => typeof v === 'string' && /^(assets\/[\w.\-]+|\/api\/img\/[a-f0-9]{24})$/.test(v) ? v : null;
+  return all.map(o => { const p = byId(o.id), c = p.colours.find(x => x.name === o.col) || main(p), own = pic(o.img); return { p, o, c, img: own || c.img, side: pic(o.img2) || own || c.img2 || c.img }; }).filter(x => x.img);
+}
 const isPhone = () => matchMedia('(max-width:640px)').matches;
 const C = k => (STORE.content && typeof STORE.content[k] === 'string' && STORE.content[k].trim()) ? STORE.content[k].trim() : null;
 const paras = t => esc(t).split(/\n{2,}/).map(x => x.replace(/\n/g, '<br>')).join('</p><p>');
@@ -746,7 +818,7 @@ function applyChrome(){
     + (STORE.tiktok ? `<a href="${esc(STORE.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : '')
     + '<a href="#/help/contact">Help and contact</a>';
   const links = CATS.map(([k, l]) => `<a href="#/shop/${k}">${esc(l)}</a>`).join('');
-  const about = V('about.show', true) && V('head.about', true) ? '<a href="#/about">About</a>' : '';
+  const about = orderOf('home').some(x => OW.base(x) === 'about' && V(x + '.show', true)) && V('head.about', true) ? '<a href="#/about">About</a>' : '';
   $('#menu').innerHTML = links + about;
   $('#mpanel').innerHTML = links + about + '<a href="#/track">Track order</a><a href="#/help">Help</a>';
   $('#fshop').innerHTML = links + about;
@@ -759,21 +831,21 @@ function badge(p){
   return `<span class="badge${p.soldOut ? ' out' : ''}${shape ? ' s-' + shape : ''}${pos ? ' p-' + pos : ''}${look === 'fill' || p.soldOut ? '' : ' v-' + look}"${l ? ` data-l="${l.id}"` : ''}>${esc(p.soldOut ? V('bd.sold', 'Sold out') : p.tag)}</span>`;
 }
 /* ---------- card markup ---------- */
-const card = p => `
+const card = (p, v = V) => `
   <a class="card" href="#/product/${p.id}" data-prod="${p.id}">
     <span class="pic">${badge(p)}${main(p).img ? `<img src="${esc(main(p).img)}" alt="${esc(p.name)} in ${esc(main(p).name)}" loading="lazy">` : noImg()}</span>
-    <span class="row"><b>${esc(p.name)}</b>${V('grid.price', true) ? `<span class="pr">${priceHTML(p)}</span>` : ''}</span>
-    ${V('grid.cnames', true) ? `<span class="c">${p.colours.map(c => esc(c.name)).join(' · ')}</span>` : ''}
+    <span class="row"><b>${esc(p.name)}</b>${v('grid.price', true) ? `<span class="pr">${priceHTML(p)}</span>` : ''}</span>
+    ${v('grid.cnames', true) ? `<span class="c">${p.colours.map(c => esc(c.name)).join(' · ')}</span>` : ''}
   </a>`;
-const grid = list => `<div class="grid${V('grid.frame', false) ? ' framed' : ''}${V('grid.align', 'left') !== 'left' ? ' al-' + V('grid.align') : ''}${V('grid.hover', true) ? '' : ' still'}">${list.map(card).join('')}</div>`;
+const grid = (list, v = V) => `<div class="grid${v('grid.frame', false) ? ' framed' : ''}${v('grid.align', 'left') !== 'left' ? ' al-' + v('grid.align') : ''}${v('grid.hover', true) ? '' : ' still'}">${list.map(p => card(p, v)).join('')}</div>`;
 
 /* ---------- category card ----------
    The category's own photo in the middle of the card; without one, its first piece stands in. */
-function catCard(n){
+function catCard(n, v = V){
   const list = piecesOf(n), open = list.length || n.subs.length, l = esc(n.name);
-  const p = list.find(x => main(x).img), name = `<span class="display">${l}</span>`, go = s => V('cats.goshow', true) ? `<span class="go">${s}</span>` : '';
+  const p = list.find(x => main(x).img), name = `<span class="display">${l}</span>`, go = s => v('cats.goshow', true) ? `<span class="go">${s}</span>` : '';
   const pic = n.image ? `<img class="own${n.plain ? ' plain' : ''}" src="${esc(n.image)}" alt="" loading="lazy">` : p ? `<img src="${esc(main(p).img)}" alt="" loading="lazy">` : noImg();
-  if (open) return `<a class="cat" href="#/shop/${n.id}" data-cat="${n.id}">${name}<span class="pic">${pic}</span>${go(esc(V('cats.go', 'Shop {name} →')).replace('{name}', l.toLowerCase()))}</a>`;
+  if (open) return `<a class="cat" href="#/shop/${n.id}" data-cat="${n.id}">${name}<span class="pic">${pic}</span>${go(esc(v('cats.go', 'Shop {name} →')).replace('{name}', l.toLowerCase()))}</a>`;
   if (n.image) return `<div class="cat" data-cat="${n.id}">${name}<span class="pic">${pic}</span>${go('Coming soon')}</div>`;
   return `<div class="soon-card" data-cat="${n.id}">${name}<span class="pic"><span>Coming soon</span></span>${go('New pieces on the way')}</div>`;
 }
@@ -781,76 +853,101 @@ function catCard(n){
 /* ================================================================
    HOME — hanger banner
    ================================================================ */
-let hIdx = 1, flyFrom = null;
+let flyFrom = null;
 /* The sections of the home page, each on its own, in the order chosen in the design editor.
    A category page (filter) is the same page without the photo banner. */
 const HOME = ['shot', 'hero', 'cats', 'grid', 'about'];
-function homeParts(filter){
-  const node = filter ? NODES[filter] : null, subs = node ? node.subs : [], still = V('cats.hover', true) ? '' : ' still';
-  const list = node ? piecesOf(node) : PRODUCTS;
-  const make = {
-    shot: () => `<section class="shot" data-ed="shot" aria-label="Wear your difference">
+/* Which sections a page shows, in order (the dashboard's design.js has the same rules).
+   Pages other than home have a fixed part of their own: 'grid' (the category's pieces) on
+   category pages, 'main' elsewhere. Category pages follow home until they get their own order. */
+function orderOf(page){
+  const set = V(page + '.order', ''), list = set.split(',').filter(x => x && x !== 'none'), own = page === 'shop' ? 'grid' : page === 'home' ? '' : 'main';
+  if (!set){
+    if (page === 'home') return HOME;
+    if (page !== 'shop') return ['main'];
+    const l = orderOf('home').filter(x => x === 'grid' || !['shot', 'grid'].includes(OW.base(x)));
+    return l.includes('grid') ? l : ['grid', ...l];
+  }
+  return own && !list.includes(own) ? [own, ...list] : list.filter(x => page !== 'home' || x !== 'main');
+}
+function homeParts(filter){ return sections(orderOf(filter ? 'shop' : 'home'), filter); }
+function sections(order, filter){
+  const met = new Set();
+  const make = (id, flush) => {
+  const kind = OW.base(id), V = W(id), node = id === 'grid' && filter ? NODES[filter] : null, subs = node ? node.subs : [], still = V('cats.hover', true) ? '' : ' still';
+  const list = node ? piecesOf(node) : PRODUCTS, first = !met.has(kind), at = `class="sec ${{ shot: 'shot', hero: 'hero', cats: 's s-cats', grid: 's s-grid', about: 's about' }[kind]}`; met.add(kind);
+  const pieces = kind === 'hero' ? railOf(id) : null;
+  return ({
+    shot: () => `<section ${at}" data-ed="${id}" aria-label="Wear your difference">
     <picture>
       <source media="(max-width:700px)" srcset="${esc(V('shot.imgm', V('shot.img', 'assets/banner.webp')))}">
       <img src="${esc(V('shot.img', 'assets/banner-scene.webp'))}" alt="${V('shot.img', '') ? '' : 'Two models sitting back to back in navy and black otherwise hoodies'}" fetchpriority="high">
     </picture>
     <div class="shot-txt">${V('shot.tshow', true) ? `<p>${esc(V('shot.text', 'wear your difference'))}</p>` : ''}${V('shot.bshow', true) ? `<a class="shot-btn${V('shot.look', 'line') === 'solid' ? ' solid' : ''}" href="${V('shot.link', '#/shop')}">${esc(V('shot.btn', 'Shop now'))}</a>` : ''}</div>
   </section>`,
-    hero: () => `<section class="hero" data-ed="hero" aria-label="New collection">
+    hero: () => `<section ${at}${V('hero.bgshow', true) ? '' : ' nobg'}" data-ed="${id}" aria-label="New collection"${V('hero.bgi', '') ? ` style="--bgi:url('${esc(V('hero.bgi'))}')"` : ''}>
     ${V('hero.kshow', true) ? `<p class="kick">${V('hero.kick', '') ? esc(V('hero.kick')) : `New collection${kickText() ? `<i aria-hidden="true"></i>${esc(kickText())}` : ''}`}</p>` : ''}
-    ${BANNER.length ? `<div class="vp" id="vp">
-      <div class="rl" aria-hidden="true"></div>
-      <div class="track" id="track">
-        ${BANNER.map((p, i) => `
-        <button class="it" type="button" data-prod="${p.id}" style="--i:${i};--h:${p.h}" data-i="${i}" aria-label="${esc(p.name + ' · ' + main(p).name + (p.tag ? ', ' + p.tag : ''))}">
-          <span class="sg">${[main(p).img2 || main(p).img, main(p).img].map((u, f) => `
+    ${pieces.length ? `<div class="vp">
+      <div class="rl ${V('hero.rlook', 'metal')}${V('hero.rends', false) ? ' ends' : ''}${V('hero.rshow', true) ? '' : ' off'}" aria-hidden="true"></div>
+      <div class="track">
+        ${pieces.map(({ p, o, c, img, side }, i) => `
+        <button class="it" type="button" data-prod="${p.id}" style="--i:${i};--h:${p.h}" data-i="${i}" aria-label="${esc(p.name + ' · ' + c.name + (p.tag ? ', ' + p.tag : ''))}">
+          <span class="sg">${[side, img].map((u, f) => `
             <span class="fc ${f ? 'fr' : 'sd'}">
-              <img class="hk" src="assets/hanger-wood.webp" alt="" width="1100" height="858" hidden>
-              <img class="ph" src="${esc(u)}" alt="">
-              ${p.tag && V('bd.hang', true) ? `<em class="tg" data-l="${p.label.id}" aria-hidden="true">${esc(p.tag)}</em>` : ''}
+              <i class="hk" aria-hidden="true" hidden></i>
+              <img class="ph" src="${esc(u)}" data-src="${esc(u)}" alt="">
+              ${p.tag && o.tag !== false && OW.v('bd.hang', true) ? `<em class="tg" data-l="${p.label.id}" aria-hidden="true">${esc(p.tag)}</em>` : ''}
             </span>`).join('')}
           </span>
         </button>`).join('')}
       </div>
     </div>
-    <div class="lab" id="lab" aria-live="polite"${V('hero.names', true) ? '' : ' hidden'}><b id="ln"></b><span id="lp"></span></div>
+    <div class="lab" aria-live="polite"${V('hero.names', true) ? '' : ' hidden'}><b></b><span></span></div>
     <div class="ctr"${V('hero.btns', true) ? '' : ' hidden'}>
-      <button class="arr" id="prev" type="button" aria-label="Previous piece">‹</button>
-      <button class="cta" id="view" type="button">${esc(V('hero.btn1', 'View this piece'))}</button>
+      <button class="arr" data-b="prev" type="button" aria-label="Previous piece">‹</button>
+      <button class="cta" data-b="view" type="button">${esc(V('hero.btn1', 'View this piece'))}</button>
       <a class="cta fill" href="#/shop">${esc(V('hero.btn2', 'Shop the collection'))}</a>
-      <button class="arr" id="next" type="button" aria-label="Next piece">›</button>
+      <button class="arr" data-b="next" type="button" aria-label="Next piece">›</button>
     </div>
     <p class="hint"${V('hero.hint', true) ? '' : ' hidden'}><span class="mouse">Point at a piece to turn it · click to open it</span><span class="touch">Tap a piece to turn it · tap it again to open</span></p>` : `
     <p class="empty-hero">New pieces are on the way.</p>`}
   </section>`,
-    cats: () => `<section class="s" id="shop" data-ed="cats" aria-label="Shop by category">
+    cats: () => `<section ${at}"${first ? ' id="shop"' : ''} data-ed="${id}" aria-label="Shop by category">
     <div class="wrap">
-      ${V('cats.tshow', true) ? `<div class="sh"><h2 class="display" id="cat-h">${esc(V('cats.title', 'shop by piece'))}</h2></div>` : ''}
+      ${V('cats.tshow', true) ? `<div class="sh"><h2 class="display">${esc(V('cats.title', 'shop by piece'))}</h2></div>` : ''}
       <div class="cats${still}">${CATS.length ? '' : '<p>New pieces coming soon.</p>'}
-        ${CATS.map(([k]) => catCard(NODES[k])).join('')}
+        ${CATS.map(([k]) => catCard(NODES[k], V)).join('')}
       </div>
     </div>
   </section>`,
-    grid: flush => `<section class="s" id="list" data-ed="grid" aria-label="Products"${flush ? ' style="padding-top:0"' : ''}>
+    grid: () => `<section ${at}"${node || first ? ' id="list"' : ''} data-ed="${id}" aria-label="Products"${flush ? ' style="padding-top:0"' : ''}>
     <div class="wrap">
-      ${node || V('grid.tshow', true) ? `<div class="sh"><h2 class="display" id="new-h">${esc(node ? node.name : V('grid.title', 'new in'))}</h2>${node ? (node.parent ? `<a class="link-back" href="#/shop/${node.parent.id}">← ${esc(node.parent.name)}</a>` : '<a class="link-back" href="#/shop">View all →</a>') : ''}</div>` : ''}
-      ${subs.length ? `<div class="cats subs${still}">${subs.map(catCard).join('')}</div>` : ''}
-      ${list.length ? grid(list) : subs.length ? '' : '<p>New pieces coming soon.</p>'}
+      ${node || V('grid.tshow', true) ? `<div class="sh"><h2 class="display">${esc(node ? node.name : V('grid.title', 'new in'))}</h2>${node ? (node.parent ? `<a class="link-back" href="#/shop/${node.parent.id}">← ${esc(node.parent.name)}</a>` : '<a class="link-back" href="#/shop">View all →</a>') : ''}</div>` : ''}
+      ${subs.length ? `<div class="cats subs${still}">${subs.map(n => catCard(n, W('cats'))).join('')}</div>` : ''}
+      ${list.length ? grid(list, V) : subs.length ? '' : '<p>New pieces coming soon.</p>'}
     </div>
   </section>`,
-    about: () => `<section class="s about" id="about" data-ed="about" aria-labelledby="about-h">
+    about: () => `<section ${at}"${first ? ' id="about"' : ''} data-ed="${id}">
     <div class="wrap">
-      <h2 class="display" id="about-h">${esc(C('aboutTitle') || 'simple pieces you reach for every day.')}</h2>
+      <h2 class="display">${esc(V('about.title', '') || (id === 'about' && C('aboutTitle')) || 'simple pieces you reach for every day.')}</h2>
       <div class="t">
-        <p>${C('aboutText') ? paras(C('aboutText')) : 'Heavy fleece, a relaxed cut and three colours: navy blue, light pink and black. Nothing extra.'}</p>
+        <p>${V('about.text', '') ? paras(V('about.text')) : id === 'about' && C('aboutText') ? paras(C('aboutText')) : 'Heavy fleece, a relaxed cut and three colours: navy blue, light pink and black. Nothing extra.'}</p>
         ${V('about.bshow', true) ? `<a class="btn btn-navy" href="#/help">${esc(V('about.btn', 'Help and delivery'))}</a>` : ''}
       </div>
     </div>
   </section>`
+  })[kind]();
   };
-  const ids = V('home.order', HOME.join(',')).split(',').filter(id => id === 'shot' ? !filter && V('shot.show', true) : id === 'grid' && filter ? true : V(id + '.show', true));
+  const ids = order.filter(id => id === 'grid' && filter ? true : V(id + '.show', true));
   /* products right under the categories share one background, so they sit closer */
-  return ids.map((id, i) => [id, make[id](ids[i - 1] === 'cats')]);
+  const plain = id => !V(id + '.bgc', '') && !V(id + '.sb', 0) && !V(id + '.st', 0);
+  return ids.map((id, i) => [id, make(id, id === 'grid' && ids[i - 1] === 'cats' && plain('cats') && plain('grid'))]);
+}
+/* a page with a fixed part of its own, and the sections placed above and below it */
+function dress(page, html){
+  const o = orderOf(page), at = o.indexOf('main'), part = l => sections(l, null).map(x => x[1]).join('');
+  app.innerHTML = o.length < 2 ? html : part(o.slice(0, at)) + html + part(o.slice(at + 1));
+  app._parts = null; mountBanners();
 }
 const homeHTML = parts => '<h1 class="sr">otherwise — wear your difference. Hoodies, sweatpants and scarves</h1>' + parts.map(x => x[1]).join('');
 
@@ -869,8 +966,68 @@ function kickText(){
    bar/grip/clipx = the clip hanger's bar, the clips' grip line and their distance from centre. */
 const HANGERS = {
   wood: { src: 'assets/hanger-wood.webp', ar: .78, apx: .46, apy: .0483, base: .4918 },
-  clip: { src: 'assets/hanger-clip.webp', ar: .42, apx: .467, apy: .1069, bar: .52, grip: .7217, clipx: .41 }
+  clip: { src: 'assets/hanger-clip.webp', ar: .42, apx: .467, apy: .1069, bar: .52, grip: .7217, clipx: .41 },
+  /* drawn in white and always coloured: a ring on a stem, and a loop of rope */
+  ring: { src: svg('0 0 100 100', '<circle cx="50" cy="31" r="25" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="31" r="27" fill="none" stroke="#bbb" stroke-width="1.5"/><path d="M50 56V100" stroke="#eee" stroke-width="5"/>'), ar: 1, apx: .5, apy: .09, base: .8, k: .55, tint: '#D2A94F' },
+  rope: { src: svg('0 0 60 100', '<path d="M30 5L9 97M30 5L51 97" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M30 5L9 97M30 5L51 97" fill="none" stroke="#999" stroke-width="4" stroke-dasharray="1.5 4"/>'), ar: 1.6667, apx: .5, apy: .05, base: .93, k: .42, tint: '#C8AD7F' }
 };
+function svg(box, body){ const [, , w, h] = box.split(' '); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${w * 5}" height="${h * 5}">${body}</svg>`); }
+/* A photo taken with its hanger, split in two: the piece without it (what it covered is filled
+   from the fabric beside it) and the hanger alone, in its own colours and in greys to be tinted.
+   null = the photo has no hanger of its own, or cannot be read. */
+const SPLITS = new Map();
+function splitPhoto(img, done){
+  const key = img.dataset.src;
+  if (SPLITS.has(key)){ const v = SPLITS.get(key); if (v && v.wait) v.wait.push(done); return v; }
+  const job = { wait: [done] }; SPLITS.set(key, job);
+  const end = v => { SPLITS.set(key, v); job.wait.forEach(f => f()); };
+  setTimeout(() => {
+    try {
+      const mk = garmentMask(img), k = mk && !mk.full ? findHook(mk) : null; if (!k) return end(null);
+      const z = Math.min(1, 1000 / img.naturalHeight), w = Math.round(img.naturalWidth * z), h = Math.round(img.naturalHeight * z), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+      const im = g.getImageData(0, 0, w, h), d = im.data, body = Math.round(k.body / mk.H * h), top = Math.round(k.top / mk.H * h);
+      const gold = i => { const R = d[i], G = d[i + 1], B = d[i + 2], M = Math.max(R, G, B); return M === R && G >= B && M > 36 && R - B > .2 * M && (G - B) / (R - B) > .32; };
+      /* is the hook brass-coloured? then the rest of the hanger is found by that colour too */
+      let n = 0, y1 = 0; for (let y = top; y < top + (body - top) * .6; y++) for (let x = 0; x < w; x++){ const i = (y * w + x) * 4; if (d[i + 3] > 200){ n++; if (gold(i)) y1++; } }
+      let brass = y1 > n * .5, far = 0, cloth = 0;
+      if (brass){ for (let y = h >> 1; y < h; y += 3) for (let x = 0; x < w; x += 3){ const i = (y * w + x) * 4; if (d[i + 3] > 200){ cloth++; if (gold(i)) far++; } } if (far > cloth * .04) brass = false; }
+      const m = new Uint8Array(w * h), lim = brass ? Math.round(h * .36) : body;
+      for (let y = 0; y < lim; y++) for (let x = 0; x < w; x++){ const i = y * w + x; if (d[i * 4 + 3] > 8 && (!brass || y < top + .85 * (body - top) || gold(i * 4))) m[i] = 1; }
+      /* glints and thin bits of metal the colour test missed: loose specks that are not the piece */
+      if (brass){
+        /* outlines of the metal left thin as a thread */
+        const thin = Math.max(3, Math.round(h / 220)), solid = i => !m[i] && d[i * 4 + 3] > 8, drop = [];
+        for (let y = 1; y < lim; y++) for (let x = 0; x < w; x++){ const i = y * w + x; if (!solid(i)) continue; let a = 1, b = 1, j; for (j = 1; a <= thin && x - j >= 0 && solid(i - j); j++) a++; for (j = 1; a <= thin && x + j < w && solid(i + j); j++) a++; for (j = 1; b <= thin && y - j >= 0 && solid(i - j * w); j++) b++; for (j = 1; b <= thin && y + j < h && solid(i + j * w); j++) b++; if (Math.min(a, b) <= thin) drop.push(i); }
+        drop.forEach(i => { m[i] = 1; });
+        const seen = new Uint8Array(w * h), q2 = new Int32Array(w * h), cut = Math.round(w * h * .012);
+        for (let s0 = 0; s0 < lim * w; s0++){
+          if (seen[s0] || m[s0] || d[s0 * 4 + 3] <= 8) continue;
+          let a = 0, b = 0; q2[b++] = s0; seen[s0] = 1;
+          while (a < b){ const i = q2[a++], x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !seen[j] && !m[j] && d[j * 4 + 3] > 8){ seen[j] = 1; q2[b++] = j; } }
+          if (b < cut) for (let j = 0; j < b; j++) m[q2[j]] = 1;
+        }
+      }
+      /* soft edges around the metal belong to it */
+      const m2 = m.slice(), e = brass ? Math.max(2, Math.round(h / 420)) : 0;
+      for (let y = 0; y < lim + e && y < h; y++) for (let x = 0; x < w; x++) if (!m[y * w + x]) near: for (let a = -e; a <= e; a++) for (let b = -e; b <= e; b++){ const u = y + a, v = x + b; if (u >= 0 && u < h && v >= 0 && v < w && m[u * w + v]){ m2[y * w + x] = 1; break near; } }
+      const metal = new ImageData(new Uint8ClampedArray(d), w, h), q = metal.data; let hi = 1;
+      const lum = i => .3 * q[i] + .59 * q[i + 1] + .11 * q[i + 2], all = [];
+      for (let i = 0; i < w * h; i++){ if (!m[i]) q[i * 4 + 3] = m2[i] ? q[i * 4 + 3] * (brass && d[i * 4 + 3] > 200 ? 0 : 1) : 0; else all.push(lum(i * 4)); }
+      all.sort((a, b) => a - b); hi = all[Math.floor(all.length * .9)] || 255;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m2[y * w + x]){
+        let l = x, r = x; while (l >= 0 && m2[y * w + l]) l--; while (r < w && m2[y * w + r]) r++;
+        const A = (y * w + l) * 4, B = (y * w + r) * 4, ok = y >= body && l >= 0 && r < w && d[A + 3] > 150 && d[B + 3] > 150 && r - l < w * .3;
+        for (let u = l + 1; u < r; u++){ const i = (y * w + u) * 4, t = (u - l) / (r - l); if (ok){ for (let c = 0; c < 3; c++) d[i + c] = d[A + c] * (1 - t) + d[B + c] * t; d[i + 3] = 255; } else d[i + 3] = 0; }
+        x = r;
+      }
+      const out = f => new Promise(ok => { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(f, 0, 0); c2.toBlob(b => ok(b ? URL.createObjectURL(b) : null)); });
+      const grey = new ImageData(new Uint8ClampedArray(q), w, h), p = grey.data; for (let i = 0; i < p.length; i += 4) if (p[i + 3]){ const v = Math.min(255, lum(i) / hi * 255); p[i] = p[i + 1] = p[i + 2] = v; }
+      Promise.all([out(im), out(metal), out(grey)]).then(([a, b, c]) => end(a && b && c ? { piece: a, metal: b, grey: c, hook: k, W: mk.W, H: mk.H } : null), () => end(null));
+    } catch (err) { end(null); }
+  }, 0);
+  return job;
+}
 const MASKS = new Map();
 /* Which parts of a photo are solid fabric, on a grid 160 cells wide (null if it cannot be read) */
 function garmentMask(img){
@@ -956,7 +1113,7 @@ function findHook(mk){
 function fitHanger(mk, gw, gh, std, style, rail){
   const { W, H, m } = mk;
   if (mk.hook === undefined) mk.hook = mk.full ? null : findHook(mk);
-  if (mk.hook){
+  if (mk.hook && !(style && style.bare)){
     /* the rail goes through the curl of the hook, so a good part of the hook shows above it */
     const k = mk.hook, at = Math.max(k.apex, k.top + .24 * (k.body - k.top)), top = -at / H * gh;
     return { kind: 'own', top, dx: ((k.col + .5) / W - .5) * gw, hookX: (k.col + .5) / W * gw, apexY: at / H * gh, neck: top + k.body / H * gh, front: false };
@@ -982,17 +1139,17 @@ function fitHanger(mk, gw, gh, std, style, rail){
   /* trousers: clipped at the waistband, the clips in front of it */
   if (style.clip && !mk.full){
     const C = HANGERS.clip, col = (l0 + r0) >> 1, waist = (r0 - l0 + 1) / W * gw;
-    const w = Math.max(.6 * std, waist * .86 / (2 * C.clipx)), h = w * C.ar, yh = -C.apy * h, tn = topOf(col);
+    const w = style.tight ? Math.max((rail + 22) / ((C.grip - C.apy) * C.ar), Math.min(std, waist * .7 / (2 * C.clipx))) : Math.max(.6 * std, waist * .86 / (2 * C.clipx)), h = w * C.ar, yh = -C.apy * h, at = x => topOf(Math.max(0, Math.min(W - 1, Math.round(col + x * C.clipx * w / gw * W)))), tn = style.tight ? Math.min(topOf(col) + .1 * gh, Math.max(at(-.9), at(.9))) : topOf(col);
     let top = yh + C.grip * h - tn;
     if (top + tn < rail + 4) top = rail + 4 - tn;
     return { kind: 'clip', w, top, dx: pxX(col), neck: yh + C.bar * h, front: true, cut: h + 1 };
   }
-  const D = HANGERS.wood, w0h = std * D.ar;
+  const D = HANGERS[style.as || 'wood'], w0h = std * D.ar * (D.k || 1);
   /* scarves: draped over a whole wooden hanger; its top, hook and arm tips show */
   if (style.wrap){
     const col = (l0 + r0) >> 1, tn = topOf(col), h = w0h * 1.15, yh = -D.apy * h;
     const top = yh + (D.base + .065) * h - tn;
-    return { kind: 'wood', w: h / D.ar, top, dx: pxX(col), neck: yh + D.base * h, front: false, cut: h + 1 };
+    return { kind: style.as || 'wood', w: h / D.ar, top, dx: pxX(col), neck: yh + D.base * h, front: false, cut: h + 1 };
   }
   /* tops: the hanger is inside, the chrome hook comes out of the neckline (or an opening) */
   if (mk.opening === undefined) mk.opening = mk.full ? null : findOpening(mk, t);
@@ -1013,18 +1170,24 @@ function fitHanger(mk, gw, gh, std, style, rail){
     top = yh + D.base * h * .9 - tn;
     cut = D.base * h;
   }
-  return { kind: 'wood', w, top, dx: pxX(col), neck: top + tn, front, cut };
+  return { kind: style.as || 'wood', w, top, dx: pxX(col), neck: top + tn, front, cut };
 }
 /* Hangs photo ph on hanger hk. Both sit in one box whose top edge is the top of the rail
    (rail = its thickness). If the photo cannot be read, the hanger stays hidden and the photo
    keeps its CSS spot. */
-function hangOn(hk, ph, std, rail, style){
+function hangOn(hk, ph, std, rail, style, tint){
   if (!hk || !ph) return null;
   const ready = !ph.hidden && ph.complete && ph.naturalWidth > 0 && ph.offsetHeight > 0;
   const mk = ready ? garmentMask(ph) : null;
   if (!mk || !(std > 0)){ hk.hidden = true; if (ready){ ph.style.top = ''; ph.style.clipPath = ''; } return null; }
-  const f = fitHanger(mk, ph.offsetWidth, ph.offsetHeight, std, style, rail || 0), K = HANGERS[f.kind];
   const px = v => v.toFixed(1) + 'px';
+  /* no hanger at all: the piece's top edge meets the rail */
+  if (style && style.none){
+    let t = 0; while (t < mk.H && !mk.m.subarray(t * mk.W, (t + 1) * mk.W).includes(1)) t++;
+    const top = (rail || 0) * .5 - t / mk.H * ph.offsetHeight; hk.hidden = true; ph.style.clipPath = ''; ph.style.top = px(top);
+    return { kind: 'none', top, neck: rail || 0, dx: 0, rodX: 0 };
+  }
+  const f = fitHanger(mk, ph.offsetWidth, ph.offsetHeight, std, style, rail || 0), K = HANGERS[f.kind];
   if (f.kind === 'own'){
     /* the photo brings its own hanger: hook it straight on the rail, tip behind the rail */
     hk.hidden = true; ph.style.top = px(f.top);
@@ -1033,7 +1196,8 @@ function hangOn(hk, ph, std, rail, style){
     f.rodX = f.dx; return f;
   }
   ph.style.clipPath = '';
-  if (hk.getAttribute('src') !== K.src){ hk.src = K.src; hk.width = 1100; hk.height = Math.round(1100 * K.ar); }
+  if (hk.tagName !== 'IMG') hangerPic(hk, K.src, K.ar, tint || K.tint);
+  else if (hk.getAttribute('src') !== K.src){ hk.src = K.src; hk.width = 1100; hk.height = Math.round(1100 * K.ar); }
   ph.style.top = px(f.top);
   hk.style.width = px(f.w);
   hk.style.marginLeft = px(f.dx - .5 * f.w);
@@ -1042,23 +1206,54 @@ function hangOn(hk, ph, std, rail, style){
   const T = K.apy * f.w * K.ar, B = T + (rail || 0), X = (K.apx + .012) * f.w, C = f.cut;
   hk.style.clipPath = `polygon(0 0,100% 0,100% ${px(C)},0 ${px(C)},0 ${px(B)},${px(X)} ${px(B)},${px(X)} ${px(T)},0 ${px(T)})`;
   const fade = f.front && f.kind === 'wood' ? `linear-gradient(to bottom,#000 ${px(Math.max(0, C - 6))},transparent ${px(C)})` : '';
-  hk.style.webkitMaskImage = fade; hk.style.maskImage = fade;
+  if (!(tint || K.tint)){ hk.style.webkitMaskImage = fade; hk.style.maskImage = fade; }
   hk.style.zIndex = f.front ? 2 : '';
   f.rodX = f.dx;
   hk.hidden = false;
   return f;
 }
-/* the banner: every piece on the rail, then make room for the tallest one */
-function layoutBanner(){
-  const vp = $('#vp'); if (!vp) return;
-  const items = $$('.it', vp); if (!items.length) return;
-  const sg0 = $('.sg', vp), std = .62 * sg0.offsetWidth, rail = $('.rl', vp).offsetHeight, gap = .1 * sg0.offsetWidth;
+/* the picture of a hanger that is not an <img>; tint = its colour, keeping light and shade */
+function hangerPic(hk, src, ar, tint){
+  const u = `url("${src}")`, y = hk.style;
+  if (hk._src !== src){ hk._src = src; y.backgroundImage = u; y.aspectRatio = '1 / ' + ar; }
+  y.backgroundColor = tint || ''; y.backgroundBlendMode = tint ? 'multiply' : '';
+  y.webkitMaskImage = y.maskImage = tint ? u : '';
+}
+/* a hanger taken out of the photo and put back: any size, any colour, still hooked on the rail */
+function hangSplit(hk, ph, sp, size, rail, tint){
+  if (!ph.complete || !ph.naturalWidth) return null;
+  const gw = ph.offsetWidth, gh = ph.offsetHeight, k = sp.hook, at = Math.max(k.apex, k.top + .24 * (k.body - k.top)) / sp.H * gh, x = (k.col + .5) / sp.W * gw, y = k.body / sp.H * gh, top = -(y - (y - at) * size), px = v => v.toFixed(1) + 'px';
+  ph.style.top = px(top); ph.style.clipPath = '';
+  hangerPic(hk, tint ? sp.grey : sp.metal, gh / gw, tint);
+  const T = at * size, B = T + rail, X = x * size + 1;
+  Object.assign(hk.style, { width: px(gw * size), marginLeft: px(x - x * size - gw / 2), top: px(top + y - y * size), zIndex: 2, clipPath: rail ? `polygon(-60px -60px,calc(100% + 60px) -60px,calc(100% + 60px) calc(100% + 60px),-60px calc(100% + 60px),-60px ${px(B)},${px(X)} ${px(B)},${px(X)} ${px(T)},-60px ${px(T)})` : '' });
+  hk.hidden = false;
+  return { kind: 'own', top, neck: top + y, dx: x - gw / 2, rodX: x - gw / 2, front: true };
+}
+/* the banners: every piece on its rail, then make room for the tallest one */
+function layoutBanners(){ $$('.vp').forEach(layoutBanner); }
+function layoutBanner(vp){
+  const items = $$('.it', vp), list = vp._list; if (!items.length || !list || !vp.offsetWidth) return;
+  const V = W(vp._id), S = Object.fromEntries(railOf(vp._id).map(x => [x.p.id, x.o]));
+  const sg0 = $('.sg', vp), rl = $('.rl', vp), bar = rl.offsetHeight, rail = rl.classList.contains('off') ? 0 : bar, gap = .1 * sg0.offsetWidth + V('hero.gap', 0) * (isPhone() ? .5 : 1);
+  const front = V('hero.face', 'side') === 'front', pop = V('hero.pop', 110) / 100, tint = V('hero.hcolor', '');
+  vp.style.setProperty('--pop', pop);
   let low = 0;
   items.forEach(it => {
-    const p = BANNER[+it.dataset.i], ws = [];
+    const { p } = list[+it.dataset.i], o = S[p.id] || {}, ws = [], num = (v, d) => typeof v === 'number' && isFinite(v) ? Math.max(40, Math.min(200, v)) : d;
+    const kind = ['photo', 'wood', 'ring', 'rope', 'clip', 'none'].includes(o.h) ? o.h : V('hero.hkind', 'photo'), size = V('hero.hsize', 100) / 100 * num(o.hs, 100) / 100, std = .62 * sg0.offsetWidth * size;
+    const base = hangStyle(p), style = kind === 'photo' ? base : kind === 'none' ? { none: true } : kind === 'clip' ? { clip: true, tight: !(base && base.clip) } : { ...(base && !base.clip && !(base.wrap && kind !== 'wood') ? base : { front: true, e: .02 }), as: kind };
     $$('.fc', it).forEach(fc => {
-      const ph = $('.ph', fc), hk = $('.hk', fc), tg = $('.tg', fc);
-      const f = hangOn(hk, ph, std, rail, p ? hangStyle(p) : null);
+      const ph = $('.ph', fc), hk = $('.hk', fc), tg = $('.tg', fc), set = u => { if (ph.getAttribute('src') !== u){ ph.onload = () => layoutBanner(vp); ph.src = u; } };
+      let f = null, sp = null;
+      if (kind !== 'photo' || size !== 1 || tint){
+        const ready = ph.complete && ph.naturalWidth || SPLITS.has(ph.dataset.src);
+        sp = ready ? splitPhoto(ph, () => { if (vp.isConnected) layoutBanner(vp); }) : { wait: 1 };
+        if (sp && sp.piece) set(sp.piece);
+      } else set(ph.dataset.src);
+      ph.style.opacity = sp && (sp.wait || !ph.complete) ? 0 : '';
+      if (sp && sp.wait){ hk.hidden = true; ws.push(ph.offsetWidth + gap); low = Math.max(low, ph.offsetTop + ph.offsetHeight); return; }
+      f = sp && kind === 'photo' ? hangSplit(hk, ph, sp, size, rail, tint) : hangOn(hk, ph, std, rail, sp ? { ...style, bare: true } : style, tint);
       /* both views turn around the hook, so the hook sits on the middle of the slot */
       const sh = f ? -f.rodX : 0;
       ph.style.translate = sh.toFixed(1) + 'px 0'; hk.style.translate = ph.style.translate;
@@ -1067,12 +1262,13 @@ function layoutBanner(){
       ws.push(ph.offsetWidth + 2 * Math.abs(sh) + gap);
       low = Math.max(low, top + ph.offsetHeight);
     });
-    it._ws = ws;
-    it.style.setProperty('--w', ws[0].toFixed(1) + 'px');
+    const more = typeof o.g === 'number' && isFinite(o.g) ? Math.max(-150, Math.min(300, o.g)) : 0;
+    it._ws = front ? [ws[1], ws[1]] : ws;
+    it.style.setProperty('--w', Math.max(12, it._ws[0] + more).toFixed(1) + 'px');
   });
   if (vp._apply) vp._apply();
   /* the piece in front is scaled up (.it.on .sg), so leave room for it */
-  vp.style.height = Math.ceil(low * 1.1 + 10) + 'px';
+  vp.style.height = Math.ceil(low * Math.max(1, pop) + 10) + 'px';
 }
 /* the product page: the piece on its hanger, kept inside the grey stage */
 function layoutProduct(p){
@@ -1115,7 +1311,7 @@ function layoutProduct(p){
 }
 /* One resize handler for the whole shop; each page sets what needs redoing */
 let relayout = null, rzId = 0;
-addEventListener('resize', () => { cancelAnimationFrame(rzId); rzId = requestAnimationFrame(() => { if (relayout) relayout(); fitCats(); }); });
+addEventListener('resize', () => { cancelAnimationFrame(rzId); rzId = requestAnimationFrame(() => { if (relayout) relayout(); layoutBanners(); fitCats(); }); });
 /* Category names are set in Bernoru, which is very wide. All of them share one size: the
    largest (up to 28px) at which the longest name still fits on one line of its card. */
 function fitCats(){
@@ -1214,18 +1410,20 @@ function liftOff(ph, src, href){
   flyFrom = { rect: r, src, el };
   setTimeout(() => { location.hash = href; }, reduce ? 0 : 220);
 }
-function mountBanner(){
-  const vp = $('#vp'); if (!vp) return;
-  const items = $$('.it', vp), n = items.length;
-  let cur = -1;
+const mountBanners = () => $$('[data-ed^="hero"]', app).forEach(mountBanner);
+function mountBanner(sec){
+  const vp = $('.vp', sec); if (!vp) return;
+  const V = W(sec.dataset.ed), BANNER = railOf(sec.dataset.ed); vp._list = BANNER; vp._id = sec.dataset.ed;
+  const items = $$('.it', vp), n = items.length, rest = V('hero.face', 'side') === 'front' ? 0 : 90;
+  let cur = -1, hIdx = Math.min(1, n - 1);
   function lab(){
-    const p = BANNER[hIdx], t = $('#lab');
-    $('#ln').textContent = p.name + ' · ' + main(p).name;
-    $('#lp').textContent = p.soldOut ? V('bd.sold', 'Sold out') : money(p.price);
+    const { p, c } = BANNER[hIdx], t = $('.lab', sec);
+    $('b', t).textContent = p.name + ' · ' + c.name;
+    $('span', t).textContent = p.soldOut ? OW.v('bd.sold', 'Sold out') : money(p.price);
     t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
   }
-  const pend = items.map(it => pendulum($('.sg', it), $('.sg', it)));
-  const turn = items.map(it => { const t = turner(it); paint(t); return t; });
+  const pend = items.map(it => V('hero.swing', true) ? pendulum($('.sg', it), $('.sg', it)) : { kick(){} });
+  const turn = items.map(it => { const t = turner(it); t.phi = t.to = rest; paint(t); return t; });
   /* i = -1 puts every piece back side-on */
   function setOn(i, first){
     if (i === cur && !first) return;
@@ -1235,7 +1433,7 @@ function mountBanner(){
       const on = k === i;
       x.classList.toggle('on', on);
       x.style.zIndex = on ? 50 : 20 - Math.abs(k - Math.max(0, i));
-      turn[k].set(on ? 0 : 90);
+      turn[k].set(on ? 0 : rest);
     });
     shift();
     /* the piece taken off the line swings a little, its neighbours sway as room is made */
@@ -1245,16 +1443,17 @@ function mountBanner(){
   }
   /* the pieces beside the one turned to the front move apart by half its extra width each */
   function shift(){
-    const w = cur >= 0 && items[cur]._ws ? Math.max(0, items[cur]._ws[1] * 1.1 - items[cur]._ws[0]) / 2 : 0;
+    const w = cur >= 0 && items[cur]._ws ? Math.max(0, items[cur]._ws[1] * (V('hero.pop', 110) / 100) - items[cur]._ws[0]) / 2 : 0;
     items.forEach((x, k) => x.style.setProperty('--x', (cur < 0 || k === cur ? 0 : k < cur ? -w : w).toFixed(1) + 'px'));
   }
   vp._apply = shift;
   /* which piece a point is over, by the slots' own places on the rail (not where the pieces
      have moved to while making room), so the choice never flickers between pieces */
   function under(x){
-    const tr = $('#track').getBoundingClientRect(), x0 = tr.left + (tr.width - items.reduce((a, it) => a + it.offsetWidth, 0)) / 2;
+    /* as seen on screen: the section itself may be zoomed */
+    const tr = $('.track', vp).getBoundingClientRect(), z = tr.width / ($('.track', vp).offsetWidth || 1) || 1, x0 = tr.left + (tr.width - z * items.reduce((a, it) => a + it.offsetWidth, 0)) / 2;
     let l = x0;
-    for (let k = 0; k < n; k++){ const w = items[k].offsetWidth; if (x >= l - (k ? 0 : 24) && x < l + w + (k === n - 1 ? 24 : 0)) return k; l += w; }
+    for (let k = 0; k < n; k++){ const w = items[k].offsetWidth * z; if (x >= l - (k ? 0 : 24) && x < l + w + (k === n - 1 ? 24 : 0)) return k; l += w; }
     return -1;
   }
 
@@ -1265,7 +1464,7 @@ function mountBanner(){
     if (opening) return; opening = true;
     setOn(i);
     const go = () => {
-      liftOff($('.fr .ph', items[i]), main(BANNER[i]).img, '#/product/' + BANNER[i].id);
+      liftOff($('.fr .ph', items[i]), BANNER[i].img, '#/product/' + BANNER[i].p.id);
     };
     setTimeout(go, reduce ? 0 : (turn[i].phi < 5 ? 80 : 520));
   }
@@ -1327,18 +1526,17 @@ function mountBanner(){
     if (e.key === 'ArrowRight'){ e.preventDefault(); setOn(Math.min(n - 1, Math.max(0, cur) + (cur < 0 ? 0 : 1))); items[cur].focus(); }
     if (e.key === 'ArrowLeft'){ e.preventDefault(); setOn(Math.max(0, cur - 1)); items[cur].focus(); }
   });
-  $('#prev').onclick = () => setOn(cur < 0 ? hIdx : Math.max(0, cur - 1));
-  $('#next').onclick = () => setOn(cur < 0 ? hIdx : Math.min(n - 1, cur + 1));
-  $('#view').onclick = () => open(cur >= 0 ? cur : hIdx);
+  $('[data-b=prev]', sec).onclick = () => setOn(cur < 0 ? hIdx : Math.max(0, cur - 1));
+  $('[data-b=next]', sec).onclick = () => setOn(cur < 0 ? hIdx : Math.min(n - 1, cur + 1));
+  $('[data-b=view]', sec).onclick = () => open(cur >= 0 ? cur : hIdx);
   lab();
   $$('.fc', vp).forEach(fc => {
     const im = $('.ph', fc), tg = $('.tg', fc);
-    if (!im.complete) im.addEventListener('load', layoutBanner, { once: true });
+    if (!im.complete) im.addEventListener('load', () => layoutBanner(vp), { once: true });
     im.addEventListener('error', () => { if (tg) tg.hidden = true; }, { once: true });
     if (im.complete && !im.naturalWidth && tg) tg.hidden = true;
   });
-  layoutBanner();
-  relayout = layoutBanner;
+  layoutBanner(vp);
 
   const nl = $('#nl');
   if (nl) nl.addEventListener('submit', e => {
@@ -1827,36 +2025,37 @@ function render(){
   if (r === 'checkout' && bag.length) TRK.send('checkout', { path: '/checkout' });
   if (r === 'product' && byId(arg)){
     const p = byId(arg);
-    app.innerHTML = productView(p);
+    dress('pp', productView(p));
     document.title = p.name + ' — otherwise';
     pageTop(); mountProduct(p);
   } else if (r === 'checkout'){
-    app.innerHTML = checkoutView(); document.title = 'Your order — otherwise';
+    dress('bag', checkoutView()); document.title = 'Your order — otherwise';
     pageTop(); mountCheckout();
   } else if (r === 'done'){
     const o = lastOrder || store.get('ow-last', null, 'session');
     if (!o || !o.no){ location.replace('#/'); return; }
-    app.innerHTML = doneView(o); document.title = 'Thank you — otherwise'; pageTop();
+    dress('bag', doneView(o)); document.title = 'Thank you — otherwise'; pageTop();
   } else if (r === 'track'){
-    app.innerHTML = trackView(arg ? decodeURIComponent(arg).toUpperCase() : ''); document.title = 'Track your order — otherwise';
+    dress('track', trackView(arg ? decodeURIComponent(arg).toUpperCase() : '')); document.title = 'Track your order — otherwise';
     pageTop(); mountTrack();
   } else if (r === 'privacy' || r === 'terms'){
-    app.innerHTML = legalView(r); document.title = (r === 'privacy' ? 'Privacy' : 'Terms') + ' — otherwise'; pageTop();
+    dress('help', legalView(r)); document.title = (r === 'privacy' ? 'Privacy' : 'Terms') + ' — otherwise'; pageTop();
   } else if (r === 'help'){
-    app.innerHTML = helpView(); document.title = 'Help — otherwise';
+    dress('help', helpView()); document.title = 'Help — otherwise';
     if (arg && $('#' + CSS.escape(arg))) scrollToEl('#' + CSS.escape(arg)); else pageTop();
   } else {
     const filter = r === 'shop' && NODES[arg] ? arg : null;
     const parts = homeParts(filter);
     app.innerHTML = homeHTML(parts); app._parts = parts; app._filter = filter;
     document.title = 'otherwise — Hoodies, sweatpants and scarves';
-    mountBanner(); fitCats();
+    mountBanners(); fitCats();
     /* opening a category: its pieces are simply there, faded in, instead of the page sliding to them */
     if (filter && !first && !again){ scrollToEl('#list', true); fadeIn(); }
     else if (r === 'shop') scrollToEl(filter || !$('#shop') ? '#list' : '#shop');
     else if (r === 'about') scrollToEl('#about');
     else if (again) window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' }); else pageTop();
   }
+  if (!app._parts) fitCats();
   focusHeading(); first = false;
 }
 /* Clicking a link to the page you are already on (e.g. "Shop the collection" twice) still works */
@@ -1912,11 +2111,12 @@ if (new URLSearchParams(location.search).has('preview') && window.parent !== win
   const post = m => window.parent.postMessage(m, location.origin);
   let last = '', lay = 0;
   const shape = c => {
-    const strip = l => (l || []).map(x => ({ ...x, style: 0, bg: 0, color: 0, size: 0, subs: x.subs && strip(x.subs) }));
-    const th = {}, t = OW.clean(c.theme); Object.keys(t).forEach(k => { if ('obtihl'.includes(OW.TH[k.replace('@m', '')][0])) th[k] = t[k]; });
-    return JSON.stringify([c.settings, strip(c.categories), strip(c.products), strip(c.labels), th]);
+    const strip = l => (l || []).map(x => ({ ...x, style: 0, bg: 0, color: 0, size: 0, subs: x.subs && strip(x.subs) })), rails = {};
+    Object.keys(c.rails || {}).forEach(k => { rails[k] = (c.rails[k] || []).map(o => ({ ...o, s: 0, g: 0, hs: 0, h: 0 })); });
+    const th = {}, t = OW.clean(c.theme); Object.keys(t).forEach(k => { const q = k.replace('@m', ''); if ('obtihl'.includes(OW.spec(q)[0]) && !/\.hkind$/.test(q)) th[k] = t[k]; });
+    return JSON.stringify([c.settings, strip(c.categories), strip(c.products), strip(c.labels), th, rails]);
   };
-  const settle = () => { clearTimeout(lay); lay = setTimeout(() => { if (relayout) relayout(); fitCats(); mark(); }, 60); };
+  const settle = () => { clearTimeout(lay); lay = setTimeout(() => { if (relayout) relayout(); layoutBanners(); fitCats(); mark(); }, 60); };
   function update(c){
     const s = shape(c);
     if (s === last){ OW.apply(c); settle(); return; }
@@ -1929,31 +2129,66 @@ if (new URLSearchParams(location.search).has('preview') && window.parent !== win
       parts.forEach(([id, html], i) => {
         if (html === old[i][1]) return;
         const el = $(`:scope > [data-ed="${id}"]`, app), box = document.createElement('template'); box.innerHTML = html;
-        el.replaceWith(box.content); if (id === 'hero'){ relayout = null; mountBanner(); }
+        el.replaceWith(box.content); if (OW.base(id) === 'hero') mountBanner($(`:scope > [data-ed="${id}"]`, app));
       });
-    } else { app.innerHTML = homeHTML(parts); relayout = null; mountBanner(); window.scrollTo({ top: y, behavior: 'instant' }); }
+    } else { app.innerHTML = homeHTML(parts); relayout = null; mountBanners(); window.scrollTo({ top: y, behavior: 'instant' }); }
     app._parts = parts; app._filter = filter; fitCats(); settle();
   }
   /* pointing shows what can be edited; a click picks it instead of following the link */
   let edit = true, sel = null;
   const css = document.createElement('style');
-  css.textContent = '.ow-h,.ow-s{position:absolute;z-index:90;pointer-events:none;border:2px solid #2F6BFF;border-radius:4px}.ow-h{border-style:dashed;opacity:.75}.ow-s{box-shadow:0 0 0 3px #2F6BFF33}.ow-edit #app *,.ow-edit header *,.ow-edit footer *,.ow-edit .ann{cursor:pointer!important}';
+  css.textContent = '.ow-h,.ow-s{position:absolute;z-index:90;pointer-events:none;border:2px solid #2F6BFF;border-radius:4px}.ow-h{border-style:dashed;opacity:.75}.ow-s{box-shadow:0 0 0 3px #2F6BFF33}.ow-edit #app *,.ow-edit header *,.ow-edit footer *,.ow-edit .ann{cursor:pointer!important}.ow-bar{position:sticky;top:calc(var(--owt,80px) + 8px);display:flex;width:max-content;margin:8px auto 0;background:#1B2951;border-radius:12px;padding:3px;box-shadow:0 6px 22px #0005;pointer-events:auto}.ow-bar button{width:40px;height:40px;display:grid;place-items:center;border-radius:9px;color:#fff;cursor:pointer}.ow-bar button:hover{background:#ffffff26}.ow-bar [data-o=grip]{cursor:grab;touch-action:none}.ow-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ow-k{position:absolute;pointer-events:auto;touch-action:none;background:#fff;border:3px solid #2F6BFF;border-radius:99px;box-sizing:border-box}.ow-sh{left:50%;bottom:-8px;width:56px;height:16px;margin-left:-28px;cursor:ns-resize}.ow-sw{right:-2px;top:50%;width:16px;height:56px;margin-top:-28px;cursor:ew-resize}.ow-sz{right:-2px;bottom:-8px;width:22px;height:22px;cursor:nwse-resize}.ow-line{position:absolute;left:0;right:0;height:6px;background:#2F6BFF;z-index:91;pointer-events:none}';
   document.head.append(css);
   const boxH = Object.assign(document.createElement('div'), { className: 'ow-h', hidden: true }), boxS = Object.assign(document.createElement('div'), { className: 'ow-s', hidden: true });
   document.body.append(boxH, boxS);
   const target = el => el.closest && el.closest('.badge[data-l],.badge,.tg,.btn,.cta,[data-prod],[data-cat],[data-ed]');
-  const what = el => el.matches('.badge,.tg') ? { kind: 'label', id: el.dataset.l || null } : el.matches('.btn') ? { kind: 'sec', id: 'btn' } : el.matches('.cta') ? { kind: 'sec', id: 'hero' } : el.dataset.prod ? { kind: 'product', id: el.dataset.prod } : el.dataset.cat ? { kind: 'category', id: el.dataset.cat } : { kind: 'sec', id: el.dataset.ed };
+  const inRail = el => { const s = el.dataset.prod && el.closest('[data-ed^="hero"]'); return s ? { kind: 'rail', sec: s.dataset.ed, id: el.dataset.prod } : null; };
+  const what = el => inRail(el) || (el.matches('.cta') ? { kind: 'sec', id: el.closest('[data-ed]').dataset.ed } : el.matches('.badge,.tg') ? { kind: 'label', id: el.dataset.l || null } : el.matches('.btn') ? { kind: 'sec', id: 'btn' } : el.dataset.prod ? { kind: 'product', id: el.dataset.prod } : el.dataset.cat ? { kind: 'category', id: el.dataset.cat } : { kind: 'sec', id: el.dataset.ed });
   const put = (box, el) => { if (!el || !el.isConnected){ box.hidden = true; return; } const b = el.getBoundingClientRect(); box.hidden = !b.width; Object.assign(box.style, { left: b.left + scrollX + 'px', top: b.top + scrollY + 'px', width: b.width + 'px', height: b.height + 'px' }); };
-  const find = w => !w ? null : w.kind === 'product' ? $(`#list [data-prod="${w.id}"]`) || $(`.pp [data-prod="${w.id}"]`) || $(`[data-prod="${w.id}"]`) : w.kind === 'category' ? $(`[data-cat="${w.id}"]`) : w.kind === 'label' ? (w.id && $(`.badge[data-l="${w.id}"]`)) || $('.badge') : w.id === 'btn' ? $('#app .btn') : $(`[data-ed="${w.id}"]`);
-  function mark(){ put(boxS, edit ? find(sel) : null); }
-  document.addEventListener('pointerover', e => { put(boxH, edit ? target(e.target) : null); });
+  const find = w => !w ? null : w.kind === 'rail' ? $(`[data-ed="${w.sec}"] [data-prod="${w.id}"] .sg`) : w.kind === 'product' ? $(`.s-grid [data-prod="${w.id}"]`) || $(`.pp [data-prod="${w.id}"]`) || $(`[data-prod="${w.id}"]`) : w.kind === 'category' ? $(`[data-cat="${w.id}"]`) : w.kind === 'label' ? (w.id && $(`.badge[data-l="${w.id}"]`)) || $('.badge') : w.id === 'btn' ? $('#app .btn') : $(`[data-ed="${w.id}"]`);
+  /* the section being edited gets a bar of its own (move, copy, cut, paste…) and handles to size it */
+  const BAR = [['grip', 'اسحب السكشن لمكان تاني', '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>'], ['up', 'لفوق', '<path d="M12 19V5M6 11l6-6 6 6"/>'], ['down', 'لتحت', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['copy', 'نسخ', '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'], ['cut', 'قص', '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 17M8 16.5L20 7"/>'], ['paste', 'لصق تحته', '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M12 10v6M9 13h6"/>'], ['del', 'شيله من الصفحة', '<path d="M5 7h14M7 7l1 13h8l1-13M10 7V4h4v3"/>']];
+  const bar = Object.assign(document.createElement('div'), { className: 'ow-bar' });
+  bar.innerHTML = BAR.map(([a, l, p]) => `<button type="button" data-o="${a}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></button>`).join('');
+  const knobs = [['sh', 'الارتفاع'], ['sw', 'العرض'], ['sz', 'الحجم كله']].map(([k, l]) => Object.assign(document.createElement('i'), { className: 'ow-k ow-' + k, title: l }));
+  const line = Object.assign(document.createElement('div'), { className: 'ow-line', hidden: true });
+  boxS.append(bar, ...knobs); document.body.append(line);
+  const movable = () => sel && sel.kind === 'sec' && OW.SECS.includes(OW.base(sel.id)) ? find(sel) : null;
+  function mark(){ put(boxS, edit ? find(sel) : null); const m = !!(edit && movable()); bar.hidden = !m; knobs.forEach(x => { x.hidden = !m; }); }
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b && b.dataset.o !== 'grip' && sel) post({ type: 'ow-act', act: b.dataset.o, id: sel.id }); });
+  const hold = (el, e, move, up) => {
+    e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    const end = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); up(); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  };
+  /* drag the whole section to another place on the page */
+  $('[data-o=grip]', bar).addEventListener('pointerdown', e => {
+    const el = movable(); if (!el) return;
+    let to; const main = app.querySelector(':scope > :not([data-ed]):not(h1)'), all = [...app.children].filter(x => x.matches('[data-ed]') && x.tagName === 'SECTION' || x === main || x.matches('.pp')); let y = e.clientY, on = true;
+    el.style.opacity = .5;
+    const place = () => { const n = all.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; }); to = n ? (n.tagName === 'SECTION' && n.dataset.ed && n.dataset.ed !== 'pp' ? n.dataset.ed : 'main') : null; const last = all[all.length - 1].getBoundingClientRect(); line.hidden = false; line.style.top = (n ? n.getBoundingClientRect().top : last.bottom) + scrollY - 3 + 'px'; };
+    const roll = () => { if (!on) return; const d = y < 90 ? -14 : y > innerHeight - 90 ? 14 : 0; if (d){ window.scrollBy({ top: d, behavior: 'instant' }); place(); } requestAnimationFrame(roll); };
+    roll(); place();
+    hold(e.currentTarget, e, v => { y = v.clientY; place(); }, () => { on = false; line.hidden = true; el.style.opacity = ''; post({ type: 'ow-move', id: sel.id, before: to }); });
+  });
+  knobs.forEach((h, i) => h.addEventListener('pointerdown', e => {
+    const el = movable(); if (!el) return;
+    const k = ['sh', 'sw', 'sz'][i], r = el.getBoundingClientRect(), z = +getComputedStyle(el).zoom || 1, W0 = app.clientWidth, x0 = e.clientX, y0 = e.clientY, mid = Math.abs(r.left + r.width / 2 - W0 / 2) < 3;
+    hold(h, e, v => {
+      const dx = v.clientX - x0, dy = v.clientY - y0;
+      const n = k === 'sh' ? Math.round((r.height + dy) / z) : k === 'sw' ? Math.round((r.width + dx * (mid ? 2 : 1)) / W0 * 100) : Math.round(z * 100 * Math.max(.2, 1 + dy / r.height));
+      post({ type: 'ow-size', id: sel.id, k, n });
+    }, mark);
+  }));
+  const mine = e => e.target.closest && e.target.closest('.ow-s');
+  document.addEventListener('pointerover', e => { if (mine(e)) return void (boxH.hidden = true); put(boxH, edit ? target(e.target) : null); });
   document.addEventListener('pointerleave', () => { boxH.hidden = true; });
   ['pointerdown', 'pointerup'].forEach(n => document.addEventListener(n, e => { if (edit && e.target.closest('.vp,.stage')) e.stopPropagation(); }, true));
   document.addEventListener('click', e => {
-    if (!edit) return;
+    if (!edit || mine(e)) return;
     e.preventDefault(); e.stopPropagation();
     const el = target(e.target); if (!el) return;
-    sel = what(el); put(boxS, el); post({ type: 'ow-pick', ...sel });
+    sel = what(el); mark(); post({ type: 'ow-pick', ...sel });
   }, true);
   document.addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); }, true);
   addEventListener('scroll', () => { boxH.hidden = true; }, { passive: true });
@@ -1965,7 +2200,7 @@ if (new URLSearchParams(location.search).has('preview') && window.parent !== win
     if (d.type === 'ow-mode'){ edit = !!d.edit; document.documentElement.classList.toggle('ow-edit', edit); boxH.hidden = true; mark(); }
     if (d.type === 'ow-goto'){
       if (d.hash != null && (location.hash || '#/') !== d.hash) location.hash = d.hash;
-      sel = d.sel || null;
+      sel = d.sel || null; document.body.style.setProperty('--owt', $('#top').offsetHeight + 'px');
       setTimeout(() => {
         const el = find(sel); mark(); if (!el || !d.scroll) return;
         const b = el.getBoundingClientRect(), top = $('#top').getBoundingClientRect().bottom;
