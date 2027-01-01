@@ -12,6 +12,8 @@
    Everything else is served from ./public (the store and /admin).
    ================================================================== */
 
+import { saveEdit, saveStock, undoRedo, restore, listEdits, getEdit, nav } from './history.js';
+
 const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const DEAD = ['cancelled', 'returned'];
 const GOVS = ['Alexandria','Cairo','Giza','Qalyubia','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Port Said','Ismailia','Suez','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','Matrouh','North Sinai','South Sinai','New Valley'];
@@ -37,7 +39,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, day TEXT NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL, type TEXT NOT NULL, path TEXT, product TEXT, source TEXT, country TEXT, city TEXT, device TEXT)`,
   `CREATE INDEX IF NOT EXISTS events_day ON events(day, type)`,
   `CREATE TABLE IF NOT EXISTS stock (pid TEXT NOT NULL, colour TEXT NOT NULL, size TEXT NOT NULL, qty INTEGER NOT NULL, PRIMARY KEY (pid, colour, size))`,
-  `CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT NOT NULL, data TEXT NOT NULL, size INTEGER NOT NULL, created_at TEXT NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT NOT NULL, data TEXT NOT NULL, size INTEGER NOT NULL, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS edits (id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER, at TEXT NOT NULL, by TEXT, kind TEXT NOT NULL, summary TEXT NOT NULL, catalog TEXT NOT NULL, stock TEXT NOT NULL DEFAULT '{}')`,
+  `CREATE INDEX IF NOT EXISTS edits_parent ON edits(parent)`
 ];
 /* columns added after the first version; adding twice just errors, which we ignore */
 const MIGRATIONS = [
@@ -535,7 +539,7 @@ async function admin(req, env, url, path) {
   if (path === 'catalog' && m === 'GET') {
     if (!can('catalog')) return deny();
     const c = await getCatalog(env, url.origin);
-    return json({ catalog: c, stock: await stockMap(env) });
+    return json({ catalog: c, stock: await stockMap(env), history: await nav(env) });
   }
   if (path === 'catalog' && m === 'PUT') {
     if (!can('catalog')) return deny();
@@ -553,13 +557,21 @@ async function admin(req, env, url, path) {
         await kvSet(env, 'design_history', JSON.stringify(h.slice(0, 15)));
       }
     }
-    await kvSet(env, 'catalog', JSON.stringify(c));
-    // forget stock rows for products, colours or sizes that no longer exist
-    const keep = new Set(); c.products.forEach(p => p.colours.forEach(x => p.sizes.forEach(s => keep.add(p.id + '|' + x.name + '|' + s))));
-    const rows = await env.DB.prepare('SELECT pid, colour, size FROM stock').all();
-    const gone = rows.results.filter(r => !keep.has(r.pid + '|' + r.colour + '|' + r.size));
-    if (gone.length) await env.DB.batch(gone.map(r => env.DB.prepare('DELETE FROM stock WHERE pid = ? AND colour = ? AND size = ?').bind(r.pid, r.colour, r.size)));
-    return json({ ok: true, updatedAt: c.updatedAt });
+    const edit = await saveEdit(env, user, cur, c);
+    return json({ ok: true, updatedAt: c.updatedAt, edit, history: await nav(env) });
+  }
+  /* edit history: list, one version, undo, redo, go back to a version */
+  if (path === 'edits' && m === 'GET') return can('catalog') ? json(await listEdits(env, await getCatalog(env, url.origin), Number(url.searchParams.get('before')) || 0)) : deny();
+  const em = path.match(/^edits\/(undo|redo|\d{1,12})(\/restore)?$/);
+  if (em) {
+    if (!can('catalog')) return deny();
+    const id = Number(em[1]);
+    if (m === 'GET' && id) return json(await getEdit(env, id));
+    if (m === 'POST' && (id ? em[2] : !em[2])) {
+      const b = await readJson(req, 2000), cur = await getCatalog(env, url.origin);
+      const label = id ? await restore(env, user, cur, b.pos, id) : await undoRedo(env, cur, b.pos, em[1] === 'redo');
+      return json({ ok: true, label, history: await nav(env) });
+    }
   }
   if (path === 'designs' && m === 'GET') return can('catalog') ? json({ designs: await designHistory(env) }) : deny();
   const sm = path.match(/^stock\/([a-z0-9][a-z0-9-]{0,60})$/);
@@ -567,14 +579,11 @@ async function admin(req, env, url, path) {
     if (!can('catalog')) return deny();
     const b = await readJson(req, 50000);
     const entries = Array.isArray(b.entries) ? b.entries.slice(0, 500) : [];
-    const stmts = [env.DB.prepare('DELETE FROM stock WHERE pid = ?').bind(sm[1])];
-    for (const e of entries) {
-      const q = Number(e.qty);
-      if (typeof e.colour === 'string' && typeof e.size === 'string' && Number.isInteger(q) && q >= 0 && q <= 100000)
-        stmts.push(env.DB.prepare('INSERT INTO stock (pid, colour, size, qty) VALUES (?, ?, ?, ?)').bind(sm[1], e.colour.slice(0, 40), e.size.slice(0, 12), q));
-    }
-    await env.DB.batch(stmts);
-    return json({ ok: true, stock: (await stockMap(env))[sm[1]] || {} });
+    const rows = entries.map(e => ({ colour: e.colour, size: e.size, qty: Number(e.qty) }))
+      .filter(e => typeof e.colour === 'string' && typeof e.size === 'string' && Number.isInteger(e.qty) && e.qty >= 0 && e.qty <= 100000)
+      .map(e => ({ ...e, colour: e.colour.slice(0, 40), size: e.size.slice(0, 12) }));
+    await saveStock(env, user, await getCatalog(env, url.origin), sm[1], rows, Number(b.edit) || null);
+    return json({ ok: true, stock: (await stockMap(env))[sm[1]] || {}, history: await nav(env) });
   }
   /* a photo in, the same photo without its background out (Cloudflare Images); nothing is stored */
   if (path === 'cutout' && m === 'POST') {

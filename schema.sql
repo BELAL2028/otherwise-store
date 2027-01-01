@@ -35,3 +35,16 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip ON login_attempts(ip, at);
+
+-- edit history: one row per saved change, with the whole catalog after it
+CREATE TABLE IF NOT EXISTS edits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  parent INTEGER,
+  at TEXT NOT NULL,
+  by TEXT,
+  kind TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  catalog TEXT NOT NULL,
+  stock TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS edits_parent ON edits(parent);

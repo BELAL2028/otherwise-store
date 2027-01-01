@@ -24,6 +24,8 @@ const imgUrl = v => !v ? '' : /^(assets|images)\//.test(v) ? '/' + v : v;
 const toNum = s => { s = String(s ?? '').trim().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[,،\s]/g, ''); if (!s) return null; const n = Number(s); return isFinite(n) && n >= 0 ? n : NaN; };
 const slugify = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').replace(/[_\s]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'item';
 const ICON = {
+  undo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  redo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
   close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
   down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -38,6 +40,7 @@ const NAV = [
   ['products', 'المنتجات', 'catalog', '<path d="M8 3l4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4z"/>'],
   ['design', 'التصميم', 'catalog', '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/>'],
   ['site', 'الموقع', 'catalog', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h10"/>'],
+  ['history', 'السجل', 'catalog', '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/>'],
   ['team', 'الفريق', 'team', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.8 3.7-5.8 7-5.8s6 2 7 5.8"/>'],
   ['account', 'حسابي', null, '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.2 3.2-3.3 5.5-3.3s4.2 1.1 5.5 3.3"/>']
 ];
@@ -45,6 +48,7 @@ const TITLES = {
   home: ['الأرقام', 'المبيعات والزوار وأكتر المنتجات طلبًا'], orders: ['الطلبات', 'كل الطلبات اللي جت من الموقع'],
   customers: ['العملاء', 'كل اللي طلبوا من المتجر'], products: ['المنتجات', 'كل تعديل بيتحفظ ويظهر في المتجر على طول'],
   design: ['التصميم', 'شكل كل جزء في الموقع'],
+  history: ['سجل التعديلات', 'كل نسخة من الموقع، وترجع لأي واحدة'],
   site: ['الموقع', 'الشحن، والتواصل، ونصوص الصفحات'], team: ['الفريق', 'مين يقدر يدخل اللوحة، وصلاحياته'], account: ['حسابي', 'بياناتك وكلمة السر']
 };
 const S = { me: null, view: null, catalog: null, stock: {}, period: 30, metric: 'visitors', orders: { status: '', q: '', list: [], total: 0 }, seenNew: null, prodTab: 'list' };
@@ -99,16 +103,17 @@ function render(){
     if (!S.design.leave()){ history.replaceState(null, '', '#/design'); return; }
     S.design.close();
   }
-  S.view = v; $('#layer').innerHTML = '';
+  S.view = v; S.siteDirty = null; $('#layer').innerHTML = '';
   $$('#nav [data-v]').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('#title').textContent = TITLES[v][0]; $('#sub').textContent = TITLES[v][1]; $('#topact').innerHTML = '';
   document.title = TITLES[v][0] + ' — otherwise';
   const view = $('#view'); view.innerHTML = '<div class="loading"><span class="spin"></span>بيحمّل…</div>';
-  ({ home: vHome, orders: vOrders, customers: vCustomers, products: vProducts, design: vDesign, site: vSite, team: vTeam, account: vAccount })[v](view).catch(err => {
+  ({ home: vHome, orders: vOrders, customers: vCustomers, products: vProducts, design: vDesign, site: vSite, history: vHistory, team: vTeam, account: vAccount })[v](view).catch(err => {
     if (err && err.status === 401) return;
     console.error(err);
     view.innerHTML = `<div class="card empty"><b>حصلت مشكلة في التحميل</b>${esc(errText(err))}<br><br><button class="btn ghost" type="button" onclick="render()">جرّب تاني</button></div>`;
   });
+  $('#nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   view.focus({ preventScroll: true });
 }
 
@@ -385,7 +390,7 @@ async function vCustomers(v){
    CATALOG (products, categories, labels, site settings)
    ================================================================ */
 async function loadCatalog(force){
-  if (!S.catalog || force){ const r = await api('catalog'); S.catalog = r.catalog; S.stock = r.stock || {}; normalizeCatalog(S.catalog); }
+  if (!S.catalog || force){ const r = await api('catalog'); S.catalog = r.catalog; S.stock = r.stock || {}; S.hist = r.history; normalizeCatalog(S.catalog); syncUndo(); }
   return S.catalog;
 }
 function normalizeCatalog(c){
@@ -412,11 +417,12 @@ let saving = Promise.resolve();
 /* Saves the whole catalog. Queued so two quick edits never overwrite each other. */
 function saveCatalog(msg){
   /* in the design editor every edit goes to the draft; it is saved by publishing */
+  S.lastEdit = null;
   if (S.design){ S.design.touch(); S.design.refresh(); return Promise.resolve(true); }
   saving = saving.then(async () => {
     try {
       const r = await api('catalog', { method: 'PUT', body: JSON.stringify({ catalog: S.catalog, base: S.catalog.updatedAt || null }) });
-      S.catalog.updatedAt = r.updatedAt; if (msg) toast(msg); return true;
+      S.catalog.updatedAt = r.updatedAt; S.lastEdit = r.edit; S.hist = r.history; syncUndo(); if (msg) toast(msg); return true;
     } catch (e) {
       if (e.error === 'changed_elsewhere'){ toast('حد تاني عدّل في نفس الوقت. حمّلنا آخر نسخة، اعمل تعديلك تاني.', true); await loadCatalog(true); render(); }
       else if (e.error === 'bad_catalog') toast('فيه منتج بيانات ناقصة (اسم أو لون أو مقاس). مااتحفظش.', true);
@@ -435,7 +441,7 @@ const stockTag = p => {
 
 async function vProducts(v){
   const c = await loadCatalog(true);
-  $('#topact').innerHTML = '<button class="btn primary" type="button" id="padd">+ منتج جديد</button>';
+  $('#topact').innerHTML = undoBtns() + '<button class="btn primary" type="button" id="padd">+ منتج جديد</button>'; syncUndo();
   $('#padd').onclick = () => editProduct(null);
   v.innerHTML = `<div class="tabs" role="tablist">
       <button type="button" role="tab" data-t="list" aria-selected="${S.prodTab === 'list'}">المنتجات <span class="num muted">${c.products.length}</span></button>
@@ -593,6 +599,7 @@ function editCategory(id){
   }
   const save = () => { clearTimeout(timer); state('بيحفظ…'); timer = setTimeout(send, 300); };
   const flush = () => { if (timer){ clearTimeout(timer); send(); } };
+  S.openCat = { id, el, flush, close: d.close };
   const go = to => { flush(); d.close(true); redrawList(); editCategory(to); };
   const drawItems = () => { $('#cin', el).innerHTML = pickedHTML(); $('#cout', el).innerHTML = restHTML(); };
 
@@ -1005,7 +1012,8 @@ function editProduct(i, backTo){
     if (ok){
       try {
         const entries = tracked ? p.colours.flatMap(x => p.sizes.map(z => ({ colour: x.name, size: z, qty: stock[x.name + '|' + z] ?? 0 }))) : [];
-        const r = await api('stock/' + p.id, { method: 'PUT', body: JSON.stringify({ entries }) });
+        const r = await api('stock/' + p.id, { method: 'PUT', body: JSON.stringify({ entries, edit: S.lastEdit }) });
+        S.hist = r.history;
         if (tracked) S.stock[p.id] = r.stock; else delete S.stock[p.id];
       } catch (e) { toast('المنتج اتحفظ بس المخزون لأ. افتحه وجرّب تاني.', true); }
       toast(S.design ? 'التعديل في المعاينة. انشر علشان يظهر في الموقع' : isNew ? `اتضاف ${p.name}` : `اتحفظ ${p.name}`);
@@ -1016,6 +1024,7 @@ function editProduct(i, backTo){
 /* ---------- site settings & texts ---------- */
 async function vSite(v){
   const c = await loadCatalog(true), s = c.settings, t = s.content;
+  $('#topact').innerHTML = undoBtns(); syncUndo();
   const T = (k, l, ph, rows) => `<label class="field"><span>${l}</span><textarea class="in ltr" data-t="${k}" rows="${rows || 4}" maxlength="1500" placeholder="${esc(ph)}">${esc(t[k] || '')}</textarea></label>`;
   v.innerHTML = `<form id="sf" novalidate style="display:flex;flex-direction:column;gap:12px;max-width:820px">
   <section class="card panel"><h2>حالة المتجر</h2>
@@ -1052,7 +1061,7 @@ async function vSite(v){
   <div class="card panel" style="position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:2"><button class="btn primary" type="submit">حفظ</button><span class="savestate" id="sstate" aria-live="polite">التعديلات بتظهر في الموقع بعد الحفظ بثواني</span><p class="err" id="serr" role="alert"></p></div>
   </form>`;
   const f = $('#sf', v);
-  let dirty = false; f.addEventListener('input', () => { dirty = true; $('#sstate', v).textContent = 'فيه تعديلات ما اتحفظتش'; });
+  let dirty = false; S.siteDirty = () => dirty && document.contains(f); f.addEventListener('input', () => { dirty = true; $('#sstate', v).textContent = 'فيه تعديلات ما اتحفظتش'; });
   $('#closed', v).onclick = async e => { s.closed = !s.closed; e.currentTarget.setAttribute('aria-checked', s.closed); await saveCatalog(s.closed ? 'الطلبات اتوقفت مؤقتًا' : 'الطلبات رجعت شغالة'); };
   f.onsubmit = async e => {
     e.preventDefault();
@@ -1069,6 +1078,86 @@ async function vSite(v){
     $$('[data-t]', f).forEach(i => { const val = i.value.trim(); if (val) t[i.dataset.t] = val; else delete t[i.dataset.t]; });
     if (await saveCatalog('اتحفظ وظهر في الموقع')){ dirty = false; $('#sstate', v).textContent = 'اتحفظ'; }
   };
+}
+
+/* ================================================================
+   EDIT HISTORY: undo, redo, and going back to any saved version
+   ================================================================ */
+const undoBtns = () => `<span class="undo"><button class="icon-btn" type="button" data-travel="undo">${ICON.undo}</button><button class="icon-btn" type="button" data-travel="redo">${ICON.redo}</button></span>${S.view === 'history' ? '' : '<button class="btn ghost" type="button" data-travel="list">السجل</button>'}`;
+function syncUndo(){
+  const h = S.hist || {}, set = (k, word, keys) => { const b = $(`#topact [data-travel="${k}"]`); if (!b) return; const l = h[k] ? `${word}: ${h[k]}` : word; b.disabled = !h[k]; b.title = `${l} (${keys})`; b.setAttribute('aria-label', l); };
+  set('undo', 'تراجع', 'Ctrl+Z'); set('redo', 'إعادة', 'Ctrl+Shift+Z');
+}
+$('#topact').addEventListener('click', e => { const b = e.target.closest('[data-travel]'); if (b) b.dataset.travel === 'list' ? location.hash = '#/history' : travel(b.dataset.travel); });
+/* in a text box Ctrl+Z belongs to the text being written */
+const typing = t => !!t && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|color|checkbox|radio|button|submit|file)$/.test(t.type)));
+/* by key position, so it works with the Arabic keyboard too: -1 undo, 1 redo */
+const undoKey = e => !(e.ctrlKey || e.metaKey) || e.altKey ? 0 : e.code === 'KeyZ' ? (e.shiftKey ? 1 : -1) : e.code === 'KeyY' && !e.shiftKey ? 1 : 0;
+const HIST_VIEWS = ['products', 'site', 'history'];
+document.addEventListener('keydown', e => {
+  const n = undoKey(e);
+  if (!n || !S.me || S.design || !HIST_VIEWS.includes(S.view) || $('#shell').hidden || typing(e.target)) return;
+  if ($('#layer').innerHTML && !openCategory()) return; // a product form has unsaved fields of its own
+  e.preventDefault(); if (!e.repeat) travel(n < 0 ? 'undo' : 'redo');
+});
+const openCategory = () => S.openCat && document.contains(S.openCat.el) ? S.openCat : null;
+/* Runs after any save still on its way, so it always takes back the latest one. to: 'undo', 'redo' or a version's id */
+function travel(to){
+  if (S.siteDirty && S.siteDirty()) return Promise.resolve(toast('احفظ التعديلات اللي في الصفحة الأول، وبعدين تراجع.', true));
+  const cat = openCategory(); if (cat) cat.flush();
+  saving = saving.then(async () => {
+    const back = to === 'undo', fwd = to === 'redo', view = S.view;
+    if ((back || fwd) && !(S.hist && S.hist[to])) return toast(back ? 'مفيش تعديل تاني نتراجع عنه' : 'مفيش حاجة نعيدها');
+    try {
+      const r = await api('edits/' + (back || fwd ? to : to + '/restore'), { method: 'POST', body: JSON.stringify({ pos: S.hist.pos }) });
+      S.hist = r.history; toast(back ? `اتراجعنا عن: ${r.label}` : fwd ? `رجّعنا: ${r.label}` : 'الموقع رجع للنسخة دي');
+    } catch (e) {
+      if (e.status === 401) return;
+      toast(e.error === 'changed_elsewhere' ? 'فيه تعديل أحدث اتعمل من مكان تاني. حمّلنا آخر نسخة، جرّب تاني.' : 'مقدرناش نرجّع التعديل. ' + errText(e), true);
+    }
+    try {
+      await loadCatalog(true);
+      if (S.view !== view || S.design) return;
+      if (cat && document.contains(cat.el)) cat.close(true);
+      await ({ products: vProducts, site: vSite, history: vHistory })[view]($('#view'));
+      if (cat && nodeOf(S.catalog, cat.id)) editCategory(cat.id);
+    } catch (e) { if (S.view === view) render(); }
+  });
+  return saving;
+}
+async function vHistory(v){
+  let r = await api('edits'), edits = r.edits; S.hist = r.history;
+  $('#topact').innerHTML = undoBtns(); syncUndo();
+  const day = at => new Date(at).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const time = at => new Date(at).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+  const draw = () => {
+    let last = '';
+    v.innerHTML = `<p class="note">كل تعديل بيتحفظ هنا لوحده. ارجع لأي نسخة في أي وقت، والرجوع نفسه تقدر تتراجع عنه. القطع اللي اتباعت بتفضل مخصومة من المخزون.</p>
+    <div class="olist hlist">${edits.map(x => { const d = day(x.at), head = d !== last ? `<h3 class="hday">${esc(d)}</h3>` : ''; last = d; return `${head}
+      <div class="card hrow ${x.state}" data-id="${x.id}"><div class="hinfo"><b>${esc(x.lines[0])}</b>${x.lines.length > 1 ? `<ul>${x.lines.slice(1).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+        <span class="meta"><span>${esc(time(x.at))}</span>${x.by ? `<span>${esc(x.by)}</span>` : ''}${x.state === 'now' ? '<span class="tag brand">الموقع دلوقتي</span>' : x.state === 'off' ? '<span class="tag">متراجع عنه</span>' : ''}</span></div>
+        <span class="hact"><button class="btn small ghost" type="button" data-h="see">معاينة</button>${x.state === 'now' ? '' : '<button class="btn small primary" type="button" data-h="go">ارجع للنسخة دي</button>'}</span></div>`; }).join('')}</div>
+    ${r.more ? '<button class="btn ghost" type="button" id="hmore" style="margin-top:12px">تعديلات أقدم</button>' : ''}`;
+    const more = $('#hmore', v);
+    if (more) more.onclick = async () => { more.disabled = true; try { r = await api('edits?before=' + edits[edits.length - 1].id); edits = edits.concat(r.edits); draw(); } catch (e) { more.disabled = false; toast(errText(e), true); } };
+    $('.hlist', v).onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const x = edits.find(y => y.id === +b.closest('[data-id]').dataset.id); b.dataset.h === 'see' ? seeVersion(x) : goVersion(x); };
+  };
+  draw();
+}
+const goVersion = x => confirm(`ترجّع الموقع لنسخة ${dt(x.at)}؟ هتظهر للزوار على طول، وتقدر تتراجع عنها.`) && (travel(x.id), true);
+/* the real shop page, showing that version without publishing it */
+async function seeVersion(x){
+  const d = drawer(`نسخة ${esc(dt(x.at))}`, '<iframe class="hprev" title="معاينة النسخة" src="/?preview"></iframe>', `${x.state === 'now' ? '' : '<button class="btn primary" type="button" id="hgo">ارجع للنسخة دي</button>'}<button class="btn ghost" type="button" data-close>إغلاق</button>`);
+  $('.db', d.el).classList.add('hbody');
+  const f = $('iframe', d.el), got = api('edits/' + x.id);
+  const on = async e => {
+    if (!document.contains(f)) return removeEventListener('message', on);
+    if (e.source !== f.contentWindow || e.origin !== location.origin || (e.data || {}).type !== 'ow-ready') return;
+    try { const r = await got; normalizeCatalog(r.catalog); f.contentWindow.postMessage({ type: 'ow-mode', edit: false }, location.origin); f.contentWindow.postMessage({ type: 'ow-catalog', catalog: { ...r.catalog, stock: {} } }, location.origin); } catch (err) {}
+  };
+  addEventListener('message', on);
+  got.catch(e => { if (e.status !== 401){ toast('المعاينة مافتحتش. ' + errText(e), true); d.close(true); } });
+  const go = $('#hgo', d.el); if (go) go.onclick = () => { if (goVersion(x)) d.close(true); };
 }
 
 /* ================================================================

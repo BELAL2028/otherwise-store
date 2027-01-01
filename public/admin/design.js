@@ -125,8 +125,8 @@ async function vDesign(v){
       <div class="seg" role="group" aria-label="المعاينة على"><button type="button" data-dev="desktop" aria-pressed="true">كمبيوتر</button><button type="button" data-dev="mobile" aria-pressed="false">موبايل</button></div>
       <button class="switch dzmode" type="button" role="switch" id="dzedit" aria-checked="true"><span>دوس وعدّل</span><span class="sw"></span></button>
       <span class="sp"></span>
-      <button class="icon-btn" type="button" id="dzundo" aria-label="تراجع" title="تراجع" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-      <button class="icon-btn" type="button" id="dzredo" aria-label="إعادة" title="إعادة" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button class="icon-btn" type="button" id="dzundo" aria-label="تراجع" title="تراجع (Ctrl+Z)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" type="button" id="dzredo" aria-label="إعادة" title="إعادة (Ctrl+Shift+Z)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
       <span class="savestate" id="dzst" role="status"></span>
       <button class="btn primary" type="button" id="dzpub" disabled>نشر</button>
     </div>
@@ -209,14 +209,17 @@ async function vDesign(v){
   function onMsg(e){
     if (!dz || e.source !== f.contentWindow || e.origin !== location.origin) return;
     const d = e.data || {};
-    if (d.type === 'ow-ready'){ dz.ready = true; send(); post({ type: 'ow-mode', edit: dz.edit }); if (dz.hash !== '#/') post({ type: 'ow-goto', hash: dz.hash }); }
+    if (d.type === 'ow-ready'){ dz.ready = true; f.contentWindow.addEventListener('keydown', onKey); send(); post({ type: 'ow-mode', edit: dz.edit }); if (dz.hash !== '#/') post({ type: 'ow-goto', hash: dz.hash }); }
     if (d.type === 'ow-hash'){ dz.hash = d.hash || '#/'; pages(); }
     if (d.type === 'ow-pick') dzGo(d.kind === 'product' ? { t: 'product', id: d.id } : d.kind === 'category' ? { t: 'category', id: d.id } : d.kind === 'label' && d.id ? { t: 'label', id: d.id } : { t: 'sec', id: d.kind === 'label' ? 'bd' : d.id }, true);
   }
   const onUnload = e => { if (dz && dirty()) e.preventDefault(); };
   const onKey = e => {
-    if (!dz || $('#layer').innerHTML || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || /^(text|search)$/.test(e.target.type) || e.target.tagName === 'TEXTAREA') return;
-    e.preventDefault(); step(e.shiftKey ? 1 : -1);
+    const n = undoKey(e);
+    if (!dz || !n || $('#layer').innerHTML || typing(e.target)) return;
+    e.preventDefault();
+    if (n < 0 && dz.pos <= 0) return toast('مفيش تعديل هنا نتراجع عنه. علشان ترجع لحاجة اتنشرت قبل كده افتح "السجل".');
+    step(n);
   };
   addEventListener('message', onMsg); addEventListener('beforeunload', onUnload); document.addEventListener('keydown', onKey);
   const ro = new ResizeObserver(fit); ro.observe($('#dzs'));
